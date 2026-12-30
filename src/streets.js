@@ -1,6 +1,6 @@
 // The street network: where you are, what it is called, what is solid, and what surface is under the wheel.
 import { hash } from './data.js';
-import { KERB } from './ground.js';
+import { KERB_Y as KERB } from './pack.js';
 import { Grid } from './grid.js';
 export { Grid };
 

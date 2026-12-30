@@ -18,8 +18,8 @@ import city
 
 MARGIN = 420   # metres beyond the ride area: the houses there still stand behind its last streets
 GML, EXT, CORE = ('{http://www.opengis.net/gml/3.2}', '{http://inspire.jrc.ec.europa.eu/schemas/bu-ext2d/2.0}', '{http://inspire.jrc.ec.europa.eu/schemas/bu-core2d/2.0}')
-TO_MAP = Transformer.from_crs(25831, 4326, always_xy=True)
-FROM_MAP = Transformer.from_crs(4326, 25831, always_xy=True)
+TO_MAP = city.GPS if city.CANAVERAL else Transformer.from_crs(25831, 4326, always_xy=True)
+FROM_MAP = city.UTM if city.CANAVERAL else Transformer.from_crs(4326, 25831, always_xy=True)
 _c = [FROM_MAP.transform(lon, lat) for lon in (city.WEST, city.EAST) for lat in (city.SOUTH, city.NORTH)]
 E0, E1 = min(x for x, _ in _c) - MARGIN, max(x for x, _ in _c) + MARGIN
 N0, N1 = min(y for _, y in _c) - MARGIN, max(y for _, y in _c) + MARGIN
@@ -27,6 +27,8 @@ N0, N1 = min(y for _, y in _c) - MARGIN, max(y for _, y in _c) + MARGIN
 
 def world(e, n):
     """UTM 31N metres -> world metres."""
+    if city.CANAVERAL:
+        return e - city.E, city.N - n
     lon, lat = TO_MAP.transform(e, n)
     return city.project(np.asarray(lat), np.asarray(lon))
 
@@ -34,6 +36,8 @@ def world(e, n):
 def rings(el):
     """The polygons of one feature, each a list of rings, or nothing when it lies outside the box."""
     out = []
+    if city.CANAVERAL and any(not s.get('srsName', '').endswith(':25830') for s in el.iter(GML + 'Surface')):
+        raise ValueError('Madrid requires cadastral geometry in EPSG:25830')
     for patch in el.iter(GML + 'PolygonPatch'):
         rs = []
         for tag in ('exterior', 'interior'):

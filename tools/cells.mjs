@@ -39,7 +39,9 @@ const round = (x, z, m, f) => { for (let cx = cellOf(x - m); cx <= cellOf(x + m)
 { const s = shoreOf(gp); for (let i = 0; i < s.length; i += 4) round((s[i] + s[i + 2]) / 2, (s[i + 1] + s[i + 3]) / 2, 70, q => q.shore.push(s[i], s[i + 1], s[i + 2], s[i + 3])); log('shore', s.length / 4, 'pieces'); }
 
 // ---------- houses: a house belongs to the cell of its middle, and all the parts of one house go with the first of them. Beside its own houses a cell knows those of its neighbours that stand close by, for party walls and shade
-const heights = surveyedHeights(bp);
+const heights = gp.head.city === 'canaveral' ? bp.get('h') : surveyedHeights(bp);
+if (gp.head.city === 'canaveral' && path.resolve(OUT) === path.resolve('public/data'))
+  throw new Error('Use a separate output directory for El Cañaveral');
 const ring = bp.lines('ring'), rings = bp.get('rings'), N = rings.length - 1, plot = bp.get('plot'), mid = new Float64Array(N * 2), box = new Float64Array(N * 4), home = new Array(N), first = new Map(), BG = 32, bg = new Map();
 for (let i = 0; i < N; i++) {
   const p = ring.of(rings[i]), n = p.length / 2; let x = 0, z = 0, b = [1e9, 1e9, -1e9, -1e9]; for (let j = 0; j < n; j++) { const X = p[j * 2], Z = p[j * 2 + 1]; x += X; z += Z; b = [Math.min(b[0], X), Math.min(b[1], Z), Math.max(b[2], X), Math.max(b[3], Z)]; } mid[i * 2] = x /= n; mid[i * 2 + 1] = z /= n; box.set(b, i * 4);

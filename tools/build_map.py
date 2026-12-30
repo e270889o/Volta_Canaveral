@@ -24,7 +24,13 @@ def log(*a): print('%5.1fs' % (time.time() - T0), *a, flush=True)
 def P(lon, lat): return city.project(lat, lon)
 def PL(pts): return [P(a, b) for a, b in pts]
 X0, Z0 = P(city.WEST, city.NORTH); X1, Z1 = P(city.EAST, city.SOUTH)   # the box round the ride area
-AREA = ride_area(); shapely.prepare(AREA)
+if city.CANAVERAL:
+    X0 = Z0 = -city.HALF
+    X1 = Z1 = city.HALF
+    AREA = box(X0, Z0, X1, Z1)
+else:
+    AREA = ride_area()
+shapely.prepare(AREA)
 EDGE = AREA.buffer(100, quad_segs=2)   # the detailed ground stops here; beyond it lies the ground of tools/horizon.py
 
 def num(v, d=None):
@@ -270,6 +276,7 @@ def read(path, sep=','):
     with open(path, encoding='utf-8-sig', newline='') as f: yield from csv.DictReader(f, delimiter=sep)
 def spots(path, lat='latitud', lon='longitud'):
     """rows of a city table that lie in the ride area, with their place: (x, z, row)"""
+    if city.CANAVERAL: return  # These tables are exclusively Open Data BCN.
     for r in read(path):
         if not r[lat] or not r[lon]: continue
         x, z = P(float(r[lon]), float(r[lat]))
@@ -338,9 +345,12 @@ def main(osm, cad, open_data, stations, outdir):
         if s not in nameix: nameix[s] = len(names) + 1; names.append(s)
         return nameix[s]
     spell = Spelling([t[k] for _, _, _, t in d['nodes'] for k in ('name', 'name:ca') if k in t] + [w[1]['name'] for w in d['ways'] if 'name' in w[1]] + [a[2]['name'] for a in d['areas'] if 'name' in a[2]])
-    units = json.load(open(open_data + '/admin/0301100100_UNITATS_ADM_POLIGONS.json', encoding='utf-8'))['features']
-    old = next(shape(f['geometry']) for f in units if f['properties'].get('TIPUS_UA') == 'DISTRICTE' and f['properties'].get('DISTRICTE') == '01')   # Ciutat Vella
-    old = shapely.transform(old, lambda c: np.column_stack(cadastre.world(c[:, 0], c[:, 1]))); oldp = shapely.prepared.prep(old)
+    old = Polygon()
+    if not city.CANAVERAL:
+        units = json.load(open(open_data + '/admin/0301100100_UNITATS_ADM_POLIGONS.json', encoding='utf-8'))['features']
+        old = next(shape(f['geometry']) for f in units if f['properties'].get('TIPUS_UA') == 'DISTRICTE' and f['properties'].get('DISTRICTE') == '01')   # Ciutat Vella
+        old = shapely.transform(old, lambda c: np.column_stack(cadastre.world(c[:, 0], c[:, 1])))
+    oldp = shapely.prepared.prep(old)
     # ---- buildings: the Cadastre's, but churches, towers and whatever has a measured height on the map come from OpenStreetMap
     REACH = AREA.buffer(100, quad_segs=2); shapely.prepare(REACH)   # no house stands further out: there the horizon begins
     outline, parts = [], []
@@ -377,7 +387,9 @@ def main(osm, cad, open_data, stations, outdir):
             if p.area < 1: continue
             recs.append((h, mh, rh, rdir if rdir is not None else -1, mat, -1 if col is None else col, -1 if rcol is None else rcol, roof, use, nm(name), int(rnd(key, 9) * 65535), lm, year, plot(key)))
             foot.append([np.asarray(p.exterior.coords)[:-1]] + [np.asarray(i.coords)[:-1] for i in p.interiors if Polygon(i).area > 2])
-    def unit(kind, code): return shapely.transform(next(shape(f['geometry']) for f in units if f['properties'].get('TIPUS_UA') == kind and f['properties'].get(kind) == code), lambda c: np.column_stack(cadastre.world(c[:, 0], c[:, 1])))
+    def unit(kind, code):
+        if city.CANAVERAL: return Polygon()
+        return shapely.transform(next(shape(f['geometry']) for f in units if f['properties'].get('TIPUS_UA') == kind and f['properties'].get(kind) == code), lambda c: np.column_stack(cadastre.world(c[:, 0], c[:, 1])))
     leafy = unit('DISTRICTE', '05').union(unit('BARRI', '21')).intersection(AREA); shapely.prepare(leafy)   # Sarrià-Sant Gervasi and Pedralbes: the ground between houses that stand apart is garden, whoever owns it
     reserve = unary_union([area_poly(a) for a in d['areas'] if a[2].get('leisure') == 'nature_reserve']); shapely.prepare(reserve)   # Collserola
     def in_park(p): return reserve.contains(Point(p))
@@ -457,7 +469,8 @@ def main(osm, cad, open_data, stations, outdir):
     log('buildings', len(recs), 'plots', len(plots), 'materials', Counter(r[4] for r in recs), 'roofs', Counter(r[7] for r in recs))
     # ---- sea and harbour, ponds, bridges. The coast has land on its left
     frame = AREA.buffer(300, quad_segs=2)   # tools/extract.py keeps the coast whole this far out
-    sea = sea_faces(coastal, frame); brim = unary_union(sea).boundary.intersection(frame.boundary)
+    sea = [] if city.CANAVERAL else sea_faces(coastal, frame)
+    brim = unary_union(sea).boundary.intersection(frame.boundary) if sea else LineString()
     sea += [q.buffer(600, cap_style=2, join_style=2).difference(frame) for q in lines(linemerge(MultiLineString(lines(brim))) if len(lines(brim)) > 1 else brim)]   # and on out to the open sea
     ponds, piers = [], []
     for a in d['areas']:
@@ -748,7 +761,7 @@ def main(osm, cad, open_data, stations, outdir):
             side = -side; s += 24
     # the feed of Bicing gives the address of a station, often inside the house; where its docks really stand is on the map, under the same number
     mapped = {int(n[3]['ref']): P(n[1], n[2]) for n in d['nodes'] if n[3].get('amenity') == 'bicycle_rental' and n[3].get('network', '').lower() == 'bicing' and n[3].get('ref', '').isdigit()}; on_map = to_kerb = 0
-    for b in json.load(open(stations))['data']['stations']:
+    for b in ([] if city.CANAVERAL else json.load(open(stations))['data']['stations']):
         x, z = P(b['lon'], b['lat']); q = mapped.get(int(b['station_id']))
         if q and math.hypot(q[0] - x, q[1] - z) < 150: x, z = q; on_map += 1
         r = road_at(x, z, 60, 8); here = Point(x, z)
@@ -843,7 +856,8 @@ def main(osm, cad, open_data, stations, outdir):
     pb = [np.asarray(l.simplify(.2).coords, np.float32) for l in lines(pond.boundary.intersection(inb).difference(bridge.buffer(.05))) if l.length > 1]
     rl = [np.asarray(l.coords, np.float32) for p in polys(rail) for l in [p.exterior, *p.interiors]]
     g.polylines('bank', bank); g.add('bankkind', np.array(bankkind, np.uint8)); g.polylines('parapet', para); g.polylines('pondedge', pb); g.polylines('railedge', rl)
-    g.save(outdir + '/ground.json', dict(tile=TILE, tiles=idx, bounds=[X0, Z0, X1, Z1], area=[[round(a, 2), round(b, 2)] for a, b in AREA.exterior.coords[:-1]]))
+    profile = dict(city='canaveral', origin=[city.E, city.N], crs='EPSG:25830') if city.CANAVERAL else {}
+    g.save(outdir + '/ground.json', dict(**profile, tile=TILE, tiles=idx, bounds=[X0, Z0, X1, Z1], area=[[round(a, 2), round(b, 2)] for a, b in AREA.exterior.coords[:-1]]))
     # ---- buildings
     b = Pack(); R = recs
     rings = [r for f in foot for r in f]; b.polylines('ring', rings); b.add('rings', np.cumsum([0] + [len(f) for f in foot]).astype(np.uint32))
@@ -863,7 +877,7 @@ def main(osm, cad, open_data, stations, outdir):
     s.polylines('steps', [l[::-1] if i == 'down' or i.startswith('-') else l for i, l in steps]); log('flights of steps', len(steps), 'with a known way up', sum(bool(i) for i, _ in steps))   # each line climbs, where the map knows
     s.polylines('bike', bike); s.add('bikeinfo', np.array(bikeinfo, np.int32).ravel())
     hoods = [[round(x), round(z), n[3]['name']] for n in d['nodes'] if n[3].get('place') in ('neighbourhood', 'quarter') and 'name' in n[3] for x, z in [P(n[1], n[2])] if AREA.contains(Point(x, z))]
-    s.save(outdir + '/streets.json', dict(names=names, hoods=hoods, kinds=list(KIND)))
+    s.save(outdir + '/streets.json', dict(**profile, names=names, hoods=hoods, kinds=list(KIND)))
     # ---- the names over the shops
     sold, how = premises(d, census, spell); sold = [q for q in sold if road_at(q[0], q[1], 45, 8)]
     f = dict(kinds=KINDS, x=[round(q[0] * 10) for q in sold], z=[round(q[1] * 10) for q in sold], kind=[KINDS.index(q[3]) for q in sold], name=[q[2] for q in sold])
