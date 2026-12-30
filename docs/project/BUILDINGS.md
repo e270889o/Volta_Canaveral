@@ -64,3 +64,7 @@ Las fotos 1 a 3 detallan la placa, el ladrillo oscuro y el acceso de Nine Fitnes
 ### Cuarta serie · P3-07
 
 Las tres vistas repiten referencias de la serie anterior. Las dos perspectivas de la avenida orientan los brazos curvos y la señalización. signals.js selecciona por ancho, orientación y posición cuatro accesos entre ocho pasos de las celdas. Añade líneas de detención y ocho postes con colisión. Ciclo visual compartido de 14 segundos en verde, 3 en ámbar y 15 en rojo. Las dimensiones y los tiempos son aproximados. No controla vehículos ni peatones.
+
+### P3-08 · Esquina de Redpiso
+
+En 2331206VK5723A se fusionaba un retorno de 5,1 × 1,2 m de una planta con el cuerpo de siete. cadastre.py conserva los volúmenes de una planta de esta parcela. fronts.js reconoce el bloque por su contorno en el marco local de Delibes, usa grafito en los laterales y deja lisos los paños estrechos y el fondo de los miradores. Si cambia el origen del piloto, revisar estos límites. Las ventanas laterales son aproximadas. Comprobar siempre ambos extremos y una vista cercana de las fachadas singulares.

@@ -12,7 +12,7 @@ El campo start de pilot.json sitúa al jugador en la acera, X −92,790 m y Z �
 
 Cuadrado de 512 m de lado centrado en [Miguel Delibes](https://www.openstreetmap.org/#map=17/40.405894/-3.560856), junto a Cilantro y la calle de la Igualdad. Centro UTM 30N ETRS89 (EPSG:25830) E 452410, N 4472960. El primer candidato, 210 m al oeste y 120 m al norte, incluía enlaces de autovía y menos frentes residenciales. La elección es provisional.
 
-El primer recorte de inspección tenía 1.129 polígonos y 146 segmentos OSM. Ahora se consumen cuatro celdas LDN1 generadas con Volta, con margen alrededor del recorte. El generador agrupa las partes en 300 volúmenes de 49 parcelas y calcula 55 tramos de red, 49 cruces y 17 comercios. Se dibujan las mallas de suelo y los volúmenes con alturas estimadas. Las fachadas, ventanas y comercios son interpretaciones provisionales. El modo a pie usa texturas compartidas por parcela y rótulos próximos al inicio con nombres de las celdas. Se instancian árboles y farolas de la cartografía procesada. Faltan relieve, contraste visual, terrazas y carga dinámica.
+El primer recorte de inspección tenía 1.129 polígonos y 146 segmentos OSM. Ahora se consumen cuatro celdas LDN1 generadas con Volta, con margen alrededor del recorte. El generador agrupa las partes en 303 volúmenes de 49 parcelas y calcula 55 tramos de red, 49 cruces y 17 comercios. Se dibujan las mallas de suelo y los volúmenes con alturas estimadas. Las fachadas, ventanas y comercios son interpretaciones provisionales. El modo a pie usa texturas compartidas por parcela y rótulos próximos al inicio con nombres de las celdas. Se instancian árboles y farolas de la cartografía procesada. Faltan relieve, contraste visual, terrazas y carga dinámica.
 
 ## Explorar
 

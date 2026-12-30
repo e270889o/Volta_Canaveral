@@ -137,7 +137,6 @@ export function avenue() {
   }
 
   // Six glazed stacks and the recessed roof terrace opposite the gym.
-  box(-51.27,11.8,59.32,.68,23.6,8.52,dark);
   box(-81,11.8,55.25,59.15,23.6,.37,dark);
   box(-81,23.12,54.53,59.15,.85,1.08,dark);
   box(-81,11.9,54.99,46.6,15.5,.2,cream);

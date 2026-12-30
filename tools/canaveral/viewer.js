@@ -103,7 +103,7 @@ for (const raw of data.cells) {
     const mesh = new T.Mesh(g,materials[h[i]<=10 ? 0 : h[i]<=20 ? 1 : 2]);
     mesh.position.y = mh[i];
     mesh.userData.height = h[i];
-    switchFronts.push(dress(mesh,plot[i]));
+    switchFronts.push(dress(mesh,plot[i],ring.of(offsets[i])));
     blocks.add(mesh);
   }
 }

@@ -142,6 +142,8 @@ def block(items):
         for n in sorted((n for n in alive if G[n][3] < limit), key=lambda n: G[n][3]):
             key, fl, mine, area = G[n]
             if n not in alive or area >= limit or fl == MARK: continue
+            # Keep the low street-level returns separate from the seven-storey block.
+            if city.CANAVERAL and key == '2331206VK5723A' and fl == 1: continue
             own = [m for m in link[n] if G[m][0] == key and G[m][1] != MARK and abs(G[m][1] - fl) <= (99 if limit < 9 else 3 if limit < 17 else 2 if limit < 31 else 1)] or ([m for m in link[n] if G[m][1] != MARK] if area < 3 else [])
             if not own: continue
             join(n, min(own, key=lambda m: (abs(G[m][1] - fl), -link[n][m])))

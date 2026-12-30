@@ -54,10 +54,30 @@ function facade(base,brick) {
 }
 
 export function fronts() {
+  const graphite=paint(128,1024,(_,rect)=>{
+    rect('#484348',0,0,128,1024);
+    for(let i=0;i<8;i++){
+      const y=112*i+34;
+      rect('#25262a',30,y,68,48);
+      rect('#737f82',34,y+10,60,34);
+      rect('#272a2e',62,y+10,4,34);
+      rect('#36353a',33,y+2,62,i%3===0?36:8);
+    }
+    rect('#343338',0,896,128,128);
+  });
+  const base=new T.MeshLambertMaterial({color:0x484348});
   const roofs=new T.MeshLambertMaterial({color:0xbcb8af});
   const styles=[facade('#e8e1d3',false),facade('#b87958',true),facade('#99604f',true)];
   const plain=new T.MeshLambertMaterial({color:0xd3cabb});
-  return (mesh,plot)=>{
+  return (mesh,plot,outline)=>{
+    // The local plot index can change when cells are regenerated. Match the
+    // entire footprint to the six-bay block in the same frame as avenue.js.
+    let redpiso=true;
+    for(let i=0;i<outline.length;i+=2){
+      const x=outline[i]+92.79,z=outline[i+1]+53.374;
+      const u=.825*x+.565*z,v=.825*z-.565*x;
+      if(u < -112 || u > -45 || v < 53 || v > 86) { redpiso=false; break; }
+    }
     const g=mesh.geometry, {position,uv}=g.attributes;
     const height=mesh.userData.height-mesh.position.y;
     const top=(128+112*Math.max(0,Math.round((height-5.6)/2.95)))/1024;
@@ -67,12 +87,19 @@ export function fronts() {
         const x=position.getX(k), z=position.getZ(k);
         const distance=j=>Math.hypot(position.getX(j)-x,position.getZ(j)-z);
         const width=distance(k+1);
+        // Keep narrow returns and the street face behind the custom bays solid.
+        if(redpiso && (width<2.5 || (z+53.374)*.825-(x+92.79)*.565<57 &&
+          (position.getZ(k+1)+53.374)*.825-(position.getX(k+1)+92.79)*.565<57)) {
+          for(let j=k;j<k+6;j++) uv.setXY(j,0,.5);
+          continue;
+        }
         const bays=Math.max(1,Math.round(width/3.6));
         for(let j=k;j<k+6;j++) uv.setXY(j,distance(j)>.5*width?bays:0,position.getY(j)/height*top);
       }
     }
     const overview=mesh.material;
-    const street=[roofs,height<3?plain:styles[plot%styles.length]];
+    const street=redpiso ? [base,height<5?base:graphite] :
+      [roofs,height<3?plain:styles[plot%styles.length]];
     return active=>{mesh.material=active?street:overview;};
   };
 }

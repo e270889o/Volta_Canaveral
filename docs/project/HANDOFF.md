@@ -1,7 +1,7 @@
 # Último relevo
 
-P3-07 cerrada por Codex en develop desde 8626e02d. Turno libre. Pages sigue develop. Revisar git status y git log -1.
+P3-08 cerrada por Codex en develop desde 87dfb912. Turno libre. Pages sigue develop. Revisar git status y git log -1.
 
-tools/canaveral/signals.js y viewer.js sitúan semáforos y líneas de detención con los pasos de las celdas. Ver [referencias](BUILDINGS.md) y [estado](STATUS.md).
+tools/cadastre.py y tools/canaveral/{fronts.js,viewer.js,avenue.js,data/cells} corrigen la altura y el acabado de Redpiso. Ver [referencias](BUILDINGS.md), [piloto](PILOT.md) y [estado](STATUS.md).
 
-Pasaron preview.mjs local y --pages, comprobación puntual de ocho postes y 24 luces en cuatro instantes y revisión de dos vistas en Chrome emulado (work/canaveral/cruce.png y cruce2.png con inicio temporal). Pasaron entrada, secreto, mapa y reinicio táctil. P3-05 sigue pausada hasta probar en móvil físico. Quedan relieve, tráfico y revisión de plazas.
+Regeneración desde cachés con build_map, kerb-ease, map-check, cells y cells-check. 303 volúmenes. Compilación local y Pages y revisión vertical de ambos extremos y detalle en Chrome emulado con inicios temporales (work/canaveral/esquina.png, cerca.png y opuesto.png). P3-05 sigue pendiente de móvil físico. Revisar los demás encuentros oblicuos antes de ampliar el barrio.
