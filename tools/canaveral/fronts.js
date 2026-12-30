@@ -117,7 +117,37 @@ export function shops25() {
   const wall=new T.Mesh(new T.PlaneGeometry(2048/52,4.5),material);
   wall.position.set(1024/52-15,2.25,.025);
   group.add(wall);
+  const galerna=paint(1024,320,(ctx,rect)=>{
+    rect('#e4d8c6',0,0,1024,320);
+    ctx.textAlign='center';
+    ctx.fillStyle='#fffbec';
+    ctx.font='bold 30px Georgia';
+    for(const [i,name] of ['RESTAURANTE','GALERNA','CERVECERÍA'].entries()) {
+      const x=12+i*339;
+      rect('#543e34',x,5,316,310);
+      const glass=ctx.createLinearGradient(0,75,0,310);
+      glass.addColorStop(0,'#a9b5b1');
+      glass.addColorStop(.4,'#374041');
+      glass.addColorStop(1,'#68605a');
+      for(let j=0;j<5;j++) for(let k=0;k<4;k++)
+        rect(glass,x+6+j*62,72+k*60,57,55);
+      if(i===1) {
+        rect('#34241f',x+8,78,178,242);
+        rect(glass,x+15,84,163,236);
+        rect('#b89465',x+160,188,4,43);
+      }
+      ctx.fillStyle='#f0e2d3';
+      ctx.fillText(name,x+158,47,290);
+    }
+  });
+  const restaurant=new T.Mesh(new T.PlaneGeometry(14.8,4.45),galerna);
+  restaurant.position.set(-22.45,2.24,.05);
+  group.add(restaurant);
   const parts=[];
+  for(const x of [-27.35,-22.45,-17.55]) {
+    parts.push([x,3.54,.35,4.53,.1,.76,0x684d40],[x,3.43,.73,4.53,.2,.08,0x785a4c]);
+    parts.push([x-2.37,2.4,.15,.19,.62,.22,0xe3ccaa]);
+  }
   for(const [x,w,color] of [[0,9,0x443028],[9,6,0x424649],[14.5,5,0x183a7d]]) {
     parts.push([x,3.06,.43,w,.16,.88,color],[x,2.92,.84,w,.25,.08,color]);
   }

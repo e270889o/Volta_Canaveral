@@ -48,3 +48,11 @@ P3-03. Las nueve fotos aportadas sustituyen las hipótesis del [dossier inicial,
 - Fotos 2, 6 y 7. Pendientes los bloques vecinos, mediana arbolada, bancos, semáforos y cruces detallados. Falta reproducir el ladrillo claro y terrazas del 25.
 
 Las cotas, profundidades, anchos comerciales, materiales y persianas son aproximados. La fachada singular del paseo se superpone a la base catastral. Comprobar laterales y cubierta con más ángulos antes de cambiar las colisiones o la vista de mapa.
+
+### Segunda serie de diez fotos · P3-05
+
+- 1 y 2. Galerna junto al veterinario, tres paños con carpintería marrón, toldos, ladrillo claro y terrazas. Ajuste parcial del 25.
+- 3, 7 y 8. El bloque vecino de Casa Elías tiene seis miradores, bandas crema y ático oscuro con pérgola. Redpiso y Caprichos permiten orientar el frente.
+- 4 a 6 y 9 a 10. Paso lateral entre el 25 y el edificio blanco de franjas oscuras. Adoquines, rejas y local de Nine Fitness junto a la esquina. La ubicación se infiere de las fotos.
+
+avenue.js usa ejes locales desde el inicio. Hacia Galerna, el paso se encuentra entre X −31 y −51 m. En la otra acera, el bloque oscuro ocupa aproximadamente X −111 a −52 m. Las cotas y la cubierta son estimadas. Pendientes remates, mobiliario, mediana, integración con colisiones y comprobación física. Las fotos permanecen fuera del proyecto.

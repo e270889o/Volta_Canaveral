@@ -4,6 +4,7 @@ import { unpack } from '../../src/data.js';
 import { Streets } from '../../src/streets.js';
 import { archive, doorway } from './room.js';
 import { fronts, shops25 } from './fronts.js';
+import { avenue } from './avenue.js';
 import { delibesFront } from './delibes.js';
 
 async function show() {
@@ -105,7 +106,7 @@ for (const raw of data.cells) {
   }
 }
 
-shopSigns.add(delibesFront(shops),shops25());
+shopSigns.add(delibesFront(shops),shops25(),avenue());
 
 // Each repeated element uses one draw call across all four cells.
 function instances(items, geometry, color, place) {
