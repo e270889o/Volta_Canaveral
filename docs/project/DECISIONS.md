@@ -10,6 +10,6 @@
 | D04 | Propuesta | Conservar Three.js, físicas y generadores aprovechables. Separar el arranque por etapas para reducir dependencias | Tras medir el prototipo |
 | D05 | Propuesta | Recorte piloto de 512 m y proyección local basada en EPSG:25830 | Tras revisar fuentes y puntos de control |
 | D06 | Propuesta | Comparar ventanas antes de reducir el tamaño de celda. Objetivo de 30 FPS | Con trazas de dispositivos reales |
-| D07 | Propuesta | Referencia local recuperable, rama propia de desarrollo y ramas cortas por tarea | Tras revisar el destino Git con el usuario |
+| D07 | Aplicada localmente | Mantener main en la base original, etiqueta volta-original-d78d07af y desarrollo en develop sin seguimiento remoto. Evita mezclar la documentación con la referencia | Antes de compartir ramas o preparar un despliegue propio |
 
 Al cambiar una decisión, registrar fecha, evidencia y la decisión a la que sustituye. Conservar el motivo anterior.

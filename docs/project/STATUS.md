@@ -1,16 +1,16 @@
 # Estado de El Cañaveral
 
-**Fase 0 en curso.** La documentación inicial y el protocolo local están preparados. Falta validar el relevo desde OpenCode y preparar el entorno. Consulta el [tablero](TASKS.md) para responsables y el [relevo](HANDOFF.md) para cambios locales.
+**Fase 0 en curso.** Documentación, coordinación, referencia Git y [entorno local](ENVIRONMENT.md) preparados. Consulta el [tablero](TASKS.md) y el [relevo](HANDOFF.md).
 
 ## Referencia original
 
 - Rama observada al comenzar: main, con seguimiento de origin/main.
 - Commit de Volta: `d78d07af602aa2295417fef90162f32a3bea2702`.
-- Estado inicial limpio. Esta referencia identifica el código analizado. No se creó etiqueta ni rama.
-- Git disponible mediante su ejecutable de Windows. En la consola de revisión Python apareció en PATH, mientras que Node, npm y OpenCode no se resolvieron. Falta comprobar instalaciones y versiones.
+- main y la etiqueta local volta-original-d78d07af conservan la base. La rama local develop parte de ella y contiene la documentación desde 9bf93638.
+- origin corresponde a El Cañaveral. upstream apunta a Volta y ya tenía el envío deshabilitado. develop no tiene seguimiento remoto. No se modificaron remotos ni se publicó contenido.
 
 ## Límites actuales
 
-El juego sigue siendo Volta. No hay mapa de Madrid, controles táctiles nuevos ni mediciones propias. El trabajo inicial abarca documentación e instrucciones de coordinación. No se han instalado paquetes, generado datos ni alterado remotos o despliegues.
+El juego sigue siendo Volta. No hay mapa de Madrid ni controles táctiles nuevos. Las dependencias locales están fuera de Git. Los scripts de deploy siguen vinculados al proyecto original. El aislamiento de publicación es operativo, sin bloqueo técnico de ejecución manual.
 
 La siguiente comprobación recomendada es la lectura del proyecto desde OpenCode. El [plan](ROADMAP.md) contiene el resto de la fase 0.

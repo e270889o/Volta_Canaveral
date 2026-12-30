@@ -8,6 +8,7 @@ Proyecto de sandbox urbano original sobre la base técnica de Volta. El primer h
 
 | Documento | Para qué sirve |
 | --- | --- |
+| [Entorno local](docs/project/ENVIRONMENT.md) | Activar Node 22 y Python en Windows y repetir comprobaciones |
 | [Análisis técnico](docs/project/ARCHITECTURE.md) | Seguir el recorrido de los datos y decidir qué reutilizar |
 | [Cartografía y fuentes](docs/project/DATA_SOURCES.md) | Preparar el recorte, documentar procedencia y corregir geometrías |
 | [Fidelidad arquitectónica](docs/project/BUILDINGS.md) | Inventariar promociones y comprobar su parecido |

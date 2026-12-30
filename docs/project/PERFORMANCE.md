@@ -28,7 +28,7 @@ En d78d07af se contaron 3.122 archivos y 569.739.993 bytes en public/data. Su su
 | Primera carga | 10–25 MB comprimidos y control en menos de 10 s con buena conexión documentada |
 | Estabilidad | 30 minutos sin cierres ni crecimiento sostenido al repetir la ruta |
 
-Menor coste es aceptable. Seleccionar teléfono, navegador y condiciones de red antes de fijar umbrales de aceptación. No hay resultados propios todavía.
+Menor coste es aceptable. Seleccionar teléfono, navegador y condiciones de red antes de fijar umbrales de aceptación. La primera muestra de escritorio se recoge al final.
 
 | Perfil | Resolución orientativa | Sombras, reflejos y población |
 | --- | --- | --- |
@@ -52,4 +52,10 @@ Recorrer la misma ruta con cámara fija en puntos de control, cruce de celdas, g
 
 | Fecha y base | Equipo y perfil | Ruta y caché | Carga y bytes | FPS y p95 | Pico y final | Incidencias |
 | --- | --- | --- | --- | --- | --- | --- |
-| Pendiente | Por elegir | Sin ejecutar | — | — | — | — |
+| 2026-12-30 · d78d07af | Windows, Chrome 159.0.8154.113 sin ventana, 1280 × 720 | Inicio en bici, contexto nuevo, servidor local | 110,69 s hasta detectar LDN, bytes sin medir | 807 callbacks en 10,01 s, p95 de intervalo 21,9 ms | Heap JS final 1.141.425.703 bytes, pico sin medir | 25 celdas y 26,17 m de desplazamiento |
+
+### Alcance de la primera muestra
+
+Código de Volta sin modificaciones, exportado con LF como explica [el entorno](ENVIRONMENT.md). Vite en bucle local, URL /?ride, Playwright con Chrome y perfil predeterminado. Primero se probó un contexto táctil. Mostró el aviso en 1,75 s sin iniciar el mundo. Luego se abrió el contexto de escritorio. El tiempo mide desde la navegación hasta observar window.LDN, con el servidor ya iniciado. Se esperó a LDN.warm hasta 15 s adicionales, se omitió el vuelo inicial y se mantuvo ArrowUp durante la muestra.
+
+Se midieron intervalos de requestAnimationFrame de la página y usedJSHeapSize al final. Los callbacks no cuentan fotogramas efectivamente dibujados por Volta. La memoria excluye costes como la GPU. No se midieron FPS de renderizado, pico, descarga ni estabilidad térmica. Es una ejecución exploratoria, pendiente de repeticiones y contraste en hardware móvil.

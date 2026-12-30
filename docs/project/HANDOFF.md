@@ -1,19 +1,13 @@
 # Último relevo
 
-**Codex · P0-01 y P0-02 cerradas.** Turno de escritura libre. Base local main en d78d07af. No se ha hecho commit.
+**Codex · P0-04, P0-05 y P0-06 cerradas.** Turno libre en develop. La base de Volta está en main y en la etiqueta volta-original-d78d07af. El commit 9bf93638 incorpora el primer lote documental. Consultar el último commit y el estado de Git al retomar.
 
-## Cambios que debe encontrar el siguiente agente
+## Cambios y comprobaciones
 
-- AGENTS.md modificado con instrucciones compartidas. Se mantienen las instrucciones originales de pruebas y despliegue en su ámbito.
-- PROJECT.md nuevo en la raíz.
-- En docs/project, diez documentos nuevos: ARCHITECTURE, BUILDINGS, COORDINATION, DATA_SOURCES, DECISIONS, HANDOFF, PERFORMANCE, ROADMAP, STATUS y TASKS, todos con extensión .md.
-
-Estos documentos sin seguimiento forman parte del trabajo solicitado. Conservarlos al cambiar de herramienta. El juego, los datos, las dependencias y el despliegue permanecen intactos.
-
-## Comprobaciones y límites
-
-Revisión de enlaces locales, tablero, diferencias y alcance Git. Sin ejecución del juego ni pruebas de rendimiento en este turno documental. Falta comprobar que OpenCode carga las instrucciones en su sesión real.
+- Actualizados PROJECT, STATUS, TASKS, DECISIONS, PERFORMANCE y este relevo. Nuevo [ENVIRONMENT](ENVIRONMENT.md) con los comandos para activar Node 22 y Python.
+- npm ci completado. Pasaron 86 pruebas rápidas y la importación de las siete dependencias geográficas. La copia de referencia con LF en work/lf arrancó en Chrome de escritorio y mostró el aviso con emulación táctil. [Resultados y límites](PERFORMANCE.md).
+- Sin cambios de juego, remotos ni publicación. work y node_modules son locales. No editar la exportación de referencia. Los resultados parciales de compilación no sirven para desplegar.
 
 ## Siguiente turno
 
-Para P0-03 usar el [mensaje de lectura](COORDINATION.md#primer-cambio-de-herramienta). Comparar fase, base, archivos y reserva antes de comenzar otra edición. Si se pide solo lectura, comunicar el resultado sin cambiar documentos. Después corresponde revisar el aislamiento de Git y el despliegue. No hay autorización implícita para publicar o alterar el juego.
+P0-03 sigue pendiente de una sesión real de OpenCode. Usar el [mensaje de lectura](COORDINATION.md#primer-cambio-de-herramienta). Quedan P0-07 para seleccionar equipo y zona piloto y P0-08 para resolver las incidencias de Windows. Mantener el código del juego intacto mientras el usuario no amplíe el alcance.
