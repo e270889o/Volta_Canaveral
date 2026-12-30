@@ -3,11 +3,7 @@ import { decodeBase64 } from '../base64.js';
 import { LAZY } from '../kit.js';
 const files = new Map();
 const get = id => { if (!files.has(id)) files.set(id, fetch(`./data/m/${id}.car.json`).then(async r => { if (!r.ok) throw new Error(`${id}: ${r.status}`); let b = decodeBase64((await r.json()).z).buffer; if (new Uint8Array(b, 0, 2)[0] === 31) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); const n = new DataView(b).getUint32(0, true); return { ...JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), bin: new Uint8Array(b, 4 + n) }; })); return files.get(id); };
-function unpack(k, f, p) {
-  if (p.same) p = f.parts.find(q => q.tag === p.same); const T = k.THREE, g = new T.BufferGeometry(), read = (at, m, n, A) => { const o = new A(n * m), hi = at + n * m; for (let c = 0; c < m; c++) { let v = 0; for (let i = 0; i < n; i++) { const z = f.bin[at + c * n + i] | f.bin[hi + c * n + i] << 8; v = v + (z & 1 ? ~(z >> 1) : z >> 1) & 65535; o[i * m + c] = v; } } return o; };
-  const n = p.n, q = read(p.at[0], 3, n, Uint16Array), N = read(p.at[1], 3, n, Int16Array), c = read(p.at[2], 3, n, Uint8Array), P = new Float32Array(n * 3), C = new Float32Array(n * 3), M = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) { P[i] = p.min[i % 3] + q[i] / 65535 * (p.max[i % 3] - p.min[i % 3]); C[i] = (c[i] / 255) ** 2; M[i] = N[i] / 4095; }
-  g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(M, 3)); g.setAttribute('color', new T.BufferAttribute(C, 3)); if (p.gap) g.setAttribute('aGap', new T.BufferAttribute(read(p.at[3], 2, n, Int8Array), 2, true)); g.setIndex(new T.BufferAttribute(read(p.at[p.gap ? 4 : 3], 3, p.t, Uint16Array), 1)); return g;
-}
+import { unpack } from '../car-unpack.js';
 
 // ---- number plates: 77 mm high letters with thin strokes. Each letter is lines [x, y, ...] and arcs drawn with one pen.
 const A1 = Math.PI, H = 79, W = 50, s = 7, X = W - s, Y = H - s, G = {

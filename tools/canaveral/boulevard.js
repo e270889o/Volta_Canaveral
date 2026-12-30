@@ -1,12 +1,15 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { unpack } from '../../src/car-unpack.js';
+import { decodeBase64 } from '../../src/base64.js';
 import * as T from 'three';
 
 // Approximate dressing between the two crossings of Miguel Delibes.
-export function boulevard(streets) {
+export function boulevard(streets,hatch) {
   const group=new T.Group();
   group.position.set(-92.79,0,-53.374);
   group.rotation.y=-.601;
   group.updateMatrixWorld();
-  const solids=[],leaves=[],wheels=[];
+  const solids=[],leaves=[],cars=[];
   const iron=0x343b3e, wood=0x84563e;
   const box=(...args)=>solids.push(args);
   function wall(x,z,w,d) {
@@ -59,19 +62,7 @@ export function boulevard(streets) {
     for(const [i,x] of [-113,-106,-99,-88,-81,-73,-66,-59,-27,-20,-12,9,15].entries()) {
       const color=colors[(i+(z<27?3:0))%colors.length];
       box(x,.043,z,4.35,.012,1.96,0x353c3e);
-      box(x,.62,z,4.22,.72,1.8,color);
-      box(x,.97,z,3.85,.18,1.73,color);
-      box(x,1.2,z,2.77,.57,1.61,0x26373e);
-      box(x,1.51,z,2.62,.09,1.63,color);
-      for(const s of [-1,1]) {
-        box(x+s*.61,1.22,z,.1,.56,1.64,iron);
-        box(x-2.12,.73,z+s*.57,.04,.16,.51,z<27?0xf9eed6:0xb3292b);
-        box(x+2.12,.73,z+s*.57,.04,.16,.51,z<27?0xb3292b:0xf9eed6);
-        for(const t of [-1,1]) {
-          wheels.push([x+s*1.38,.36,z+t*.85,.35,.35,.14,0x202327]);
-          wheels.push([x+s*1.38,.36,z+t*.86,.2,.2,.15,0x929599]);
-        }
-      }
+      cars.push({x,z,color});
       wall(x,z,4.22,1.8);
     }
   }
@@ -84,7 +75,68 @@ export function boulevard(streets) {
     group.add(mesh);
   }
   batch(solids,new T.BoxGeometry());
-  batch(leaves,new T.IcosahedronGeometry(1,0));
-  batch(wheels,new T.CylinderGeometry(1,1,2,10).rotateX(Math.PI/2));
+  foliage(group,leaves);
+  parked(group,cars,hatch);
   return group;
+}
+
+// Volta's far model already includes the wheels at their parked positions.
+function parked(group,cars,encoded) {
+  const bytes=decodeBase64(encoded);
+  const end=4+new DataView(bytes.buffer).getUint32(0,true);
+  const file=JSON.parse(new TextDecoder().decode(bytes.subarray(4,end)));
+  file.bin=bytes.subarray(end);
+  const fixed=[];
+  function draw(g,tint) {
+    const mesh=new T.InstancedMesh(g,new T.MeshPhongMaterial({
+      vertexColors:true,shininess:35,specular:0x444444
+    }),cars.length);
+    cars.forEach(({x,z,color},i)=>{
+      const m=new T.Matrix4().makeRotationY(z<27?Math.PI/2:-Math.PI/2);
+      mesh.setMatrixAt(i,m.setPosition(x,.033,z));
+      if(tint)mesh.setColorAt(i,new T.Color(color));
+    });
+    group.add(mesh);
+  }
+  for(const p of file.parts) {
+    const g=unpack({THREE:T},file,p);
+    g.deleteAttribute('aGap');
+    if(p.tag==='root|car') draw(g,true);
+    else fixed.push(g);
+  }
+  draw(mergeGeometries(fixed),false);
+}
+
+// Crossed leaf cards around a shaded core. One shared cutout for all crowns.
+function foliage(group,leaves) {
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d');
+  let seed=127;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<1000;i++){
+    const a=rand()*Math.PI*2,r=118*Math.sqrt(rand()),tone=125+rand()*130;
+    ctx.fillStyle='rgb('+tone+','+tone+','+tone+')';
+    ctx.beginPath();
+    ctx.ellipse(128+Math.cos(a)*r,128+Math.sin(a)*r,4+rand()*9,3+rand()*4,a,0,Math.PI*2);
+    ctx.fill();
+  }
+  const map=new T.CanvasTexture(canvas);
+  map.colorSpace=T.SRGBColorSpace;
+  const cards=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshLambertMaterial({
+    map,side:T.DoubleSide,alphaTest:.42
+  }),leaves.length*8);
+  const core=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshLambertMaterial(),leaves.length);
+  leaves.forEach(([x,y,z,w,h,d,color],i)=>{
+    core.setMatrixAt(i,new T.Matrix4().makeScale(w*.58,h*.6,d*.58).setPosition(x,y,z));
+    core.setColorAt(i,new T.Color(color).multiplyScalar(.48));
+    for(let j=0;j<8;j++){
+      const m=new T.Matrix4().makeRotationFromEuler(new T.Euler((rand()-.5)*1.8,j*.785+i,0,'YXZ'));
+      m.scale(new T.Vector3(1.65*w,1.66*h,d));
+      const offset=new T.Vector3(0,0,.53).applyMatrix4(m);
+      cards.setMatrixAt(i*8+j,m.setPosition(x+offset.x,y+offset.y*h/d,z+offset.z));
+      cards.setColorAt(i*8+j,new T.Color(color).multiplyScalar(1+rand()));
+    }
+  });
+  group.add(core,cards);
 }

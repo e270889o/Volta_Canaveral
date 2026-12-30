@@ -68,3 +68,9 @@ Las tres vistas repiten referencias de la serie anterior. Las dos perspectivas d
 ### P3-08 · Esquina de Redpiso
 
 En 2331206VK5723A se fusionaba un retorno de 5,1 × 1,2 m de una planta con el cuerpo de siete. cadastre.py conserva los volúmenes de una planta de esta parcela. fronts.js reconoce el bloque por su contorno en el marco local de Delibes, usa grafito en los laterales y deja lisos los paños estrechos y el fondo de los miradores. Si cambia el origen del piloto, revisar estos límites. Las ventanas laterales son aproximadas. Comprobar siempre ambos extremos y una vista cercana de las fachadas singulares.
+
+### P3-09 · Revisión visual y posición de las fotografías
+
+Se revisaron 29 JPEG de cuatro series. Todos tenían cabecera EXIF, ninguno aportó etiquetas GPS. No se incorporaron imágenes ni metadatos personales al repositorio. Registrar por serie los puntos de referencia y distinguir siempre posición de cámara, dirección de la toma y parcela. Conservar los originales en un ZIP privado si se quiere comprobar geolocalización en otra entrega.
+
+Se revisaron frente, laterales cercanos y esquinas de Casa Elías y Redpiso. Los laterales de Casa Elías usan blanco, carpintería oscura y zócalo continuo. Los huecos siguen siendo aproximados. Comprobar el 25 y el gimnasio desde el paso lateral en la siguiente revisión.

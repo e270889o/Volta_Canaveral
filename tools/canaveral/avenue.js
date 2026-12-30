@@ -1,3 +1,4 @@
+import { facadeBatch } from './daylight.js';
 import * as T from 'three';
 import { paint } from './fronts.js';
 
@@ -173,7 +174,7 @@ export function avenue() {
       ctx.fillText(label,u,34);
     }
   }));
-  const trim=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),parts.length);
+  const trim=facadeBatch(parts.map(p=>p[6]));
   parts.forEach(([x,y,z,w,h,d,color],i)=>{
     trim.setMatrixAt(i,new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z));
     trim.setColorAt(i,new T.Color(color));

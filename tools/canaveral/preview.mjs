@@ -1,4 +1,5 @@
 // Standalone inspection tool. Keep the generated data outside Volta's public assets.
+import { gunzipSync } from 'node:zlib';
 import { build } from 'vite';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -24,8 +25,10 @@ for (let i=0; i<head.cells.length; i+=2) {
   cells.push(raw);
 }
 const {side, timestamp} = meta;
-const json = JSON.stringify({...meta, streets, cells});
-const license = readFileSync('node_modules/three/LICENSE', 'utf8');
+const pack=JSON.parse(readFileSync('public/data/m/car_hatch_far.car.json','utf8'));
+const hatch=gunzipSync(Buffer.from(pack.z,'base64')).toString('base64');
+const json = JSON.stringify({...meta, streets, cells, hatch});
+const license = ['LICENSE','node_modules/three/LICENSE'].map(path=>readFileSync(path,'utf8')).join('\n');
 const result = await build({ configFile:false, publicDir:false, build:{
   write:false, lib:{entry:'tools/canaveral/viewer.js', name:'Pilot', formats:['iife']}
 }});

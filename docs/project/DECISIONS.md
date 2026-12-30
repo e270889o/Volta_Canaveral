@@ -17,3 +17,7 @@
 | D10 | 2026-12-30 · Acordada | Uso principal táctil. Inicio directo a pie, dos sticks, interacción contextual y mapa con reanudación | Revisar ergonomía en teléfono físico |
 
 Al cambiar una decisión, registrar fecha, evidencia y la decisión a la que sustituye. Conservar el motivo anterior.
+
+### P3-09 · Calidad antes de ampliar el recorte
+
+Concentrar las mejoras en el tramo del 25. Reutilizar la paleta TIMES.noon y el compacto de bajo detalle de Volta, con su decodificador común en src/car-unpack.js. Para el piloto estático se adapta el enfoque de docs/LIGHT.md con una sombra local almacenada de hasta 2048 px. Pavimentos y hojas se generan al cargar. Los cristales usan un horizonte simulado. No se han integrado los mapas de iluminación urbana, reflejos de escena ni niveles de detalle dinámicos del motor completo. Medir GPU y memoria en móvil antes de aumentar el coste.

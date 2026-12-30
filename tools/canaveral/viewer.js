@@ -4,6 +4,7 @@ import { unpack } from '../../src/data.js';
 import { Streets } from '../../src/streets.js';
 import { archive, doorway } from './room.js';
 import { fronts, shops25 } from './fronts.js';
+import { daylight, paving } from './daylight.js';
 import { signals } from './signals.js';
 import { boulevard } from './boulevard.js';
 import { avenue } from './avenue.js';
@@ -38,6 +39,7 @@ const streetPack = await decode(data.streets);
 const streets = new Streets(streetPack, streetPack.head);
 const materials = [0x93c8c0,0x4c9f99,0x246e77].map(color => new T.MeshLambertMaterial({color}));
 const surfaces = [[2,0x596568],[6,0xe2ddd2],[10,0xaac7a0],[14,0xd1bb93]];
+const groundMaterials=new Map(surfaces.map(([layer,color])=>[layer,layer===2||layer===6?paving(layer):new T.MeshLambertMaterial({color,side:T.DoubleSide})]));
 const crossings = new Map();
 const dress = fronts(), switchFronts = [], shopSigns = new T.Group();
 const shops = [];
@@ -59,7 +61,7 @@ for (const raw of data.cells) {
     (kind==='tree' ? trees : lamps).push({x,z,angle:pts[i+3],size:pts[i+5]%10});
   }
   const v = get('v'), ix = get('i');
-  for (const [layer,color] of surfaces) {
+  for (const [layer] of surfaces) {
     const xyz = [];
     for (const tile of head.tiles) {
       const [offset,,first,count] = tile.slice(layer,layer+4);
@@ -71,7 +73,16 @@ for (const raw of data.cells) {
     }
     const g = new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
-    roads.add(new T.Mesh(g,new T.MeshBasicMaterial({color,side:T.DoubleSide})));
+    const uv=[];
+    for(let j=0;j<xyz.length;j+=3){
+      const x=xyz[j], z=xyz[j+2];
+      uv.push((x*.825+z*.565)/4.8,(z*.825-x*.565)/4.8);
+    }
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    g.computeVertexNormals();
+    const surface=new T.Mesh(g,groundMaterials.get(layer));
+    surface.receiveShadow=true;
+    roads.add(surface);
   }
   const cross = get('cross');
   for (let i=0; i<cross.length; i+=5) {
@@ -109,7 +120,7 @@ for (const raw of data.cells) {
 }
 
 const traffic=signals(crossings.values(),streets);
-shopSigns.add(traffic.group,delibesFront(shops),shops25(),avenue(),boulevard(streets));
+shopSigns.add(traffic.group,delibesFront(shops),shops25(),avenue(),boulevard(streets,data.hatch));
 
 // Each repeated element uses one draw call across all four cells.
 function instances(items, geometry, color, place) {
@@ -136,6 +147,8 @@ instances(lamps,new T.BoxGeometry(.32,.14,1.3),0x37484e,(obj,{angle})=>{
   obj.rotation.y = -angle;
   obj.translateZ(-.55);
 });
+const setDaylight=daylight(renderer,scene,sun,roads);
+setDaylight(false);
 const canvas = renderer.domElement;
 const start = new T.Vector3(data.start.x, 0, data.start.z);
 const pin = document.querySelector('#pin');
@@ -215,7 +228,7 @@ function walkMode(on) {
   cancelAnimationFrame(frame);
   walking = on;
   renderer.setClearColor(on ? 0xb9dbef : 0xe4ebe8);
-  scene.fog = on ? new T.Fog(0xcfe3ea,95,365) : null;
+  setDaylight(on);
   document.body.classList.toggle('walking',on);
   if (sources.getAttribute('aria-expanded') === 'true') sources.click();
   prompt.hidden = true;

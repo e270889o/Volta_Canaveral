@@ -1,3 +1,4 @@
+import { facadeBatch } from './daylight.js';
 import * as T from 'three';
 import { paint } from './fronts.js';
 
@@ -89,7 +90,7 @@ export function delibesFront(cells) {
   for(const x of [-5.7,-1.7,1.7,5.7]) windowAt(x,23.12,56.4,Math.round(x+6));
   box(0,4.94,54.92,40,.56,.07,0x899496);
   box(0,5.25,54.92,40,.07,.08,frame);
-  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),parts.length);
+  const mesh=facadeBatch(parts.map(p=>p.color));
   const matrix=new T.Matrix4();
   parts.forEach(({x,y,z,w,h,d,color},i)=>{
     mesh.setMatrixAt(i,matrix.makeScale(w,h,d).setPosition(x-2.2,y,z));
