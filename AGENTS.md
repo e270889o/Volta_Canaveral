@@ -1,4 +1,13 @@
-# Volta
+# El Cañaveral · Codex y OpenCode
+
+Este directorio contiene la base de Volta y el proyecto de El Cañaveral. Trabajamos por turnos en una sola copia. Usa español para la documentación compartida.
+
+1. Al abrir una sesión, lee [PROJECT.md](PROJECT.md), [estado](docs/project/STATUS.md), [tareas](docs/project/TASKS.md) y [relevo](docs/project/HANDOFF.md). Comprueba la rama, HEAD y los cambios locales, incluidos los archivos nuevos.
+2. Sigue el [protocolo de coordinación](docs/project/COORDINATION.md). Antes de editar, comprueba el alcance pedido y reserva la tarea. Si hay otro escritor activo, limita el trabajo a lectura hasta resolver el relevo. Respeta los cambios previos.
+3. Al cerrar, actualiza el tablero y el relevo con archivos, comprobaciones, pendientes y siguiente paso. Actualiza el estado si cambia la fase o el alcance. Una tarea pendiente no concede permiso para ejecutarla.
+4. El Cañaveral no se publica en la infraestructura de Volta. No ejecutes despliegues ni cambies remotos como parte del desarrollo local. La sección de despliegue inferior solo se aplica al supuesto indicado del repositorio original.
+
+Para documentación comprueba enlaces, coherencia y diferencias. Las instrucciones de prueba siguientes corresponden a cambios del juego.
 
 ## Testing
 
