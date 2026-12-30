@@ -22,5 +22,7 @@ Una sola tarea **En curso** en toda la carpeta. La columna de inicio se usa solo
 | P2-02 | Inicio en Avenida Miguel Delibes 25 | Hecha | Codex | — | Localizar el portal y marcar el inicio |
 | P2-03 | Generar datos de Volta para El Cañaveral | Hecha | Codex | — | Cuatro celdas, map-check y cells-check superados |
 | EXP-01 | Paseo, puerta e interior ficticio con secreto | Hecha | Codex | — | Verificar entrada, hallazgo y salida |
+| P3-02 | Frente continuo frente al 25 | Hecha | Codex | — | Prototipo visual comprobado en Chrome |
+| P3-03 | Validar bloque 3 con fotos de obra terminada | Pendiente | — | — | Revisar cubierta, huecos, laterales y locales |
 
 Para tareas nuevas usa el siguiente número libre de la fase. Una petición de solo lectura no altera el tablero.

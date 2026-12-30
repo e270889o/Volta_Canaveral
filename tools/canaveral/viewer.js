@@ -4,6 +4,7 @@ import { unpack } from '../../src/data.js';
 import { Streets } from '../../src/streets.js';
 import { archive, doorway } from './room.js';
 import { fronts, signs } from './fronts.js';
+import { delibesFront } from './delibes.js';
 
 async function show() {
 const data = JSON.parse(document.querySelector('#map').textContent);
@@ -36,6 +37,7 @@ const materials = [0x93c8c0,0x4c9f99,0x246e77].map(color => new T.MeshLambertMat
 const surfaces = [[2,0x596568],[6,0xe2ddd2],[10,0xaac7a0],[14,0xd1bb93]];
 const crossings = new Set();
 const dress = fronts(), switchFronts = [], shopSigns = new T.Group();
+shopSigns.add(delibesFront());
 scene.add(shopSigns);
 const trees = [], lamps = [];
 const stripe = new T.BoxGeometry(3,.01,.45);

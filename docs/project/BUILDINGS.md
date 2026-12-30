@@ -38,3 +38,9 @@ Contrastar ladrillo claro y oscuro, revestimiento blanco, composiciones mixtas y
 - Capturas frontal, de esquina y lejana. Registrar discrepancias, coste y corrección pendiente.
 
 Repetir vistas fijas en móvil y escritorio. Cruzar el límite de detalle en ambos sentidos y comprobar que los balcones no saltan de posición. Caminar junto a cierres y rampas para contrastar colisión y aspecto. Pedir a alguien familiarizado con el barrio que identifique los cruces y promociones sin etiquetas. Guardar aciertos y confusiones antes de ampliar el mapa.
+
+## Primera fachada singular frente al 25
+
+Contrastamos las tres calles de la parcela en Catastro con la [vista cenital de Prygesa, página 5](https://www.prygesa.es/media/2019/01/M31BCG-Dossier-J.PELABRAVO.52-25-sep-23-v0.pdf#page=5). El bloque 3 de Jardín de Pelabravo es la referencia probable. La página 6 muestra el bloque 1. Sus colores y miradores orientan el prototipo, sin confirmar los del bloque 3. No se incorporan imágenes al juego.
+
+En el paseo, tools/canaveral/delibes.js añade una fachada instanciada sobre la geometría del piloto. Las dimensiones de detalle y la continuidad en altura son hipótesis. Comprobar desde el inicio y en diagonal con fotos propias antes de ajustar la malla, las colisiones y el mapa. Conservar la generación general para edificios corrientes.

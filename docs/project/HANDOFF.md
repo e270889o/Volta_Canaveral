@@ -1,9 +1,8 @@
 # Último relevo
 
-P3-01 cerrada por Codex en develop. Turno libre. Consultar git log -1 y git status. Cloudflare Pages publica cada push a develop con npm run build:canaveral desde tools/canaveral/data hacia work/pages. La regeneración geográfica local se hace aparte y requiere revisar la instantánea antes de actualizarla.
+P3-02 cerrada por Codex en develop desde 75f429a9. Turno libre. Pages sigue develop. Ver [fachada singular](BUILDINGS.md), tools/canaveral/delibes.js y viewer.js. La reducción experimental de fusiones de Catastro seguía mostrando tres torres. Se descartó y regeneró el mundo original de 300 volúmenes desde las cachés. Pasaron map-check, cells-check, compilaciones local y Pages y revisión frontal en Chrome táctil emulado a 844 × 390 (work/canaveral/frente.png).
 
-fronts.js y viewer.js añaden texturas compartidas por parcela, huecos y rótulos aproximados cerca del inicio, árboles y farolas instanciados. Verificado el paquete de Pages en Chrome táctil emulado, entrada, pausa, secreto, salida, orientación horizontal y reinicio. Próximo paso: contrastar el 25 con fotografías autorizadas y revisar los huecos, bajos, materiales y terrazas. Falta teléfono físico.
-
+Prioridad P3-03. Validar con foto real desde Ferrokey. La fachada provisional solo cambia el paseo. Revisar encuentros laterales y cubierta, comprobar en móvil físico. Evitar identificar viviendas particulares.
 ## Avances
 
 Perfil geográfico en tools/city.py, cadastre.py, build_map.py, map-check.mjs y cells.mjs. tools/canaveral contiene geo.py, pilot.py, preview.mjs, viewer.js y room.js. src/streets.js usa la constante de bordillo de pack.js para no cargar el entorno costero. AGENTS.md establece registro por hito. Ver STATUS, TASKS, ROADMAP, DECISIONS, DATA_SOURCES y [PILOT](PILOT.md).
