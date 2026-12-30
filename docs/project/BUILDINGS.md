@@ -44,3 +44,7 @@ Repetir vistas fijas en móvil y escritorio. Cruzar el límite de detalle en amb
 Contrastamos las tres calles de la parcela en Catastro con la [vista cenital de Prygesa, página 5](https://www.prygesa.es/media/2019/01/M31BCG-Dossier-J.PELABRAVO.52-25-sep-23-v0.pdf#page=5). El bloque 3 de Jardín de Pelabravo es la referencia probable. La página 6 muestra el bloque 1. Sus colores y miradores orientan el prototipo, sin confirmar los del bloque 3. No se incorporan imágenes al juego.
 
 En el paseo, tools/canaveral/delibes.js añade una fachada instanciada sobre la geometría del piloto. Las dimensiones de detalle y la continuidad en altura son hipótesis. Comprobar desde el inicio y en diagonal con fotos propias antes de ajustar la malla, las colisiones y el mapa. Conservar la generación general para edificios corrientes.
+
+### Planta baja de Miguel Delibes 46
+
+La [web de Casa Elías](https://www.casa-elias.com/) confirma la dirección. El punto Casa Elias de las celdas OSM se proyecta al módulo más próximo. Los tres módulos, el rótulo tipográfico, las persianas y los colores son provisionales. La [foto de la guía local](https://www.elcanaveral.info/supermercados/casa-elias/) muestra el interior. Falta una vista exterior verificada. La puerta es decorativa.

@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-function paint(w,h,draw) {
+export function paint(w,h,draw) {
   const canvas = document.createElement('canvas');
   canvas.width=w; canvas.height=h;
   const ctx=canvas.getContext('2d');

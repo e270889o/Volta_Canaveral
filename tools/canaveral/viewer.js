@@ -37,7 +37,7 @@ const materials = [0x93c8c0,0x4c9f99,0x246e77].map(color => new T.MeshLambertMat
 const surfaces = [[2,0x596568],[6,0xe2ddd2],[10,0xaac7a0],[14,0xd1bb93]];
 const crossings = new Set();
 const dress = fronts(), switchFronts = [], shopSigns = new T.Group();
-shopSigns.add(delibesFront());
+const shops = [];
 scene.add(shopSigns);
 const trees = [], lamps = [];
 const stripe = new T.BoxGeometry(3,.01,.45);
@@ -45,6 +45,7 @@ const white = new T.MeshBasicMaterial({color:0xf8f4e3});
 for (const raw of data.cells) {
   const {head, get, lines} = await decode(raw);
   signs(shopSigns,head.shops);
+  shops.push(head.shops);
   const plot = get('plot');
   const pts = get('pts');
   for (let i=0; i<pts.length; i+=6) {
@@ -103,6 +104,8 @@ for (const raw of data.cells) {
     blocks.add(mesh);
   }
 }
+
+shopSigns.add(delibesFront(shops));
 
 // Each repeated element uses one draw call across all four cells.
 function instances(items, geometry, color, place) {

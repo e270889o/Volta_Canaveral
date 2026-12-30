@@ -1,8 +1,21 @@
 import * as T from 'three';
+import { paint } from './fronts.js';
 
 // Local axes along the cadastral frontage and towards the courtyard.
 // The shell behind the frontage still provides the roofs and collision walls.
-export function delibesFront() {
+export function delibesFront(cells) {
+  const origin = new T.Vector3(-92.79,0,-53.374);
+  const angle = -.601;
+  // Project the mapped shop onto the nearest storefront bay.
+  let market;
+  for (const shops of cells) {
+    const i=shops.name.findIndex(name=>/^Casa El[ií]as$/i.test(name));
+    if(i<0) continue;
+    const point=new T.Vector3(shops.x[i]/10,0,shops.z[i]/10)
+      .sub(origin).applyAxisAngle(new T.Vector3(0,1,0),-angle);
+    if(Math.abs(point.z-55)<12 && Math.abs(point.x)<28)
+      market=Math.round((point.x+2.2)/3.06);
+  }
   const parts = [];
   const white = 0xf4f3ef, frame = 0x383940, glass = 0x536573;
   function box(x,y,z,w,h,d,color) {
@@ -12,7 +25,20 @@ export function delibesFront() {
   for (let i=-9;i<=9;i++) {
     const x=i*3.06;
     box(x,2,55.1,2.94,3.8,.18,frame);
-    box(x,1.98,54.99,2.76,3.42,.08,glass);
+    const entrance=i===market;
+    const shop=Math.abs(i-market)<=1;
+    box(x,1.98,54.99,2.76,3.42,.08,shop?0x324644:glass);
+    box(x,2.91,54.93,2.76,.46,.05,shop?0xaac6bc:0x8297a2);
+    box(x,2.64,54.89,2.81,.09,.08,frame);
+    if(entrance) {
+      for(const s of [-1,1]) {
+        box(x+s*.71,1.32,54.85,1.3,2.54,.08,0x597471);
+        box(x+s*.12,1.2,54.76,.05,.68,.07,white);
+      }
+    } else {
+      box(x,.42,54.9,2.82,.64,.12,shop?0x31564b:0x42474a);
+      if(shop) box(x,1.03,54.88,2.76,.13,.06,0xf5c378);
+    }
     box(x,1.98,54.92,.09,3.42,.08,frame);
   }
   // Five residential levels. Recesses have their own returns and shadows.
@@ -27,6 +53,8 @@ export function delibesFront() {
         box(u,y,z-.24,1.26,1.41,.06,glass);
         box(u,y,z-.29,.06,1.41,.06,frame);
         box(u,y-.85,z-.19,1.57,.1,.38,white);
+        const blind=[.13,.34,.08,.72,.24][(i*3+j+(x>0?2:0))%5];
+        box(u,y+.72-blind/2,z-.32,1.29,blind,.05,0xc0c0ba);
       }
     }
   }
@@ -51,13 +79,31 @@ export function delibesFront() {
   }
   box(0,20.18,55.41,57.1,.42,.6,white);
   box(0,4.45,55.13,59.3,.46,.74,white);
+  if(market!==undefined) {
+    box(market*3.06,3.73,54.74,9.17,1.02,.37,0x203c36);
+    box(market*3.06,3.19,54.46,9.22,.1,.95,0xe2dbca);
+  }
   const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),parts.length);
   const matrix=new T.Matrix4();
   parts.forEach(({x,y,z,w,h,d,color},i)=>{
     mesh.setMatrixAt(i,matrix.makeScale(w,h,d).setPosition(x-2.2,y,z));
     mesh.setColorAt(i,new T.Color(color));
   });
-  mesh.position.set(-92.79,0,-53.374);
-  mesh.rotation.y=-.601;
+  if(market!==undefined) {
+    const material=paint(1024,128,(ctx,rect)=>{
+      rect('#203c36',0,0,1024,128);
+      ctx.textAlign='center';
+      ctx.font='bold 92px Georgia, serif';
+      ctx.fillStyle='#fff5da';
+      ctx.fillText('CASA ELÍAS',512,98);
+      for(const x of [44,824]) rect('#efbd72',x,65,156,4);
+    });
+    const sign=new T.Mesh(new T.PlaneGeometry(8.9,1),material);
+    sign.position.set(market*3.06-2.2,3.73,54.53);
+    sign.rotation.y=Math.PI;
+    mesh.add(sign);
+  }
+  mesh.position.copy(origin);
+  mesh.rotation.y=angle;
   return mesh;
 }

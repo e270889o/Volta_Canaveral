@@ -24,5 +24,6 @@ Una sola tarea **En curso** en toda la carpeta. La columna de inicio se usa solo
 | EXP-01 | Paseo, puerta e interior ficticio con secreto | Hecha | Codex | — | Verificar entrada, hallazgo y salida |
 | P3-02 | Frente continuo frente al 25 | Hecha | Codex | — | Prototipo visual comprobado en Chrome |
 | P3-03 | Validar bloque 3 con fotos de obra terminada | Pendiente | — | — | Revisar cubierta, huecos, laterales y locales |
+| P3-04 | Contrastar comercios y mejorar fachada de Delibes | Hecha | Codex | — | Casa Elías en dos vistas de Chrome táctil emulado |
 
 Para tareas nuevas usa el siguiente número libre de la fase. Una petición de solo lectura no altera el tablero.

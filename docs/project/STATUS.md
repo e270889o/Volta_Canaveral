@@ -7,11 +7,11 @@
 - Rama observada al comenzar: main, con seguimiento de origin/main.
 - Commit de Volta: `d78d07af602aa2295417fef90162f32a3bea2702`.
 - main y la etiqueta local volta-original-d78d07af conservan la base. La rama local develop parte de ella y contiene la documentación desde 9bf93638.
-- origin corresponde a El Cañaveral. upstream apunta a Volta y ya tenía el envío deshabilitado. develop sigue a origin/develop. Publicar commits en esa rama no despliega el sitio.
+- origin corresponde a El Cañaveral. upstream apunta a Volta y ya tenía el envío deshabilitado. develop sigue a origin/develop. Pages publica el piloto al enviar cambios a develop.
 
 ## Límites actuales
 
-El juego sigue siendo Volta. Hay un [piloto cartográfico independiente](PILOT.md) de El Cañaveral. El piloto consume celdas de Volta, permite caminar desde Miguel Delibes 25 y explorar un archivo ficticio. P3-01 añade fachadas provisionales, farolas y árboles. El piloto prioriza el móvil con arranque directo a pie, dos sticks y botones táctiles. Mapa permite pausar y continuar. Quedan la entrada principal y las pruebas en teléfono real. Las dependencias locales están fuera de Git. Los scripts de deploy siguen vinculados al proyecto original. El aislamiento de publicación es operativo, sin bloqueo técnico de ejecución manual.
+El juego sigue siendo Volta. Hay un [piloto cartográfico independiente](PILOT.md) de El Cañaveral. El piloto consume celdas de Volta, permite caminar desde Miguel Delibes 25 y explorar un archivo ficticio. P3-01 añade fachadas provisionales, farolas y árboles. P3-02 y P3-04 añaden el frente singular y Casa Elías en el paseo. El piloto prioriza el móvil con arranque directo a pie, dos sticks y botones táctiles. Mapa permite pausar y continuar. Quedan la entrada principal y las pruebas en teléfono real. Las dependencias locales están fuera de Git. Los scripts de deploy siguen vinculados al proyecto original. El aislamiento de publicación es operativo, sin bloqueo técnico de ejecución manual.
 
 La siguiente comprobación recomendada es la lectura del proyecto desde OpenCode. El [plan](ROADMAP.md) contiene el resto de la fase 0.
 
