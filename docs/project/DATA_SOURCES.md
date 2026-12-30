@@ -13,7 +13,7 @@
 | Urbanismo y desarrollos | [Geoportal de Madrid](https://geoportal.madrid.es/) | Distinguir planificación de obra ejecutada |
 | Fachadas y accesos | Fotografías propias o autorizadas | Fecha, dirección de vista, permiso y privacidad |
 
-No se han descargado ni aprobado estas fuentes para el piloto. Registrar por lote identificador, URL, fecha de captura y descarga, versión o hash, licencia, atribución requerida, CRS, unidades, recorte, transformaciones y salida. Revisar por separado las obligaciones de datos y recursos, la [licencia del código](../../LICENSE) y las [normas de contribución](../../CONTRIBUTING.md). No incluir datos personales ni material sin permiso.
+El [piloto 01](PILOT.md) ya usa Catastro y OSM en local. Falta revisar la redistribución. Registrar por lote identificador, URL, fecha de captura y descarga, versión o hash, licencia, atribución requerida, CRS, unidades, recorte, transformaciones y salida. Revisar por separado las obligaciones de datos y recursos, la [licencia del código](../../LICENSE) y las [normas de contribución](../../CONTRIBUTING.md). No incluir datos personales ni material sin permiso.
 
 ## Coordenadas y alturas
 

@@ -11,5 +11,9 @@
 | D05 | Propuesta | Recorte piloto de 512 m y proyección local basada en EPSG:25830 | Tras revisar fuentes y puntos de control |
 | D06 | Propuesta | Comparar ventanas antes de reducir el tamaño de celda. Objetivo de 30 FPS | Con trazas de dispositivos reales |
 | D07 | Aplicada localmente | Mantener main en la base original, etiqueta volta-original-d78d07af y desarrollo en develop sin seguimiento remoto. Evita mezclar la documentación con la referencia | Antes de compartir ramas o preparar un despliegue propio |
+| D08 | 2026-12-30 · Acordada | Solo El Cañaveral como mundo jugable. Reutilizar los generadores de Volta y empezar en Miguel Delibes 25 | Verificar la puerta real con referencias |
+| D09 | 2026-12-30 · Objetivo del usuario | Descubrir secretos a pie y abrir puertas en edificios seleccionados. El prototipo usa una sala ficticia independiente siguiendo docs/INSIDE.md | Tras probar la interacción y el coste en móvil |
+
+| D10 | 2026-12-30 · Acordada | Uso principal táctil. Inicio directo a pie, dos sticks, interacción contextual y mapa con reanudación | Revisar ergonomía en teléfono físico |
 
 Al cambiar una decisión, registrar fecha, evidencia y la decisión a la que sustituye. Conservar el motivo anterior.

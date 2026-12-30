@@ -13,7 +13,14 @@ Una sola tarea **En curso** en toda la carpeta. La columna de inicio se usa solo
 | P0-05 | Preparar entorno local | Hecha | Codex | — | Registrar versiones y dependencias reproducibles en entorno aislado |
 | P0-06 | Medir Volta original | Hecha | Codex | — | [Muestra exploratoria en escritorio y comprobación táctil](PERFORMANCE.md) |
 | P0-08 | Resolver verificación en Windows | Hecha | Codex | — | [Arranque y compilación desde la raíz](ENVIRONMENT.md), smoke y touch verificados |
-| P0-07 | Fijar equipo y zona piloto | Pendiente | — | — | Dispositivo identificado y recorte candidato con referencias |
-| P1-01 | Prototipo táctil mínimo | Pendiente | — | — | Requiere cierre de fase 0 y autorización para implementar |
+| P0-07 | Fijar equipo y zona piloto | Pendiente | — | — | [Recorte candidato](PILOT.md) preparado. Falta elegir dispositivo |
+| P1-01 | Controles táctiles del piloto | Hecha | Codex | — | Dos sticks y botones verificados en Chrome táctil emulado |
+| P1-02 | Prioridad táctil y reanudación | Hecha | Codex | — | Inicio y reanudación comprobados en Chrome táctil emulado |
+| PUB-01 | Publicar piloto en Cloudflare Pages | Hecha | Codex | — | Pages verificado sin sesión |
+| P3-01 | Fachadas y comercios del piloto | Hecha | Codex | — | Recorrido táctil en Chrome emulado |
+| P2-01 | Primer recorte geográfico de El Cañaveral | Hecha | Codex | — | [Piloto 01](PILOT.md) verificado en Chrome |
+| P2-02 | Inicio en Avenida Miguel Delibes 25 | Hecha | Codex | — | Localizar el portal y marcar el inicio |
+| P2-03 | Generar datos de Volta para El Cañaveral | Hecha | Codex | — | Cuatro celdas, map-check y cells-check superados |
+| EXP-01 | Paseo, puerta e interior ficticio con secreto | Hecha | Codex | — | Verificar entrada, hallazgo y salida |
 
 Para tareas nuevas usa el siguiente número libre de la fase. Una petición de solo lectura no altera el tablero.

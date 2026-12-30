@@ -9,6 +9,8 @@ Este directorio contiene la base de Volta y el proyecto de El Cañaveral. Trabaj
 
 Para documentación comprueba enlaces, coherencia y diferencias. Las instrucciones de prueba siguientes corresponden a cambios del juego.
 
+Registra cada cambio de planificación y cada avance al producirse, también en sesiones de otros asistentes. Mantén ROADMAP y DECISIONS al día y deja en HANDOFF un punto de reanudación tras cada hito, incluso si queda trabajo en curso. Usa rutas relativas, comandos reproducibles, resultados y pendientes.
+
 ## Testing
 
 Verify changes in the running game. Run only the checks relevant to the change. Use `npm test` for a quick check across systems. See [CONTRIBUTING.md](CONTRIBUTING.md) for targeted checks.

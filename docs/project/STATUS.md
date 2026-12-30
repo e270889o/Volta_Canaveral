@@ -11,6 +11,9 @@
 
 ## Límites actuales
 
-El juego sigue siendo Volta. No hay mapa de Madrid ni controles táctiles nuevos. Las dependencias locales están fuera de Git. Los scripts de deploy siguen vinculados al proyecto original. El aislamiento de publicación es operativo, sin bloqueo técnico de ejecución manual.
+El juego sigue siendo Volta. Hay un [piloto cartográfico independiente](PILOT.md) de El Cañaveral. El piloto consume celdas de Volta, permite caminar desde Miguel Delibes 25 y explorar un archivo ficticio. P3-01 añade fachadas provisionales, farolas y árboles. El piloto prioriza el móvil con arranque directo a pie, dos sticks y botones táctiles. Mapa permite pausar y continuar. Quedan la entrada principal y las pruebas en teléfono real. Las dependencias locales están fuera de Git. Los scripts de deploy siguen vinculados al proyecto original. El aislamiento de publicación es operativo, sin bloqueo técnico de ejecución manual.
 
 La siguiente comprobación recomendada es la lectura del proyecto desde OpenCode. El [plan](ROADMAP.md) contiene el resto de la fase 0.
+
+
+Piloto público verificado el 30 de diciembre de 2026 en [Cloudflare Pages](https://volta-canaveral.pages.dev/). Cada push a develop ejecuta npm run build:canaveral y publica work/pages. Los datos procesados se versionan en tools/canaveral/data. La copia de trabajo en work/canaveral sigue siendo local. El proyecto de carga directa el-canaveral-madrid quedó vacío.

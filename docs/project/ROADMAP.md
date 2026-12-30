@@ -15,7 +15,11 @@ Las fases ordenan dependencias. Los criterios sirven para decidir si ampliar el 
 | 6 · Sandbox | Movimiento completo, conducción, entrada y salida, tráfico, peatones, interacción, guardado, mapa, horario y actividad propia | Recorrido jugable a pie y en vehículo con progreso recuperable |
 | 7 · Producto | Evaluar interiores, personalización, economía y multijugador. Estudiar web instalable, Android e infraestructura propia | Alcance elegido, licencias revisadas, pruebas de dispositivos y publicación autorizada por separado |
 
+La interacción táctil es prioritaria por decisión del usuario. Toda mecánica nueva debe poder usarse sin teclado, en vertical y horizontal. Validar también en teléfono físico. P1-01 y P1-02 se adelantaron en el piloto.
+
 ## Secuencia de fase 0
+
+Se adelantaron dos pruebas por petición del usuario. P2-03 aplica el flujo de Volta al barrio y EXP-01 incorpora exploración a pie desde Miguel Delibes 25. La exploración pasa a ser una mecánica central. En el piloto validar una puerta, un espacio ficticio, un descubrimiento y el regreso al exterior. En fase 3 identificar accesos elegidos para cada promoción. En fase 6 integrar carga por proximidad, interacción táctil y persistencia de hallazgos por identificador estable. Ampliar interiores solo tras medir el coste móvil.
 
 1. Conservar el identificador de partida y definir el relevo. Comprobar lectura desde la segunda herramienta.
 2. Revisar destino de Git, estrategia de rama y separación del despliegue. Antes de cambiar de rama tener en cuenta los documentos nuevos sin seguimiento. Evitar cualquier push o publicación heredada.

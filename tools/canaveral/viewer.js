@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { unpack } from '../../src/data.js';
 import { Streets } from '../../src/streets.js';
 import { archive, doorway } from './room.js';
+import { fronts, signs } from './fronts.js';
 
 async function show() {
 const data = JSON.parse(document.querySelector('#map').textContent);
@@ -34,10 +35,23 @@ const streets = new Streets(streetPack, streetPack.head);
 const materials = [0x93c8c0,0x4c9f99,0x246e77].map(color => new T.MeshLambertMaterial({color}));
 const surfaces = [[2,0x596568],[6,0xe2ddd2],[10,0xaac7a0],[14,0xd1bb93]];
 const crossings = new Set();
+const dress = fronts(), switchFronts = [], shopSigns = new T.Group();
+scene.add(shopSigns);
+const trees = [], lamps = [];
 const stripe = new T.BoxGeometry(3,.01,.45);
 const white = new T.MeshBasicMaterial({color:0xf8f4e3});
 for (const raw of data.cells) {
   const {head, get, lines} = await decode(raw);
+  signs(shopSigns,head.shops);
+  const plot = get('plot');
+  const pts = get('pts');
+  for (let i=0; i<pts.length; i+=6) {
+    const kind = streetPack.head.kinds[pts[i]];
+    if (kind !== 'tree' && kind !== 'lamp') continue;
+    const x = pts[i+1], z = pts[i+2];
+    if (Math.abs(x)>half || Math.abs(z)>half) continue;
+    (kind==='tree' ? trees : lamps).push({x,z,angle:pts[i+3],size:pts[i+5]%10});
+  }
   const v = get('v'), ix = get('i');
   for (const [layer,color] of surfaces) {
     const xyz = [];
@@ -83,10 +97,36 @@ for (const raw of data.cells) {
     const mesh = new T.Mesh(g,materials[h[i]<=10 ? 0 : h[i]<=20 ? 1 : 2]);
     mesh.position.y = mh[i];
     mesh.userData.height = h[i];
+    switchFronts.push(dress(mesh,plot[i]));
     blocks.add(mesh);
   }
 }
 
+// Each repeated element uses one draw call across all four cells.
+function instances(items, geometry, color, place) {
+  const batch = new T.InstancedMesh(geometry,new T.MeshLambertMaterial({color}),items.length);
+  items.forEach((item,i)=>{
+    const obj = new T.Object3D();
+    obj.position.set(item.x,0,item.z);
+    place(obj,item);
+    obj.updateMatrix();
+    batch.setMatrixAt(i,obj.matrix);
+  });
+  scene.add(batch);
+}
+instances(trees,new T.CylinderGeometry(.09,.16,3,7),0x6a4833,obj=>obj.position.y=1.5);
+instances(trees,new T.IcosahedronGeometry(1,1),0x689542,(obj,{size,x})=>{
+  const radius = 1+size*.45;
+  obj.position.y = 2.4+radius;
+  obj.scale.set(radius,radius*1.25,radius);
+  obj.rotation.y=x;
+});
+instances(lamps,new T.CylinderGeometry(.055,.105,6,7),0x34434a,obj=>obj.position.y=3);
+instances(lamps,new T.BoxGeometry(.32,.14,1.3),0x37484e,(obj,{angle})=>{
+  obj.position.y = 6;
+  obj.rotation.y = -angle;
+  obj.translateZ(-.55);
+});
 const canvas = renderer.domElement;
 const start = new T.Vector3(data.start.x, 0, data.start.z);
 const pin = document.querySelector('#pin');
@@ -165,11 +205,15 @@ let frame, started = false;
 function walkMode(on) {
   cancelAnimationFrame(frame);
   walking = on;
+  renderer.setClearColor(on ? 0xb9dbef : 0xe4ebe8);
+  scene.fog = on ? new T.Fog(0xcfe3ea,95,365) : null;
   document.body.classList.toggle('walking',on);
   if (sources.getAttribute('aria-expanded') === 'true') sources.click();
   prompt.hidden = true;
   opening = hinge.rotation.y = 0;
   door.visible = on;
+  shopSigns.visible = on;
+  for (const change of switchFronts) change(on);
   controls.enabled = !on;
   pin.hidden = document.querySelector('#legend').hidden = on;
   document.querySelector('#help').hidden = !on;
