@@ -53,6 +53,7 @@ Recorrer la misma ruta con cámara fija en puntos de control, cruce de celdas, g
 | Fecha y base | Equipo y perfil | Ruta y caché | Carga y bytes | FPS y p95 | Pico y final | Incidencias |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-30 · d78d07af | Windows, Chrome 159.0.8154.113 sin ventana, 1280 × 720 | Inicio en bici, contexto nuevo, servidor local | 110,69 s hasta detectar LDN, bytes sin medir | 807 callbacks en 10,01 s, p95 de intervalo 21,9 ms | Heap JS final 1.141.425.703 bytes, pico sin medir | 25 celdas y 26,17 m de desplazamiento |
+| 2026-12-30 · P0-08 | Windows, Chrome 159.0.8154.113 sin ventana, 1280 × 720 | Vite desde la raíz con CRLF, bicicleta | 111,59 s hasta detectar LDN | 746 callbacks en 10,01 s, p95 de intervalo 21,6 ms | Heap JS final 1.211.842.924 bytes, pico sin medir | 25 celdas, 23,74 m y cero errores de página |
 
 ### Alcance de la primera muestra
 

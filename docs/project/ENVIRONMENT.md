@@ -16,25 +16,28 @@ git.exe status -sb
 & .\work\geo\Scripts\python.exe -c "import osmium,numpy,scipy,shapely,pyproj,mapbox_earcut,PIL"
 ```
 
-Para pruebas rápidas usar `npm.cmd test`. La prueba `node.exe tools/test.mjs touch` abre su propio servidor local y Chrome. En este checkout de Windows falló la carga de módulos con errores de tipo MIME. El servidor de tools/serve.mjs comprueba prefijos con barras Unix sobre rutas normalizadas por el sistema. Queda por aislar la causa exacta.
+## Arranque y verificación en Windows
 
-## Arranque de referencia en Windows
+Trabajar desde la raíz en develop. La copia histórica work/lf se usó para aislar el problema original de CRLF y ya no es necesaria. No usar sus compilaciones parciales.
 
-El checkout actual tiene CRLF en src/cover/cover.js. La función plain de vite.config.js elimina imports cuando terminan en LF. Al compilar desde la raíz queda un import dentro de new Function y se interrumpe el arranque. Para probar sin editar el juego se exportó el índice a work/lf con LF. No usar esa copia como carpeta de desarrollo ni confundirla con los cambios más recientes de la raíz.
-
-En este equipo ya existe work/lf. Para repetir desde otra copia, usar una carpeta de destino vacía dentro de work. No ejecutar checkout-index sobre la raíz.
+Para abrir el juego ejecutar `npm.cmd run dev -- --host 127.0.0.1` y visitar la URL local que indica Vite. Con la configuración predeterminada es http://127.0.0.1:5199/. Para confirmar el funcionamiento con Chrome instalado, ejecutar desde una terminal preparada como se indica arriba, sin SITE definido al comienzo.
 
 ```powershell
-git.exe -c core.autocrlf=false checkout-index --all --prefix=work/lf/
-Push-Location work/lf
-try {
-    node.exe ../../node_modules/vite/bin/vite.js --host 127.0.0.1
-} finally {
-    Pop-Location
-}
+npm.cmd test
+node.exe tools/test.mjs touch
+npm.cmd run build
+if ($LASTEXITCODE -ne 0) { throw 'Error de compilación' }
+node.exe tools/smoke.mjs
+$env:SITE = 'dist'
+try { node.exe tools/test.mjs touch } finally { Remove-Item Env:SITE }
 ```
 
-La exportación toma el índice y omite archivos sin seguimiento. Reutiliza node_modules de la raíz. La compilación de la copia LF superó la portada pero falló dos veces en el rename de la carpeta de datos con EPERM. Las salidas dist y verify-build de esa copia son incompletas. No publicarlas. Revisar permisos y archivos en uso antes de reintentar.
+La prueba touch comprueba que Volta muestra el aviso de escritorio sin iniciar el mundo. El soporte de juego táctil queda para la fase 1.
+
+- Vite normaliza CRLF al leer el código de la portada. No hace falta cambiar core.autocrlf.
+- El servidor de pruebas mantiene las rutas URL con barras hacia delante hasta unirlas con las rutas del disco. Así aplica las transformaciones CSS y Three.js también en Windows.
+- Si Windows bloquea el renombrado de los datos generados y el destino aún no existe, la compilación intenta copiar el árbol antes de retirar la copia de salida sin versionar. Cualquier error definitivo interrumpe la compilación.
+- El comprobador espera tanto el aviso de desarrollo como la portada bloqueada de dist. Evita agotar el tiempo de espera al probar la compilación.
 
 ## Reconstrucción en una copia nueva
 

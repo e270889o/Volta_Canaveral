@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, renameSync } from 'node:fs';
+import { cpSync, existsSync, rmSync, readdirSync, readFileSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { zip } from './tools/zip.mjs';
 import { COUNT } from './tools/count.mjs';
@@ -26,11 +26,20 @@ function start(html) {
   return html.replace(tag, '').replace('</body>', () => `<script>${script}</script>\n</body>`);
 }
 /** The cover's own script stands in the page itself, before anything is loaded: a file and all it imports, one after the other, without the words `import` and `export`. Their names must not meet: the build stops if they do. */
-const plain = (f, had = new Set()) => { if (had.has(f)) return ''; had.add(f); const js = readFileSync(f, 'utf8'); return [...js.matchAll(/^import .* from '([^']+)';$/gm)].map(m => plain(join(dirname(f), m[1]), had)).join('') + js.replace(/^import .*;\n/gm, '').replace(/^export (?=const|let|function|async|class)/gm, '') + '\n'; };
+const plain = (f, had = new Set()) => { if (had.has(f)) return ''; had.add(f); const js = readFileSync(f, 'utf8').replaceAll('\r\n', '\n'); return [...js.matchAll(/^import .* from '([^']+)';$/gm)].map(m => plain(join(dirname(f), m[1]), had)).join('') + js.replace(/^import .*;\n/gm, '').replace(/^export (?=const|let|function|async|class)/gm, '') + '\n'; };
+// Windows can refuse a directory rename while a scanner holds a child open.
+function moveData(source, target) {
+  try { renameSync(source, target); }
+  catch (error) {
+    if (process.platform !== 'win32' || !['EPERM', 'EBUSY', 'EACCES'].includes(error.code) || existsSync(target)) throw error;
+    cpSync(source, target, { recursive: true, force: false, errorOnExist: true });
+    rmSync(source, { recursive: true, maxRetries: 5, retryDelay: 200 });
+  }
+}
 function freshData() {
   let name, out; const swap = code => code.includes('./data/') ? { code: code.replaceAll('./data/', `./${name}/`), map: null } : null;
   return { name: 'fresh-data', apply: 'build', configResolved(c) { out = c.build.outDir; name = DATA(); }, renderChunk: swap,
-    async closeBundle() { if (!existsSync(`${out}/data`)) return; /* the build has failed already: let its own error be seen */ renameSync(`${out}/data`, `${out}/${name}`); const [a, b] = await zip(`${out}/${name}`); console.log(`data: ${(a / 1e6).toFixed(1)} MB zipped to ${(b / 1e6).toFixed(1)} MB`); } };
+    async closeBundle() { if (!existsSync(`${out}/data`)) return; /* the build has failed already: let its own error be seen */ moveData(`${out}/data`, `${out}/${name}`); const [a, b] = await zip(`${out}/${name}`); console.log(`data: ${(a / 1e6).toFixed(1)} MB zipped to ${(b / 1e6).toFixed(1)} MB`); } };
 }
 function serveOpenSource(server) {
   server.middlewares.use((req, res, next) => {

@@ -7,7 +7,7 @@
 - Rama observada al comenzar: main, con seguimiento de origin/main.
 - Commit de Volta: `d78d07af602aa2295417fef90162f32a3bea2702`.
 - main y la etiqueta local volta-original-d78d07af conservan la base. La rama local develop parte de ella y contiene la documentación desde 9bf93638.
-- origin corresponde a El Cañaveral. upstream apunta a Volta y ya tenía el envío deshabilitado. develop no tiene seguimiento remoto. No se modificaron remotos ni se publicó contenido.
+- origin corresponde a El Cañaveral. upstream apunta a Volta y ya tenía el envío deshabilitado. develop sigue a origin/develop. Publicar commits en esa rama no despliega el sitio.
 
 ## Límites actuales
 
