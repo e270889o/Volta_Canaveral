@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { unpack } from '../../src/data.js';
 import { Streets } from '../../src/streets.js';
 import { archive, doorway } from './room.js';
-import { fronts, signs } from './fronts.js';
+import { fronts, shops25 } from './fronts.js';
 import { delibesFront } from './delibes.js';
 
 async function show() {
@@ -44,7 +44,7 @@ const stripe = new T.BoxGeometry(3,.01,.45);
 const white = new T.MeshBasicMaterial({color:0xf8f4e3});
 for (const raw of data.cells) {
   const {head, get, lines} = await decode(raw);
-  signs(shopSigns,head.shops);
+
   shops.push(head.shops);
   const plot = get('plot');
   const pts = get('pts');
@@ -105,7 +105,7 @@ for (const raw of data.cells) {
   }
 }
 
-shopSigns.add(delibesFront(shops));
+shopSigns.add(delibesFront(shops),shops25());
 
 // Each repeated element uses one draw call across all four cells.
 function instances(items, geometry, color, place) {

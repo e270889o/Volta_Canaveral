@@ -1,9 +1,9 @@
 # Último relevo
 
-P3-04 cerrada por Codex en develop desde 7f256d02. Turno libre. Consultar git status y git log -1. Pages sigue develop y publica work/pages con npm run build:canaveral.
+P3-03 cerrada por Codex en develop desde ef175a2f. Turno libre. Pages sigue develop. Consultar git status y git log -1.
 
-tools/canaveral/viewer.js entrega los comercios de las cuatro celdas a delibes.js. Se reutiliza paint de fronts.js. Se añaden persianas y el escaparate de Casa Elías con rótulo provisional. Ver [referencias](BUILDINGS.md) y [estado](STATUS.md).
+tools/canaveral/delibes.js ajusta el frente de Casa Elías. fronts.js y viewer.js crean el tramo comercial del 25. Ver [referencias y límites](BUILDINGS.md) y [estado](STATUS.md). Sin fotos originales en el repositorio.
 
-Compilación local y --pages con preview.mjs. Chrome táctil emulado 844 × 390 desde la puerta y en una prueba con inicio temporal junto al comercio (work/canaveral/frente.png y mercado.png). Sin prueba en teléfono físico.
+Pasaron preview.mjs local y --pages, revisión frontal y de locales en Chrome emulado (work/canaveral/frente.png y locales.png, inicio temporal para ver los comercios), prueba táctil con interior, secreto, mapa, créditos y reinicio. Falta teléfono real.
 
-Prioridad P3-03. Contrastar el exterior terminado con foto frontal y oblicua. Validar ancho del local, cubierta, huecos y encuentros laterales. El acceso es decorativo. Se conservan el mapa y las colisiones catastrales. Evitar identificar viviendas particulares.
+Siguiente propuesta P3-05. Ajustar ladrillo y terrazas del 25 y revisar laterales y cubierta frente al 25. La puerta ficticia sigue en Megafruta. Las colisiones y el mapa conservan la geometría catastral.

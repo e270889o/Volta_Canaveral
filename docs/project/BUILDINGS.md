@@ -39,12 +39,12 @@ Contrastar ladrillo claro y oscuro, revestimiento blanco, composiciones mixtas y
 
 Repetir vistas fijas en móvil y escritorio. Cruzar el límite de detalle en ambos sentidos y comprobar que los balcones no saltan de posición. Caminar junto a cierres y rampas para contrastar colisión y aspecto. Pedir a alguien familiarizado con el barrio que identifique los cruces y promociones sin etiquetas. Guardar aciertos y confusiones antes de ampliar el mapa.
 
-## Primera fachada singular frente al 25
+## Fachadas de Miguel Delibes tras el contraste fotográfico
 
-Contrastamos las tres calles de la parcela en Catastro con la [vista cenital de Prygesa, página 5](https://www.prygesa.es/media/2019/01/M31BCG-Dossier-J.PELABRAVO.52-25-sep-23-v0.pdf#page=5). El bloque 3 de Jardín de Pelabravo es la referencia probable. La página 6 muestra el bloque 1. Sus colores y miradores orientan el prototipo, sin confirmar los del bloque 3. No se incorporan imágenes al juego.
+P3-03. Las nueve fotos aportadas sustituyen las hipótesis del [dossier inicial, página 5](https://www.prygesa.es/media/2019/01/M31BCG-Dossier-J.PELABRAVO.52-25-sep-23-v0.pdf#page=5) en las zonas visibles. Mantener las fotos fuera de Git y del sitio. El modelo se genera con código.
 
-En el paseo, tools/canaveral/delibes.js añade una fachada instanciada sobre la geometría del piloto. Las dimensiones de detalle y la continuidad en altura son hipótesis. Comprobar desde el inicio y en diagonal con fotos propias antes de ajustar la malla, las colisiones y el mapa. Conservar la generación general para edificios corrientes.
+- Fotos 1, 2 y 7. Frente continuo blanco con cinco filas, dos pares de ventanas en los extremos por fila, dos bandas de cuatro huecos por fila y cuatro miradores oscuros (dos centrales juntos). Dos áticos blancos, cuerpos superiores grises retranqueados y zócalo oscuro. Casa Elías queda a la izquierda según se mira desde el 25. Se usa el punto de las celdas y la [dirección comercial](https://www.casa-elias.com/).
+- Fotos 3 a 5 y 8 a 9. Mirando hacia el 25 de izquierda a derecha se ven veterinario, Megafruta, Ferrokey, Loterías y farmacia. Un atlas generado comparte los escaparates. Se mantiene la puerta ficticia en Megafruta.
+- Fotos 2, 6 y 7. Pendientes los bloques vecinos, mediana arbolada, bancos, semáforos y cruces detallados. Falta reproducir el ladrillo claro y terrazas del 25.
 
-### Planta baja de Miguel Delibes 46
-
-La [web de Casa Elías](https://www.casa-elias.com/) confirma la dirección. El punto Casa Elias de las celdas OSM se proyecta al módulo más próximo. Los tres módulos, el rótulo tipográfico, las persianas y los colores son provisionales. La [foto de la guía local](https://www.elcanaveral.info/supermercados/casa-elias/) muestra el interior. Falta una vista exterior verificada. La puerta es decorativa.
+Las cotas, profundidades, anchos comerciales, materiales y persianas son aproximados. La fachada singular del paseo se superpone a la base catastral. Comprobar laterales y cubierta con más ángulos antes de cambiar las colisiones o la vista de mapa.

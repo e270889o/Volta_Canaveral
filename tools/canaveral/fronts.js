@@ -77,24 +77,56 @@ export function fronts() {
   };
 }
 
-// Approximate signs along the surveyed wall next to the fictional archive.
-export function signs(group,shops) {
-  const angle=-.601, c=Math.cos(angle), s=Math.sin(angle);
-  for(const [i,name] of shops.name.entries()){
-    const x=shops.x[i]/10+91.91, z=shops.z[i]/10+54.65;
-    const along=c*x-s*z;
-    if(Math.abs(along)>11 || Math.abs(along)<2.8 || Math.abs(s*x+c*z)>9) continue;
-    const material=paint(512,96,(ctx,rect)=>{
-      rect('#123637',0,0,512,96);
-      rect('#eab965',0,90,512,6);
-      ctx.fillStyle='#fffbec';
-      ctx.font='bold 43px system-ui';
-      ctx.textAlign='center';
-      ctx.fillText(name,256,61,470);
-    });
-    const sign=new T.Mesh(new T.PlaneGeometry(4.5,.84),material);
-    sign.position.set(-91.91+c*along+s*.12,3.55,-54.65-s*along+c*.12);
-    sign.rotation.y=angle;
-    group.add(sign);
+// One shared shopfront texture along the wall at No. 25. Leave the archive clear.
+export function shops25() {
+  const group=new T.Group();
+  group.position.set(-91.91,0,-54.65);
+  group.rotation.y=-.601;
+  const shops=[
+    [-15,-5,'Hospital Veterinario 24 H','#e6eeed','#207955'],
+    [-5,5,'MEGAFRUTA','#493328','#fff8dd'],
+    [6,12,'Ferrokey   El Cañaveral','#383942','#ebeb54'],
+    [12,17,'Loterías y Apuestas','#163d83','#ffffff'],
+    [17,24,'FARMACIA','#e7e9e3','#278e5c']
+  ];
+  const material=paint(2048,256,(ctx,rect)=>{
+    rect('#38383a',0,0,2048,256);
+    for(let i=0;i<8;i++) rect('#afb1b0',0,i*3,2048,1.3);
+    ctx.textAlign='center';
+    for(const [a,b,name,base,ink] of shops) {
+      const x=(a+15)*52,w=(b-a)*52;
+      rect(base,x,25,w,231);
+      if(a===-5) for(let j=25;j<256;j+=8) rect('#211814',x,j,w,1);
+      const glass=ctx.createLinearGradient(0,83,0,240);
+      glass.addColorStop(0,'#192324');
+      glass.addColorStop(.55,a===-15?'#a1c3c4':'#536367');
+      glass.addColorStop(1,'#243436');
+      rect(glass,x+10,81,w-20,157);
+      for(let j=12;j<w-15;j+=62) rect('#202c32',x+j,81,4,157);
+      const door=x+w*.34;
+      rect('#212628',door-4,83,86,173);
+      rect(glass,door,89,78,167);
+      rect('#a3a6a4',door+37,89,3,167);
+      rect('#c2c2bf',door+42,166,3,30);
+      if(a===6) rect('#c4cb25',x,70,w,6);
+      ctx.font='bold 30px system-ui';
+      ctx.fillStyle=ink;
+      ctx.fillText(name,x+w/2,59,w-20);
+    }
+  });
+  const wall=new T.Mesh(new T.PlaneGeometry(2048/52,4.5),material);
+  wall.position.set(1024/52-15,2.25,.025);
+  group.add(wall);
+  const parts=[];
+  for(const [x,w,color] of [[0,9,0x443028],[9,6,0x424649],[14.5,5,0x183a7d]]) {
+    parts.push([x,3.06,.43,w,.16,.88,color],[x,2.92,.84,w,.25,.08,color]);
   }
+  parts.push([23.55,3.2,.62,.18,1,.34,0x13ba60],[23.55,3.2,.62,.18,.34,1,0x13ba60]);
+  const trim=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),parts.length);
+  parts.forEach(([x,y,z,w,h,d,color],i)=>{
+    trim.setMatrixAt(i,new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z));
+    trim.setColorAt(i,new T.Color(color));
+  });
+  group.add(trim);
+  return group;
 }

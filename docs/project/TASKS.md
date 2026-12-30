@@ -23,7 +23,8 @@ Una sola tarea **En curso** en toda la carpeta. La columna de inicio se usa solo
 | P2-03 | Generar datos de Volta para El Cañaveral | Hecha | Codex | — | Cuatro celdas, map-check y cells-check superados |
 | EXP-01 | Paseo, puerta e interior ficticio con secreto | Hecha | Codex | — | Verificar entrada, hallazgo y salida |
 | P3-02 | Frente continuo frente al 25 | Hecha | Codex | — | Prototipo visual comprobado en Chrome |
-| P3-03 | Validar bloque 3 con fotos de obra terminada | Pendiente | — | — | Revisar cubierta, huecos, laterales y locales |
+| P3-03 | Contrastar fachada del bloque 3 y comercios del 25 | Hecha | Codex | — | Nueve fotos y revisión en Chrome |
 | P3-04 | Contrastar comercios y mejorar fachada de Delibes | Hecha | Codex | — | Casa Elías en dos vistas de Chrome táctil emulado |
+| P3-05 | Revisar laterales, cubierta y terrazas del 25 | Pendiente | — | — | Vistas oblicuas y prueba física |
 
 Para tareas nuevas usa el siguiente número libre de la fase. Una petición de solo lectura no altera el tablero.
