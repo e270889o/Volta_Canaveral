@@ -50,7 +50,7 @@ export function daylight(renderer,scene,sun,roads) {
   sun.shadow.radius=1.6;
   scene.traverse(obj=>{
     if(!obj.isMesh || obj.parent===roads || (obj.geometry.type==='PlaneGeometry' && obj.parent===scene)) return;
-    obj.castShadow=true;
+    obj.castShadow=obj.userData.lod?.kind!=='contact';
     obj.receiveShadow=true;
   });
   const sky=new T.Mesh(new T.SphereGeometry(880,32,16),new T.ShaderMaterial({
@@ -72,11 +72,17 @@ export function daylight(renderer,scene,sun,roads) {
   sky.frustumCulled=false;
   scene.add(sky);
   const fog=new T.Fog(light.hor,95,365);
-  return on=>{
+  return (on,size=2048)=>{
+    const target=Math.min(renderer.capabilities.maxTextureSize,size);
+    if(!target || sun.shadow.mapSize.x!==target){
+      sun.shadow.map?.dispose();
+      sun.shadow.map=null;
+      if(target)sun.shadow.mapSize.set(target,target);
+    }
     sky.visible=on;
     scene.fog=on?fog:null;
-    sun.castShadow=on;
-    renderer.shadowMap.enabled=on;
+    sun.castShadow=on && target>0;
+    renderer.shadowMap.enabled=sun.castShadow;
     renderer.shadowMap.needsUpdate=on;
   };
 }
@@ -108,5 +114,7 @@ export function facadeBatch(colors) {
         #include <opaque_fragment>
       `);
   };
-  return new T.InstancedMesh(geometry,material,colors.length);
+  const mesh=new T.InstancedMesh(geometry,material,colors.length);
+  mesh.userData.lod={kind:'facade'};
+  return mesh;
 }

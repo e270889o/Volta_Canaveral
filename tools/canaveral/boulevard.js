@@ -61,7 +61,6 @@ export function boulevard(streets,hatch) {
   for(const z of [7.2,46.8]) {
     for(const [i,x] of [-113,-106,-99,-88,-81,-73,-66,-59,-27,-20,-12,9,15].entries()) {
       const color=colors[(i+(z<27?3:0))%colors.length];
-      box(x,.043,z,4.35,.012,1.96,0x353c3e);
       cars.push({x,z,color});
       wall(x,z,4.22,1.8);
     }
@@ -72,6 +71,7 @@ export function boulevard(streets,hatch) {
       mesh.setMatrixAt(i,new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z));
       mesh.setColorAt(i,new T.Color(color));
     });
+    mesh.userData.lod={kind:'street'};
     group.add(mesh);
   }
   batch(solids,new T.BoxGeometry());
@@ -80,31 +80,75 @@ export function boulevard(streets,hatch) {
   return group;
 }
 
-// Volta's far model already includes the wheels at their parked positions.
+// Share Volta's two body packs across three distances. The intermediate
+// version keeps the detailed paintwork with the lightweight trim and wheels.
 function parked(group,cars,encoded) {
-  const bytes=decodeBase64(encoded);
-  const end=4+new DataView(bytes.buffer).getUint32(0,true);
-  const file=JSON.parse(new TextDecoder().decode(bytes.subarray(4,end)));
-  file.bin=bytes.subarray(end);
-  const fixed=[];
-  function draw(g,tint) {
-    const mesh=new T.InstancedMesh(g,new T.MeshPhongMaterial({
-      vertexColors:true,shininess:35,specular:0x444444
-    }),cars.length);
-    cars.forEach(({x,z,color},i)=>{
-      const m=new T.Matrix4().makeRotationY(z<27?Math.PI/2:-Math.PI/2);
-      mesh.setMatrixAt(i,m.setPosition(x,.033,z));
-      if(tint)mesh.setColorAt(i,new T.Color(color));
+  function decode(payload) {
+    const bytes=decodeBase64(payload);
+    const end=4+new DataView(bytes.buffer).getUint32(0,true);
+    const file=JSON.parse(new TextDecoder().decode(bytes.subarray(4,end)));
+    file.bin=bytes.subarray(end);
+    const fixed=[];
+    const glazing=file.parts.some(q=>q.tag==='root|clear')?'root|clear':'root|glass';
+    let body,glass;
+    for(const p of file.parts) {
+      const g=unpack({THREE:T},file,p);
+      g.deleteAttribute('aGap');
+      const joint=p.tag.split('|')[0];
+      if(joint==='front'||joint==='back')
+        g.translate(0,file.info.r,file.info.axles[joint==='front'?0:1]);
+      if(p.tag==='root|car')body=g;
+      else if(p.tag===glazing)glass=g;
+      else fixed.push(g);
+    }
+    return {body,glass,trim:mergeGeometries(fixed)};
+  }
+  const [full,far]=encoded.map(decode);
+  const paint=new T.MeshPhongMaterial({vertexColors:true,shininess:65,specular:0x626262});
+  const trim=new T.MeshPhongMaterial({vertexColors:true,shininess:26,specular:0x333333});
+  const glass=new T.MeshPhongMaterial({color:0x344656,shininess:85,specular:0x506775});
+  glass.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      vec3 v=normalize(vViewPosition);
+      vec3 r=inverseTransformDirection(reflect(-v,normal),viewMatrix);
+      outgoingLight+=mix(vec3(.015,.021,.027),vec3(.085,.15,.23),smoothstep(.06,.68,r.y));
+      #include <opaque_fragment>
+    `);
+  };
+  const windows=glass.clone();
+  windows.onBeforeCompile=glass.onBeforeCompile;
+  windows.transparent=true;
+  windows.opacity=.66;
+  windows.depthWrite=false;
+  const materials=[paint,trim,glass];
+  for(let level=0;level<3;level++){
+    const shell=level===2?far:full;
+    const fittings=level===0?full:far;
+    const parts=[shell.body,fittings.trim,fittings.glass];
+    parts.forEach((g,slot)=>{
+      const mesh=new T.InstancedMesh(g,level===0 && slot===2?windows:materials[slot],cars.length);
+      mesh.userData.lod={kind:'car',level};
+      cars.forEach(({x,z,color},i)=>{
+        const m=new T.Matrix4().makeRotationY(z<27?Math.PI/2:-Math.PI/2);
+        mesh.setMatrixAt(i,m.setPosition(x,.033,z));
+        if(!slot)mesh.setColorAt(i,new T.Color(color));
+      });
+      group.add(mesh);
     });
-    group.add(mesh);
   }
-  for(const p of file.parts) {
-    const g=unpack({THREE:T},file,p);
-    g.deleteAttribute('aGap');
-    if(p.tag==='root|car') draw(g,true);
-    else fixed.push(g);
-  }
-  draw(mergeGeometries(fixed),false);
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=64;
+  const ctx=canvas.getContext('2d');
+  const gradient=ctx.createRadialGradient(32,32,12,32,32,32);
+  gradient.addColorStop(0,'#000b');
+  gradient.addColorStop(1,'#0000');
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,64,64);
+  const contact=new T.InstancedMesh(new T.PlaneGeometry(5.8,2.8).rotateX(-Math.PI/2),
+    new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,depthWrite:false}),cars.length);
+  contact.userData.lod={kind:'contact'};
+  cars.forEach(({x,z},i)=>contact.setMatrixAt(i,new T.Matrix4().makeTranslation(x,.04,z)));
+  group.add(contact);
 }
 
 // Crossed leaf cards around a shaded core. One shared cutout for all crowns.
@@ -138,5 +182,6 @@ function foliage(group,leaves) {
       cards.setColorAt(i*8+j,new T.Color(color).multiplyScalar(1+rand()));
     }
   });
+  cards.userData.lod={kind:'leaves'};
   group.add(core,cards);
 }

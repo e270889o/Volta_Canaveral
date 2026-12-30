@@ -60,3 +60,18 @@ Recorrer la misma ruta con cámara fija en puntos de control, cruce de celdas, g
 Código de Volta sin modificaciones, exportado con LF como explica [el entorno](ENVIRONMENT.md). Vite en bucle local, URL /?ride, Playwright con Chrome y perfil predeterminado. Primero se probó un contexto táctil. Mostró el aviso en 1,75 s sin iniciar el mundo. Luego se abrió el contexto de escritorio. El tiempo mide desde la navegación hasta observar window.LDN, con el servidor ya iniciado. Se esperó a LDN.warm hasta 15 s adicionales, se omitió el vuelo inicial y se mantuvo ArrowUp durante la muestra.
 
 Se midieron intervalos de requestAnimationFrame de la página y usedJSHeapSize al final. Los callbacks no cuentan fotogramas efectivamente dibujados por Volta. La memoria excluye costes como la GPU. No se midieron FPS de renderizado, pico, descarga ni estabilidad térmica. Es una ejecución exploratoria, pendiente de repeticiones y contraste en hardware móvil.
+
+## P3-10 · Perfiles del paseo
+
+En Mapa → Gráficos se elige un perfil. La selección se guarda en localStorage si está disponible. El indicador recoge el último promedio de FPS del exterior. Automático arranca en Ultra. Dos ventanas de 2,5 s por debajo de 28 FPS bajan un nivel y cuatro de al menos 50 FPS suben uno. El mapa y el interior no cuentan. Son umbrales iniciales sin calibración en teléfono.
+
+| Perfil | Completo hasta | Intermedio hasta | Ligero hasta | Densidad máxima | Sombra |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bajo | 8 m | 22 m | 85 m | 1 | sin mapa |
+| Medio | 14 m | 40 m | 115 m | 1,35 | 1024 |
+| Alto | 20 m | 60 m | 150 m | 2 | 2048 |
+| Ultra | 35 m | 90 m | 220 m | 3 | 4096 |
+
+El compacto usa las dos geometrías de Volta y una combinación intermedia. Tras el último límite desaparece visualmente. Las colisiones permanecen. Ambos modelos se cargan al inicio. El LOD se revisa tras 0,8 m de desplazamiento. Las copas del bulevar muestran 8, 4 o 0 planos sobre un núcleo sólido. Se retiran detalles de mobiliario y fachadas singulares conservando los volúmenes. La sombra estática se vuelve a calcular al entrar al paseo y cambiar de perfil. El tamaño se limita a la capacidad de la GPU.
+
+Prueba reproducible con node --test tools/canaveral/quality.test.js. En dispositivo registrar FPS, memoria y temperatura en cada perfil con la misma ruta. Verificar cambios de orientación y regreso al mapa.

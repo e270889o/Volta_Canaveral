@@ -21,3 +21,7 @@ Al cambiar una decisión, registrar fecha, evidencia y la decisión a la que sus
 ### P3-09 · Calidad antes de ampliar el recorte
 
 Concentrar las mejoras en el tramo del 25. Reutilizar la paleta TIMES.noon y el compacto de bajo detalle de Volta, con su decodificador común en src/car-unpack.js. Para el piloto estático se adapta el enfoque de docs/LIGHT.md con una sombra local almacenada de hasta 2048 px. Pavimentos y hojas se generan al cargar. Los cristales usan un horizonte simulado. No se han integrado los mapas de iluminación urbana, reflejos de escena ni niveles de detalle dinámicos del motor completo. Medir GPU y memoria en móvil antes de aumentar el coste.
+
+### P3-10 · Priorizar detalle cercano
+
+Sustituir el uso permanente del compacto lejano por LOD dinámico. Ofrecer elección manual y automático desde Ultra. Mantener el selector y los FPS en el mapa para dejar libres los controles del paseo. Véase [rendimiento](PERFORMANCE.md).

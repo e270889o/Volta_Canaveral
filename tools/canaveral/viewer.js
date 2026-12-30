@@ -4,6 +4,7 @@ import { unpack } from '../../src/data.js';
 import { Streets } from '../../src/streets.js';
 import { archive, doorway } from './room.js';
 import { fronts, shops25 } from './fronts.js';
+import { quality } from './quality.js';
 import { daylight, paving } from './daylight.js';
 import { signals } from './signals.js';
 import { boulevard } from './boulevard.js';
@@ -14,7 +15,7 @@ async function show() {
 const data = JSON.parse(document.querySelector('#map').textContent);
 const renderer = new T.WebGLRenderer({ antialias: true });
 document.body.prepend(renderer.domElement);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
 renderer.setClearColor(0xe4ebe8);
 const scene = new T.Scene(), camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 4000);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -148,7 +149,7 @@ instances(lamps,new T.BoxGeometry(.32,.14,1.3),0x37484e,(obj,{angle})=>{
   obj.translateZ(-.55);
 });
 const setDaylight=daylight(renderer,scene,sun,roads);
-setDaylight(false);
+const graphics=quality(shopSigns,renderer,setDaylight);
 const canvas = renderer.domElement;
 const start = new T.Vector3(data.start.x, 0, data.start.z);
 const pin = document.querySelector('#pin');
@@ -228,7 +229,7 @@ function walkMode(on) {
   cancelAnimationFrame(frame);
   walking = on;
   renderer.setClearColor(on ? 0xb9dbef : 0xe4ebe8);
-  setDaylight(on);
+  graphics.mode(on);
   document.body.classList.toggle('walking',on);
   if (sources.getAttribute('aria-expanded') === 'true') sources.click();
   prompt.hidden = true;
@@ -297,6 +298,8 @@ function step(now) {
   const label = action();
   prompt.hidden = !label;
   prompt.textContent = (touch.matches ? '' : 'E · ')+label;
+  if(inside) graphics.reset();
+  else graphics.update(now,eye.position);
   renderer.render(inside ? room.scene : scene,eye);
   frame = requestAnimationFrame(step);
 }
@@ -334,7 +337,7 @@ function resize() {
   eye.updateProjectionMatrix();
   Object.assign(camera, {left:-w*scale, right:w*scale, top:h*scale, bottom:-h*scale});
   camera.updateProjectionMatrix();
-  renderer.setSize(w,h);
+  renderer.setSize(w,h,false);
   draw();
 }
 function reset(plan, focus = false) {
@@ -356,6 +359,7 @@ document.querySelector('#start').onclick = () => {
 window.addEventListener('resize',() => { stopInput(); resize(); });
 document.querySelector('#iso').onclick = () => reset(false);
 document.querySelector('#plan').onclick = () => reset(true);
+document.querySelector('#quality').addEventListener('change',draw);
 document.querySelector('#roads').onchange = e => {roads.visible=e.target.checked; draw();};
 const ray = new T.Raycaster();
 canvas.addEventListener('click', e => {

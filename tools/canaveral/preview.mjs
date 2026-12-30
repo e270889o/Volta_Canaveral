@@ -25,9 +25,11 @@ for (let i=0; i<head.cells.length; i+=2) {
   cells.push(raw);
 }
 const {side, timestamp} = meta;
-const pack=JSON.parse(readFileSync('public/data/m/car_hatch_far.car.json','utf8'));
-const hatch=gunzipSync(Buffer.from(pack.z,'base64')).toString('base64');
-const json = JSON.stringify({...meta, streets, cells, hatch});
+function carPack(suffix){
+  const pack=JSON.parse(readFileSync('public/data/m/car_hatch'+suffix+'.car.json','utf8'));
+  return gunzipSync(Buffer.from(pack.z,'base64')).toString('base64');
+}
+const json = JSON.stringify({...meta, streets, cells, hatch:[carPack(''),carPack('_far')]});
 const license = ['LICENSE','node_modules/three/LICENSE'].map(path=>readFileSync(path,'utf8')).join('\n');
 const result = await build({ configFile:false, publicDir:false, build:{
   write:false, lib:{entry:'tools/canaveral/viewer.js', name:'Pilot', formats:['iife']}
@@ -48,7 +50,7 @@ a{color:inherit}#info{font-weight:bold;margin-top:5px}
 @media(max-width:760px){header,aside,footer,nav{padding:7px 10px;font-size:11px;left:8px;right:auto}header{top:8px}h1{font-size:18px}nav{top:94px}aside{bottom:68px}footer{bottom:6px}}
 #pin{position:fixed;transform:translate(-50%,-100%);pointer-events:none;color:white;background:#9c3025;padding:4px 10px;border-radius:6px;margin-top:-10px;font-weight:bold;white-space:nowrap}
 #pin:after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:10px solid transparent;border-bottom:0;border-top-color:#9c3025}
-#start{background:#9c3025}nav{flex-wrap:wrap}#help{max-width:90%}canvas{touch-action:none}
+#start{background:#9c3025}nav{flex-wrap:wrap}#help{max-width:90%}body>canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 body{overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 footer{display:none}#sources{position:fixed;right:10px;bottom:10px;border-radius:50%;font:bold 17px Georgia;width:36px;height:36px;padding:0}
 footer.open{display:block;bottom:54px}
@@ -85,10 +87,18 @@ footer.open{display:block;bottom:54px}
   #walk{background:#154c50}
   @media(max-width:420px){body:not(.walking) nav button{padding:5px;font-size:12px}nav label{font-size:11px}}
 }
+#graphics{position:fixed;right:var(--right,16px);bottom:calc(68px + var(--bottom,0px));background:#11373aeb;color:white;border-radius:12px;padding:8px 12px;display:grid;gap:4px;font-size:13px}
+#quality{font:inherit;min-height:44px;background:white;color:#123637;border:0;border-radius:7px;padding:6px}
+.walking #graphics,body:has(footer.open) #graphics{display:none}
+@media(max-width:600px){#graphics{bottom:calc(128px + var(--bottom,0px))}}
 </style>
 <body><header><small>MADRID · PILOTO 01</small><h1>El Cañaveral</h1>
 ${side} × ${side} m · ${buildings} volúmenes · ${lines("edge").n} tramos<br>
 <span style="color:#a8491e">Miguel Delibes 25 · ${cells.length} celdas</span></header>
+<label id="graphics">Gráficos
+<select id="quality" aria-label="Perfil gráfico">
+<option value="auto">Automático</option><option value="3">Ultra</option><option value="2">Alto</option><option value="1">Medio</option><option value="0">Bajo</option>
+</select><span id="performance"></span></label>
 <div id="pin">Inicio · Miguel Delibes 25</div>
 <nav><button id="walk">A pie</button><button id="start">Inicio</button><button id="iso">Vista 3D</button><button id="plan">Plano ↑ N</button><label><input id="roads" type="checkbox" checked> Vías</label></nav>
 <aside id="legend"><b>Altura estimada</b><br><i style="--c:#93c8c0"></i>≤ 10 m<i style="--c:#4c9f99"></i>10–20 m<i style="--c:#246e77"></i>más de 20 m
@@ -101,6 +111,6 @@ ${side} × ${side} m · ${buildings} volúmenes · ${lines("edge").n} tramos<br>
 <footer>Terreno plano · Alturas y anchos de vía estimados<br>
 <a href="https://www.catastro.hacienda.gob.es/webinspire/index.html">D. G. del Catastro · INSPIRE</a> ·
 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a><br>
-<a href="https://download.geofabrik.de/europe/spain/madrid/">Geofabrik · ${timestamp.slice(0,10)}</a> · Piloto de El Cañaveral</footer>
+<a href="https://download.geofabrik.de/europe/spain/madrid/">Geofabrik · ${timestamp.slice(0,10)}</a> · Piloto de El Cañaveral<br><a href="https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5">Generic passenger car pack · Comrade1280</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Adaptado por Volta y El Cañaveral</footer>
 <script id="map" type="application/json">${json.replaceAll('<','\\u003c')}</script>
 <script>/* ${license} */\n${script.replaceAll('</script','<\\/script')}</script></body></html>`);

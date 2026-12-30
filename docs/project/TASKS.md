@@ -30,5 +30,6 @@ Una sola tarea **En curso** en toda la carpeta. La columna de inicio se usa solo
 | P3-07 | Cruces de Delibes | Hecha | Codex | — | Dos vistas y ciclo simulado verificados |
 | P3-08 | Esquina de Redpiso | Hecha | Codex | — | Altura corregida y tres vistas verticales |
 | P3-09 | Luz, pavimentos y revisión de fachadas | Hecha | Codex | — | Inspección EXIF, Chrome y 86 pruebas |
+| P3-10 | LOD y perfiles | Hecha | Codex | — | Cinco opciones y prueba de adaptación |
 
 Para tareas nuevas usa el siguiente número libre de la fase. Una petición de solo lectura no altera el tablero.

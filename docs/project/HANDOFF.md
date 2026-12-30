@@ -1,7 +1,7 @@
 # Último relevo
 
-P3-09 cerrada por Codex en develop desde 03ade4b8. Turno libre. Pages sigue develop. Revisar git status y git log -1.
+P3-10 cerrada por Codex en develop desde 8266c9ba. Turno libre. Pages sigue develop. Revisar git status y git log -1.
 
-src/car-unpack.js comparte la rutina de src/models/_car.js. En tools/canaveral, preview.mjs incorpora el compacto y las licencias. daylight.js, viewer.js, boulevard.js, avenue.js, delibes.js y fronts.js actualizan el paseo. Ver [decisiones](DECISIONS.md), [referencias](BUILDINGS.md) y [estado](STATUS.md).
+tools/canaveral/quality.js y quality.test.js, boulevard.js, daylight.js, preview.mjs y viewer.js. Mapa → Gráficos. Ver [perfiles y límites](PERFORMANCE.md), [decisiones](DECISIONS.md) y [estado](STATUS.md).
 
-npm test pasó 86 pruebas. Compilaciones local y Pages y prueba táctil de entrada, secreto, mapa, créditos y reinicio en Chrome emulado. Capturas locales con inicios temporales en work/canaveral (avenida, frontal, esquina, opuesto, casa1, casa2, lat1, lat2). 29 JPEG sin GPS utilizable. P3-05 sigue pendiente de teléfono físico. Medir la sombra y la vegetación y revisar el 25 y el gimnasio antes de ampliar la zona.
+Pasaron npm test (86), node --test tools/canaveral/quality.test.js, compilación local y Pages y pruebas de Chrome táctil. Selección de cinco opciones y persistencia a doble densidad, giro, entrada, secreto, mapa y reinicio a triple densidad. Captura de detalle en work/canaveral/coche.png. Corregido desbordamiento del lienzo en pantallas densas. La adaptación se verificó con tiempos simulados. Falta comparar rendimiento en teléfono físico (P3-05), revisar transiciones y consumo de Ultra antes de optimizar.
