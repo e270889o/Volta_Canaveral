@@ -60,3 +60,7 @@ avenue.js usa ejes locales desde el inicio. Hacia Galerna, el paso se encuentra 
 ### Tercera serie de seis fotos · P3-06
 
 Las fotos 1 a 3 detallan la placa, el ladrillo oscuro y el acceso de Nine Fitness. La gráfica amarilla es ficticia. Las fotos 4 a 6 orientan las marcas viales, coches estáticos, bancos, setos y arbolado. Los ejes de calzada de OSM están aproximadamente a 12 y 42 m del inicio en el eje transversal. boulevard.js concentra los objetos en tres grupos de instancias y registra colisiones con Streets.wall. Distribución estimada, sin matrículas ni imágenes originales. Quedan pendiente y semáforos del cruce por comprobar.
+
+### Cuarta serie · P3-07
+
+Las tres vistas repiten referencias de la serie anterior. Las dos perspectivas de la avenida orientan los brazos curvos y la señalización. signals.js selecciona por ancho, orientación y posición cuatro accesos entre ocho pasos de las celdas. Añade líneas de detención y ocho postes con colisión. Ciclo visual compartido de 14 segundos en verde, 3 en ámbar y 15 en rojo. Las dimensiones y los tiempos son aproximados. No controla vehículos ni peatones.

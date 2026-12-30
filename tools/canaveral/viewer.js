@@ -4,6 +4,7 @@ import { unpack } from '../../src/data.js';
 import { Streets } from '../../src/streets.js';
 import { archive, doorway } from './room.js';
 import { fronts, shops25 } from './fronts.js';
+import { signals } from './signals.js';
 import { boulevard } from './boulevard.js';
 import { avenue } from './avenue.js';
 import { delibesFront } from './delibes.js';
@@ -37,7 +38,7 @@ const streetPack = await decode(data.streets);
 const streets = new Streets(streetPack, streetPack.head);
 const materials = [0x93c8c0,0x4c9f99,0x246e77].map(color => new T.MeshLambertMaterial({color}));
 const surfaces = [[2,0x596568],[6,0xe2ddd2],[10,0xaac7a0],[14,0xd1bb93]];
-const crossings = new Set();
+const crossings = new Map();
 const dress = fronts(), switchFronts = [], shopSigns = new T.Group();
 const shops = [];
 scene.add(shopSigns);
@@ -77,7 +78,7 @@ for (const raw of data.cells) {
     const [x,z,a,w] = cross.subarray(i,i+4);
     const key = x+','+z;
     if (crossings.has(key)) continue;
-    crossings.add(key);
+    crossings.set(key,[x,z,a,w]);
     for (let o=.55-w/2; o<w/2-.2; o+=.95) {
       const mesh = new T.Mesh(stripe,white);
       mesh.position.set(x-Math.sin(a)*o,.05,z+Math.cos(a)*o);
@@ -107,7 +108,8 @@ for (const raw of data.cells) {
   }
 }
 
-shopSigns.add(delibesFront(shops),shops25(),avenue(),boulevard(streets));
+const traffic=signals(crossings.values(),streets);
+shopSigns.add(traffic.group,delibesFront(shops),shops25(),avenue(),boulevard(streets));
 
 // Each repeated element uses one draw call across all four cells.
 function instances(items, geometry, color, place) {
@@ -239,6 +241,7 @@ function walkMode(on) {
 }
 function step(now) {
   if (!walking) return;
+  if (!inside) traffic.update(now);
   if (opening) {
     const t = T.MathUtils.clamp((now-opening)/450,0,1);
     hinge.rotation.y = -1.35*t*t*(3-2*t);

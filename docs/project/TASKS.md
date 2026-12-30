@@ -27,5 +27,6 @@ Una sola tarea **En curso** en toda la carpeta. La columna de inicio se usa solo
 | P3-04 | Contrastar comercios y mejorar fachada de Delibes | Hecha | Codex | — | Casa Elías en dos vistas de Chrome táctil emulado |
 | P3-05 | Revisar laterales, cubierta y terrazas del 25 | Pausada | Codex | — | Cuatro vistas emuladas. Falta prueba en móvil físico |
 | P3-06 | Mediana y gimnasio | Hecha | Codex | — | Serie 3 y revisión en Chrome emulado |
+| P3-07 | Cruces de Delibes | Hecha | Codex | — | Dos vistas y ciclo simulado verificados |
 
 Para tareas nuevas usa el siguiente número libre de la fase. Una petición de solo lectura no altera el tablero.
