@@ -78,13 +78,44 @@ export function avenue() {
   box(-52.54,10,-3.56,.34,20.3,4.45,0xf5f2e7);
   box(-81.55,2.44,-1.28,57.9,4.88,.27,iron);
   for(let i=0;i<10;i++) box(-56-i*5.45,1.66,-1.08,5.15,3.2,.18,i%3===1?0xe7ab3c:0x293237);
-  panel(-56,3.77,-.94,5.8,1.05,0,paint(512,96,(ctx,rect)=>{
-    rect('#151719',0,0,512,96);
-    ctx.font='bold 54px system-ui';
-    ctx.fillStyle='#eeeae2';
-    ctx.fillText('NINE FITNESS',46,68,422);
+  const coal=paint(256,128,(_,rect)=>{
+    rect('#454449',0,0,256,128);
+    for(let i=0;i<16;i++){
+      rect('#d5cdbb',0,i*8,256,.85);
+      for(let j=0;j<8;j++) rect('#c7c0af',32*j+16*(i%2),8*i,.8,8);
+    }
+  });
+  coal.map.repeat.x=29;
+  panel(-81.55,4.27,-1.03,57.9,1.4,0,coal);
+  box(-54.35,1.8,-.98,2.1,3.55,.18,0xf6efda);
+  box(-54.35,2.15,-.83,1.48,1.48,.15,iron);
+  panel(-54.35,2.15,-.74,1.42,1.42,0,paint(256,256,(ctx,rect)=>{
+    rect('#18191b',0,0,256,256);
+    ctx.fillStyle='#deded9';
+    ctx.textAlign='center';
+    ctx.font='italic bold 118px system-ui';
+    ctx.fillText('9F',128,122);
+    ctx.font='bold 45px Georgia';
+    ctx.fillText('N I N E',128,177);
+    ctx.font='bold 33px Georgia';
+    ctx.fillText('FITNESS',128,222);
   }));
-
+  box(-56.72,1.65,-.95,2.62,3.26,.14,0x151a1e);
+  for(const x of [-57.36,-56.08]) {
+    box(x,1.51,-.85,1.17,2.88,.09,0x364249);
+    box(x,2.43,-.78,1.16,.045,.04,0x7f9193);
+  }
+  for(let i=0;i<8;i++) box(-61.46,3.4+i*.06,-.93,1.46,.032,.12,0x747376);
+  panel(-60.22,1.57,-.93,4.16,2.99,0,paint(512,384,(ctx,rect)=>{
+    rect('#efad32',0,0,512,384);
+    rect('#bf4c34',0,66,512,7);
+    rect('#bf4c34',0,77,512,3);
+    ctx.fillStyle='#282831';
+    ctx.font='900 italic 53px system-ui';
+    ctx.fillText('NINE FITNESS',60,195,392);
+    ctx.font='bold 27px system-ui';
+    ctx.fillText('ENTRENA EN EL BARRIO',64,241,390);
+  }));
   // Pedestrian passage between the two cadastral walls.
   const paving=paint(256,256,(_,rect)=>{
     rect('#968e83',0,0,256,256);

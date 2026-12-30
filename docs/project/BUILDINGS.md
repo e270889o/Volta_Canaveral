@@ -56,3 +56,7 @@ Las cotas, profundidades, anchos comerciales, materiales y persianas son aproxim
 - 4 a 6 y 9 a 10. Paso lateral entre el 25 y el edificio blanco de franjas oscuras. Adoquines, rejas y local de Nine Fitness junto a la esquina. La ubicación se infiere de las fotos.
 
 avenue.js usa ejes locales desde el inicio. Hacia Galerna, el paso se encuentra entre X −31 y −51 m. En la otra acera, el bloque oscuro ocupa aproximadamente X −111 a −52 m. Las cotas y la cubierta son estimadas. Pendientes remates, mobiliario, mediana, integración con colisiones y comprobación física. Las fotos permanecen fuera del proyecto.
+
+### Tercera serie de seis fotos · P3-06
+
+Las fotos 1 a 3 detallan la placa, el ladrillo oscuro y el acceso de Nine Fitness. La gráfica amarilla es ficticia. Las fotos 4 a 6 orientan las marcas viales, coches estáticos, bancos, setos y arbolado. Los ejes de calzada de OSM están aproximadamente a 12 y 42 m del inicio en el eje transversal. boulevard.js concentra los objetos en tres grupos de instancias y registra colisiones con Streets.wall. Distribución estimada, sin matrículas ni imágenes originales. Quedan pendiente y semáforos del cruce por comprobar.
