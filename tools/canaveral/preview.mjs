@@ -178,7 +178,7 @@ Hora de Madrid
 <small>Ángulos desde el norte geográfico, en sentido horario. Sombras orientativas. Alturas y terreno aproximados. El perfil Bajo omite sombras.</small>
 </div></details></section>
 <div id="location" role="img" aria-label="Tu posición" hidden></div>
-<nav><button id="walk">A pie</button><button id="start">Inicio</button><button id="iso">Vista 3D</button><button id="plan">Plano ↑ N</button><label><input id="roads" type="checkbox" checked> Vías</label></nav>
+<nav><button id="walk">A pie</button><button id="start">Inicio</button><button id="iso">Vista 3D</button><button id="plan">Plano ↑ N</button><label><input id="roads" type="checkbox" checked> Marcas</label></nav>
 <aside id="legend"><div id="heights"><b>Altura estimada</b><br><i style="--c:#93c8c0"></i>≤ 10 m<i style="--c:#4c9f99"></i>10–20 m<i style="--c:#246e77"></i>más de 20 m</div>
 <div id="info">Selecciona un volumen</div>Arrastra para girar · Rueda o pellizco para acercar</aside>
 <aside id="help" hidden><b id="street"></b><span id="hint">WASD o flechas · Arrastra para mirar · Esc para salir</span></aside>

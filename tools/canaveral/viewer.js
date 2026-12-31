@@ -26,7 +26,12 @@ const loading=window.pilotLoading;
 await loading.stage(2,'Preparando el visor 3D…');
 restoreStock();
 const data = JSON.parse(document.querySelector('#map').textContent);
-const renderer = new T.WebGLRenderer({ antialias: true });
+// Volta stores indirect light in the alpha channel of its offscreen
+// targets. Never let the browser composite that value as page transparency.
+const display=document.createElement('canvas');
+const context=display.getContext('webgl2',{alpha:false,antialias:true});
+if(!context)throw new Error('WebGL 2 no disponible');
+const renderer = new T.WebGLRenderer({canvas:display,context,antialias:true});
 document.body.prepend(renderer.domElement);
 
 renderer.setClearColor(0xe4ebe8);
@@ -45,7 +50,9 @@ const half = data.side / 2;
 renderer.clippingPlanes = [[1,0],[-1,0],[0,1],[0,-1]].map(([x,z]) =>
   new T.Plane(new T.Vector3(x,0,z),half));
 const plane = new T.Mesh(new T.PlaneGeometry(data.side, data.side), new T.MeshLambertMaterial({color:0xf9f7ee}));
-plane.position.y = -.01;
+// Separate the base from the street even with a 16-bit depth buffer
+// and the long orthographic clipping range used by the map.
+plane.position.y = -.15;
 plane.rotation.x = -Math.PI / 2;
 scene.add(plane);
 const roads = new T.Group(), blocks = new T.Group();
@@ -54,7 +61,7 @@ const decode = raw => unpack([new TextEncoder().encode(raw)],'canaveral');
 const streetPack = await decode(data.streets);
 const streets = new Streets(streetPack, streetPack.head);
 const materials = [0x93c8c0,0x4c9f99,0x246e77].map(color => new T.MeshLambertMaterial({color}));
-const surfaces = [[2,0x596568],[6,0xe2ddd2],[10,0xaac7a0],[14,0xd1bb93]];
+const surfaces = [[2,0x596568],[6,0xc0bbb3],[10,0xaac7a0],[14,0xd1bb93]];
 await loading.stage(3,'Cargando texturas y pavimentos…');
 const pavement=await paving(renderer,data.paving);
 delete data.paving;
@@ -173,7 +180,10 @@ shopSigns.add(horizon(),traffic.group,delibesFront(shops,streets),commercialFron
 await loading.stage(5,'Calculando la luz y las sombras…');
 heights.finish(shopSigns);
 // Drain the incremental builder once for the static pilot.
-for(const _ of paint.build(paintMaterial,mesh=>roads.add(mesh))){}
+const markings=new T.Group();
+const showMarkings=document.querySelector('#roads');
+roads.add(markings);
+for(const _ of paint.build(paintMaterial,mesh=>markings.add(mesh))){}
 plant(shopSigns,trees.map(({x,z,size})=>({x,z,y:pathHeight.height(x,z),scale:.86+size*.12})));
 lights(scene,lamps,pathHeight);
 // Keep the master transforms and palette, omit tiny trim, animated props
@@ -348,6 +358,7 @@ function walkMode(on,plan=false) {
     const layer=surface.userData.layer;
     if(layer)surface.material=(on?groundMaterials:mapSurfaces).get(layer);
   }
+  markings.visible=on || showMarkings.checked;
   overview.visible=!on && !plan;
   document.querySelector('#heights').hidden=!plan;
   document.querySelector('#info').textContent=plan?'Selecciona un volumen':'Pulsa un destino para ir a pie';
@@ -525,7 +536,7 @@ new ResizeObserver(scheduleResize).observe(canvas);
 document.querySelector('#iso').onclick = () => reset(false);
 document.querySelector('#plan').onclick = () => reset(true);
 document.querySelector('#quality').addEventListener('change',draw);
-document.querySelector('#roads').onchange = e => {roads.visible=e.target.checked; draw();};
+showMarkings.onchange = () => {markings.visible=walking || showMarkings.checked; draw();};
 const ray = new T.Raycaster();
 canvas.addEventListener('click', e => {
   if (walking) return;
