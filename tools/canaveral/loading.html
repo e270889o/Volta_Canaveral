@@ -1,0 +1,90 @@
+<style>
+body.loading>:not(#loader){visibility:hidden}
+body.loading{background:#09252f}
+#loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:auto;color:#f6faf8;background:radial-gradient(ellipse at 50% 40%,#174b54,transparent 70%),#09252f;padding:24px 0}
+#loader main{width:min(82vw,355px)}
+#loader svg{display:block;width:100%;height:auto;margin:0 auto 24px}
+#loader small{color:#92d8c8;font-size:11px;letter-spacing:3px;font-weight:700}
+#loader h1{font:650 clamp(30px,8vw,40px)/1.2 system-ui;letter-spacing:-1.3px;margin:6px 0 25px}
+#loader .track{height:5px;background:#ffffff24;overflow:hidden;border-radius:4px;position:relative}
+#loader .track:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffff9c,transparent);animation:pass 1.65s linear infinite}
+#loader .track div{height:100%;background:#79dbc6;transform-origin:left;transform:scaleX(0);transition:transform .28s}
+@keyframes pass{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#loader p{display:flex;justify-content:space-between;gap:12px;margin:13px 0 0;font-size:14px}
+#loader b{font-weight:500}
+#loader span{color:#a7d7d0;font-variant-numeric:tabular-nums;white-space:nowrap}
+#loader button{margin-top:14px;color:#0b3035;background:#9be9d7;font-weight:700;padding:12px 20px}
+#loader.failed .track:after{animation:none;background:#ffc58c}
+@media(max-height:500px){#loader svg{width:180px;margin-bottom:8px}#loader h1{margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){#loader .track:after{animation:none;background:none}#loader .track div{transition:none}}
+</style>
+<section id="loader" aria-label="Carga del mapa">
+<main>
+<svg viewBox="0 0 350 126" aria-hidden="true">
+<defs>
+<linearGradient id="sunrise" x2="0" y2="1"><stop stop-color="#ffdc99"/><stop offset="1" stop-color="#f29e73"/></linearGradient>
+<pattern id="bays" width="21" height="13" patternUnits="userSpaceOnUse"><path fill="#77b5b5" d="M1 1h14v6H1z"/></pattern>
+</defs>
+<circle fill="url(#sunrise)" cx="228" cy="58" r="44"/>
+<path fill="#37727a" d="M27 120V67h43v53h72V83h10v-9h34v9h17v37h42V49h40v71h12V76h31v44Z"/>
+<g fill="#12363f" stroke="#90c9c4" stroke-linejoin="round">
+<path d="M54 120V32h21V21h61v11h13v88M76 20V10h28v10m-14-10v10"/>
+<path d="M192 120V57h17V46h63v11h18v63"/>
+</g>
+<path fill="url(#bays)" d="M61 38h81v68H61zM199 64h84v42h-84z"/>
+<path fill="#ffda94" d="M85 53h14v6H85zM106 79h14v6h-14zM211 92h14v6h-14zM253 66h14v6h-14z"/>
+<path fill="none" stroke="#90c9c4" d="M0 120h350M35 120V81h10m119 39V95h9m137 25V85h-9"/>
+</svg>
+<small>MADRID · MAPA 3D</small>
+<h1>El Cañaveral</h1>
+<div class="track" aria-hidden="true"><div></div></div>
+<p role="status"><b>Recibiendo el mapa…</b><span>1 / 6</span></p>
+<div id="slow" hidden><p>Está tardando más de lo habitual. Puedes esperar o volver a intentarlo.</p><button type="button">Reintentar</button></div>
+<noscript>Activa JavaScript para abrir el mapa.</noscript>
+</main></section>
+<script>
+window.pilotLoading=(()=>{
+  const panel=document.getElementById('loader'),slow=document.getElementById('slow');
+  const label=panel.querySelector('b'),count=panel.querySelector('span'),bar=panel.querySelector('.track div');
+  let timer,failed=false;
+  slow.querySelector('button').onclick=()=>location.reload();
+  function watch(){
+    clearTimeout(timer);
+    slow.hidden=true;
+    timer=setTimeout(()=>{slow.hidden=false},20000);
+  }
+  function fail(){
+    if(failed)return;
+    failed=true;
+    clearTimeout(timer);
+    panel.classList.add('failed');
+    count.textContent='';
+    slow.querySelector('p').textContent='No se pudo completar este paso. Comprueba la conexión y vuelve a intentarlo.';
+    slow.hidden=false;
+  }
+  window.addEventListener('error',fail);
+  window.addEventListener('unhandledrejection',fail);
+  watch();
+  return {
+    async stage(n,text){
+      if(failed)return;
+      watch();
+      label.textContent=text;
+      count.textContent=n+' / 6';
+      bar.style.transform='scaleX('+((n-1)/6)+')';
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    },
+    fail,
+    ready(){
+      if(failed)return;
+      clearTimeout(timer);
+      bar.style.transform='scaleX(1)';
+      window.removeEventListener('error',fail);
+      window.removeEventListener('unhandledrejection',fail);
+      document.body.classList.remove('loading');
+      panel.remove();
+      delete window.pilotLoading;
+    }
+  };
+})();
+</script>

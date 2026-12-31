@@ -22,6 +22,8 @@ import { imperio } from './imperio.js';
 import { delibesFront } from './delibes.js';
 
 async function show() {
+const loading=window.pilotLoading;
+await loading.stage(2,'Preparando el visor 3D…');
 restoreStock();
 const data = JSON.parse(document.querySelector('#map').textContent);
 const renderer = new T.WebGLRenderer({ antialias: true });
@@ -53,6 +55,7 @@ const streetPack = await decode(data.streets);
 const streets = new Streets(streetPack, streetPack.head);
 const materials = [0x93c8c0,0x4c9f99,0x246e77].map(color => new T.MeshLambertMaterial({color}));
 const surfaces = [[2,0x596568],[6,0xe2ddd2],[10,0xaac7a0],[14,0xd1bb93]];
+await loading.stage(3,'Cargando texturas y pavimentos…');
 const pavement=await paving(renderer,data.paving);
 delete data.paving;
 const {curbMaterial,paintMaterial}=roadMaterials();
@@ -68,7 +71,13 @@ const shops = [];
 scene.add(shopSigns);
 const trees = [], lamps = [];
 const paint=new FlatPaint();
-for (const raw of data.cells) {
+await loading.stage(4,'Construyendo calles y edificios…');
+let lastYield=performance.now();
+for (const [index,raw] of data.cells.entries()) {
+  if(performance.now()-lastYield>70){
+    await loading.stage(4,'Construyendo el barrio · zona '+(index+1)+' de '+data.cells.length);
+    lastYield=performance.now();
+  }
   const cell=await decode(raw);
   const {head, get, lines}=cell;
   const junctions=crossOf(cell);
@@ -161,6 +170,7 @@ const avenueFront=avenue(),commercialFront=shops25();
 shopSigns.add(imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavement));
 shopSigns.add(horizon(),traffic.group,delibesFront(shops,streets),commercialFront,avenueFront,
   boulevard(streets,data.hatch,data.furniture,kerbHeight,plant,tactileSides,paint,roads,pathHeight));
+await loading.stage(5,'Calculando la luz y las sombras…');
 heights.finish(shopSigns);
 // Drain the incremental builder once for the static pilot.
 for(const _ of paint.build(paintMaterial,mesh=>roads.add(mesh))){}
@@ -441,8 +451,9 @@ function mapPosition(){
   if(inside)return archiveExit;
   return started ? eye.position.clone().setY(0) : start;
 }
+let preparing=true;
 function draw() {
-  if (walking) return;
+  if (walking || preparing) return;
   renderer.render(scene,camera);
   const w=canvas.clientWidth,h=canvas.clientHeight;
   function project(point,el){
@@ -526,16 +537,25 @@ canvas.addEventListener('click', e => {
   if (!hit) {info.textContent = 'Selecciona un volumen'; return;}
   info.textContent = 'Altura estimada · '+hit.object.userData.height.toFixed(1)+' m';
 });
+await loading.stage(6,'Dibujando la primera vista…');
 resize();
 clock(state=>{
   setDaylight.time(state);
   film.reset();
   draw();
 });
-reset(false,true);
-if (matchMedia('(pointer: coarse)').matches) walkMode(true);
+const firstWalk=matchMedia('(pointer: coarse)').matches;
+if(firstWalk)walkMode(true);
+else reset(false,true);
+preparing=false;
+if(!firstWalk)draw();
+// The walking loop submitted its first frame before the second callback.
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(renderer.getContext().isContextLost())loading.fail();
+  else loading.ready();
+}));
 }
 show().catch(error => {
-  document.querySelector('#info').textContent = 'No se pudo cargar el mapa';
+  window.pilotLoading?.fail();
   throw error;
 });

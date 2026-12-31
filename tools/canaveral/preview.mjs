@@ -155,7 +155,9 @@ button.landmark:hover{background:#0b7176}
 @media(max-width:760px){body:not(.walking) header{display:none}body:not(.walking) nav{top:var(--top,8px)}}
 @media(max-width:375px){body:not(.walking) #tools{top:112px}}
 </style>
-<body><header><small>MADRID · PILOTO 01</small><h1>El Cañaveral</h1>
+<body class="loading">
+${readFileSync(new URL('./loading.html',import.meta.url),'utf8')}
+<header><small>MADRID · PILOTO 01</small><h1>El Cañaveral</h1>
 ${side} × ${side} m · ${buildings} volúmenes · ${lines("edge").n} tramos<br>
 <span style="color:#a8491e">Miguel Delibes 25 · ${cells.length} celdas</span></header>
 <label id="graphics">Gráficos
