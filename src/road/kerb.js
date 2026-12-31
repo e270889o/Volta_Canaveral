@@ -1,7 +1,15 @@
 // Kerbstones with a rounded front edge, and the places where the kerb drops for a crossing: the paving is cut there and a ramp put in.
 import * as THREE from 'three';
 import { hash } from '../data.js';
-import { follow } from '../land.js';
+/** The crossings of a cell with the kerbs on both sides (road/kerb.js findKerbs, worked out by tools/cells.mjs). The first head.cross of them are its own; the rest lie close beyond its rim. */
+export function crossOf(pack) { const X = pack.get('cross'), S = pack.get('side'), out = []; for (let i = 0; i < X.length / 5; i++) { const [x, z, a, w, kind] = X.subarray(i * 5, i * 5 + 5), side = [0, 1].map(k => { const q = S.subarray(i * 18 + k * 9, i * 18 + k * 9 + 9); return q[0] === q[0] ? { x: q[0], z: q[1], tx: q[2], tz: q[3], nx: q[4], nz: q[5], t: q[6], room: q[7], ramp: q[8] > 0 } : null; }); out.push({ x, z, a, w, kind, c: Math.cos(a), s: Math.sin(a), side, far: i >= pack.head.cross }); } return out; }
+
+export function rampTiles(cross, head) {
+  const ramps = new Map();
+  for (const c of cross) for (const r of c.side) if (r?.ramp) for (const k of new Set([[-3, -3], [3, -3], [3, 3], [-3, 3]].map(([a, b]) => Math.floor((r.x + a) / head.tile) + ',' + Math.floor((r.z + b) / head.tile)))) { if (!ramps.has(k)) ramps.set(k, []); ramps.get(k).push(r); }
+  return ramps;
+}
+
 export const STONE = 1.12; // metres: the usual length of a kerbstone
 export const DROP = { half: 1.3, flare: .75, from: .15, to: 1.15, low: .016 }; // metres: half the level part, the sloping sides, where the ramp starts and ends behind the kerb, height at the road
 
@@ -34,12 +42,12 @@ export function cutRamps(P, I, ramps, ox, oz, top) {
 }
 /** All kerb lines of some tiles as one shape. lines: list of flat x, z arrays with the paving on the left-hand normal. */
 export class Kerbs {
-  constructor() { this.L = []; this.n = 0; }
+  constructor(follow) { this.follow = follow; this.L = []; this.n = 0; }
   add(l, ramps) { // extra points where a dropped kerb starts and ends
     let pts = l, h = null; for (const r of ramps) { let hit = false; for (let k = 0; k < l.length; k += 2) if (Math.abs(l[k] - r.x) < 60 && Math.abs(l[k + 1] - r.z) < 60) { hit = true; break; } if (!hit) continue; const W = DROP.half + DROP.flare, q = []; let any = false; const U = (x, z) => (x - r.x) * r.tx + (z - r.z) * r.tz, D = (x, z) => (x - r.x) * r.nx + (z - r.z) * r.nz;
       for (let k = 0; k < pts.length; k += 2) { q.push(pts[k], pts[k + 1]); if (k + 2 >= pts.length) break; const x = pts[k], z = pts[k + 1], X = pts[k + 2], Z = pts[k + 3], a = U(x, z), b = U(X, Z); if (Math.abs(b - a) < 1e-6) continue; const cut = [-W, -DROP.half, DROP.half, W].map(u => (u - a) / (b - a)).filter(t => t > .001 && t < .999 && Math.abs(D(x + (X - x) * t, z + (Z - z) * t)) < .4).sort((m, n) => m - n); for (const t of cut) { q.push(x + (X - x) * t, z + (Z - z) * t); any = true; } }
       if (any) { pts = q; (h ??= []).push(r); } }
-    pts = follow(pts, .02); this.L.push([pts, h]); this.n += pts.length / 2;
+    if (this.follow) pts = this.follow(pts, .02); this.L.push([pts, h]); this.n += pts.length / 2;
   }
   mesh(mat, top) {
     const n = this.n, P = new Float32Array(n * 15), N = new Int8Array(n * 20), K = new Float32Array(n * 10), I = new Uint32Array(this.L.reduce((t, [l]) => t + (l.length / 2 - 1) * 24, 0)); let v = 0, i = 0, id = 0;

@@ -2,7 +2,6 @@
 // Slab, plank and stone are bare stone without joints: shade.js cuts them into slabs one by one, so that no two are alike.
 // Two stacks of pictures: tStone is colour with the joint depth in alpha, tStoneN is slope (r, g), roughness (b) and a number per stone (a).
 import * as THREE from 'three';
-import { R } from './map.js';
 export const LAYER = { slab: 0, hex: 1, plank: 2, sett: 3, granite: 4, dirt: 5, stone: 6, mastic: 7, smooth: 8, panot: 9 }, TILE = [2.4, 2.25, 2.4, 3.2, 1.6, 4, 2.4, 1.6, 1.6, 1.6];
 export const PANOT = { flower: 0, rings: 2, four: 3, nine: 4, circles: 5, calavera: 6, diagonal: 7 };
 
@@ -51,6 +50,7 @@ const FRAG = `precision highp float; varying vec2 u; uniform float mode, part; $
   }
   float H; vec3 A; float Ro, Id;
   void surf(vec2 p) { vec2 c; float T = size(); vec2 t = p / T; float big = fb(t * 6., 6.), mid = fb(t * 28. + 3., 28.), fine = vn(t * 420., 420.), grit = hs(floor(t * 1024.)), g2 = hs(floor(t * 512.) + 91.);
+    #ifndef SLAB_AND_ASPHALT
     if (mode > 8.5) { // panot, after the Escofet drawing: V grooves 16.6 mm wide and 3.6 deep. The surface stands 12 mm over the bottom of the joint, so that alpha tells joint from groove
       vec2 g = t * 8., ti = mod(floor(g), 8.), o = (fract(g) - .5) * 200., q = abs(o); float w = hs(ti + 200.), w2 = hs(ti + 231.), r = length(o), d, half_ = 8.3; w = mix(w, w2, .4);
       if (ti.y < ${PANOT.rings}.) { float c = abs(r - 32.4), f = abs(length(q - 32.5) - 29.3); d = r > 32.4 ? min(c, f) : c; }
@@ -86,21 +86,26 @@ const FRAG = `precision highp float; varying vec2 u; uniform float mode, part; $
       vec2 D1 = o - vec2(0., -RR), D2 = o - vec2(W * .5, RR * .5), D3 = o - vec2(-W * .5, RR * .5), D = dot(D1, D1) < min(dot(D2, D2), dot(D3, D3)) ? D1 : dot(D2, D2) < dot(D3, D3) ? D2 : D3; float rd = length(D), ad = atan(D.y, D.x), weed = smoothstep(.1, .8, cos(3. * (ad + rd * 38.))) * smoothstep(.048, .038, rd) * smoothstep(.0, .010, rd); R = max(R, weed * .8);
       H = .0095 + R * .0030 + mid * .0004 + (fine - .5) * .0002 - .0022 * bev * bev; H = mix(H, .0045, jo); float id1 = hs(id + 400.), v = .205 + (id1 - .5) * .035 + (big - .5) * .03 + (mid - .5) * .04 + (fine - .5) * .03 + (grit - .5) * .035; A = vec3(v) * mix(vec3(.84, 1.03, .97), vec3(.86, 1.0, 1.04), hs(id + 431.)); A *= .84 + .24 * R; A = mix(A, vec3(.050, .052, .046), jo * .8);
       Ro = mix(.72, .60, R); Ro = mix(Ro, .95, jo); Id = id1; return; }
+    #endif
     if (mode > 6.5) { // two mixes of asphalt. Mastic: broken stone packed tight in tar. Smooth: fine dark grit, closed and even, the usual one
       bool ro = mode > 7.5; float n = ro ? 190. : 150.; vec2 g = t * n, i0 = floor(g); float d1 = 9., d2 = 9.; vec2 c1 = vec2(0.); for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 c = i0 + vec2(x, y), m = mod(c, n); vec2 v = g - c - .12 - .76 * vec2(hs(m), hs(m + 31.)); float an = hs(m + 71.) * 6.28; v = mat2(cos(an), sin(an), -sin(an), cos(an)) * v; v.x *= 1. + .5 * hs(m + 91.); float d = max(length(v), .86 * (abs(v.x) + abs(v.y)) * .82); if (d < d1) { d2 = d1; d1 = d; c1 = m; } else d2 = min(d2, d); }
       float a = hs(c1 + 111.), b = hs(c1 + 137.), sand = hs(floor(t * 1024.)), sa2 = vn(t * 400., 400.), rad = ro ? .30 + .16 * b : .42 + .2 * b, st = smoothstep(rad + .07, rad - .05, d1 + (sa2 - .5) * .12) * (ro ? step(.42, hs(c1 + 151.)) : smoothstep(.02, .10, d2 - d1)); float tar = (ro ? .058 : .046) + .035 * (sand - .5) + .03 * (sa2 - .5) + .02 * (big - .5), stone = (ro ? .098 : .108) + (a - .5) * (ro ? .055 : .075) + (sand - .5) * .025; if (b > .93) stone *= 1.5;
       A = mix(vec3(tar) * vec3(1.02, 1., .97), vec3(stone) * mix(vec3(1.06, 1., .93), vec3(.95, 1., 1.05), hs(c1 + 163.)), st); A *= .9 + .2 * mid; H = st * (ro ? .0005 : .0009) * (.5 + .7 * a) + sa2 * .0004 + sand * .0002; Ro = mix(.93, .74, st); Id = st; return; }
+    #ifndef SLAB_AND_ASPHALT
     if (mode > 5.5) { // slabs of the squares: hard grey-beige sandstone, sawn and then worn, with faint bands
       float bed = fb(t * 5. + (vec2(mid, fb(t * 20. + 9., 20.)) - .5) * .12, 5.), st = bed * 9., f = fract(st), lip = smoothstep(.0, .5, f) * smoothstep(1., .8, f), rust = smoothstep(.50, .72, fb(t * 3. + 31. + vec2(big, mid) * .2, 3.)), wave = sin((bed * 26. + mid * 3.) * 3.1416) * .5 + .5, silt = fb(t * 70. + 13., 70.);
       float v = .285 + (big - .5) * .13 + (mid - .5) * .12 + (silt - .5) * .10 + (fine - .5) * .05 + (grit - .5) * .035 + (lip - .5) * .012; A = vec3(v) * mix(vec3(1.02, 1., .955), vec3(1.07, .99, .88), rust * (.25 + .35 * wave)); A *= 1. - .22 * smoothstep(.62, .75, fb(t * 11. + 57., 11.)); H = lip * .0005 + bed * .006 + mid * .0022 + silt * .0010 + fine * .0004; Ro = .86; Id = 0.; return; }
+    #endif
     if (mode < .5) { // pressed concrete flag, its skin worn off so that the grit shows
       float worn = smoothstep(.40, .62, mid * .6 + big * .4), a = vn(t * 480., 480.), b = hs(floor(t * 480.)), st = smoothstep(.60, .85, a) * worn; float v = .275 + (big - .5) * .10 + (mid - .5) * .09 + (fine - .5) * .04 + (grit - .5) * .05; A = vec3(v) * mix(vec3(1.02, 1., .96), vec3(.98, 1., 1.01), big); A = mix(A, vec3(.24, .225, .20) * (.6 + 1. * b), st * .55); H = mid * .0016 + st * .0009 + fine * .0005; Ro = .90 - .06 * st; Id = 0.; return; }
+    #ifndef SLAB_AND_ASPHALT
     if (mode > 1.5 && mode < 2.5) { // sawn granite: even grey crystals, flamed
       float a = g2, b = vn(t * 340., 340.); float v = .315 + (big - .5) * .06 + (mid - .5) * .05 + (b - .5) * .08; A = vec3(v) * vec3(1.03, 1., .95); A *= a > .86 ? .66 : a < .12 ? 1.22 : .95 + (grit - .5) * .2; H = a * .0006 + b * .0006 + mid * .0006; Ro = .74; Id = 0.; return; }
     if (mode > 3.5) { // kerb granite: grey crystals, black mica, a little pink
       float a = hs(floor(t * 512. + (vn(t * 300., 300.) - .5) * 3.)), b = vn(t * 230., 230.); A = mix(vec3(.36, .355, .345), vec3(.49, .482, .465), b); if (a > .88) A *= .66; else if (a < .14) A = mix(A, vec3(.50, .47, .44), .5); A *= .88 + .24 * big; A *= 1. - .16 * smoothstep(.55, .75, mid); H = b * .0004 + a * .0003 + mid * .0012; Ro = .74; Id = 0.; return; }
     vec2 e = bond(p, c); float h = e.y, h2 = hs(c + 51.), h3 = hs(c + 77.), d = e.x + (mid - .5) * (mode > 2.5 ? .02 : .006); Id = h;
     { float m = smoothstep(.003, .014, d), dome = smoothstep(.0, .030, d); float v = .165 + (h - .5) * .10 + (mid - .5) * .07 + (g2 - .5) * .05; A = vec3(v) * mix(vec3(1.05, 1., .94), vec3(.95, .99, 1.04), h2); if (h3 > .9) A *= vec3(1.22, 1.14, 1.05); A *= .80 + .30 * dome; A = mix(vec3(.052, .047, .036) * (.6 + mid), A, m); H = m * .005 + dome * .0075 + mid * .005 + fine * .001 + h * .007; Ro = mix(.97, .62, m * dome); }
+    #endif
   }
   // crazed cracks (r), chewing gum: old black spots above .5 and fresh pale ones below (g), drips (b), grit and scraps (a)
   vec4 dirt(vec2 p) { vec2 q = p / 4.; vec2 w = q * 17. + (vec2(fb(q * 9., 9.), fb(q * 9. + 5., 9.)) - .5) * .9; float a = 9., b = 9.; vec2 i = floor(w); for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 c = i + vec2(x, y); vec2 m = mod(c, 17.); float d = distance(w, c + .1 + .8 * vec2(hs(m), hs(m + 31.))); if (d < a) { b = a; a = d; } else b = min(b, d); } float cr = 1. - smoothstep(.008, .05, (b - a) * .5);
@@ -120,14 +125,18 @@ const FRAG = `precision highp float; varying vec2 u; uniform float mode, part; $
     return first;
   }
   void main() { float T = size(); vec2 p = u * T;
+    #ifndef SLAB_AND_ASPHALT
     if (mode == ${LAYER.dirt}.) {
       gl_FragColor = part < .5 ? dirt(p) : vec4(.5, .5, 1., firstDrop(u));
       return;
     }
+    #endif
     if (part < .5) { surf(p); gl_FragColor = vec4(A, clamp(H * 40., 0., 1.)); } else { float e = T / 1024.; surf(p + vec2(e, 0.)); float x1 = H; surf(p - vec2(e, 0.)); float x0 = H; surf(p + vec2(0., e)); float y1 = H; surf(p - vec2(0., e)); float y0 = H; surf(p); vec3 n = normalize(vec3(x0 - x1, y0 - y1, 2. * e)); gl_FragColor = vec4(n.xy * .5 + .5, Ro, Id); } }`;
 
-export function bakeStone(renderer) {
-  const N = TILE.length, mk = srgb => { const t = new THREE.WebGLArrayRenderTarget(1024, 1024, N, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace }); t.texture.wrapS = t.texture.wrapT = THREE.RepeatWrapping; t.texture.anisotropy = 8; return t; }, a = mk(true), b = mk(false);
+export function bakeStone(renderer, target, layers = TILE.map((_, i) => i)) {
+  const N = layers.length, mk = srgb => { const t = new THREE.WebGLArrayRenderTarget(1024, 1024, N, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace }); t.texture.wrapS = t.texture.wrapT = THREE.RepeatWrapping; t.texture.anisotropy = 8; return t; }, a = mk(true), b = mk(false);
   const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { mode: { value: 0 }, part: { value: 0 } }, vertexShader: 'varying vec2 u; void main() { u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: FRAG }), q = new THREE.Mesh(tri, m), s = new THREE.Scene(), c = new THREE.Camera(); q.frustumCulled = false; s.add(q);
-  const old = renderer.getRenderTarget(); for (const [k, t] of [a, b].entries()) for (let i = 0; i < N; i++) { t.texture.mipmapsAutoUpdate = i === N - 1; m.uniforms.mode.value = i; m.uniforms.part.value = k; renderer.setRenderTarget(t, i); renderer.render(s, c); } renderer.setRenderTarget(old); tri.dispose(); m.dispose(); R.tStone.value = a.texture; R.tStoneN.value = b.texture;
+  // Skip unrelated tile and dirt programs on maps with only pavement and asphalt.
+  if (layers.every(i => i === LAYER.slab || i === LAYER.smooth || i === LAYER.mastic)) m.defines.SLAB_AND_ASPHALT = 1;
+  const old = renderer.getRenderTarget(); for (const [k, t] of [a, b].entries()) for (let i = 0; i < N; i++) { t.texture.mipmapsAutoUpdate = i === N - 1; m.uniforms.mode.value = layers[i]; m.uniforms.part.value = k; renderer.setRenderTarget(t, i); renderer.render(s, c); } renderer.setRenderTarget(old); tri.dispose(); m.dispose(); target.tStone.value = a.texture; target.tStoneN.value = b.texture;
 }

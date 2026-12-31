@@ -33,6 +33,11 @@ test('one car tier in range, reversible automatic changes and manual lock', t=>{
   }
   const run=(dt,n)=>{for(let i=0;i<n;i++)graphics.update(now+=dt,eye);};
   run(50,110);
+  assert.equal(select.value,'3');
+  assert.equal(res,ultra.shadow);
+  select.value='auto';
+  select.onchange();
+  run(50,110);
   assert.equal(res,profiles.at(-2).shadow);
   run(16,650);
   assert.equal(res,ultra.shadow);
@@ -41,4 +46,30 @@ test('one car tier in range, reversible automatic changes and manual lock', t=>{
   run(50,150);
   assert.equal(res,profiles[1].shadow);
   assert.equal(ratio,profiles[1].ratio);
+
+  // Offscreen lamps still cast shadows and must reappear on the map.
+  const lamps=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),2);
+  for(let i=0;i<2;i++)lamps.setMatrixAt(i,new T.Matrix4().makeTranslation(0,0,i?6:-6));
+  const colors=[new T.Color(0x0000ff),new T.Color(0xff0000)];
+  colors.forEach((c,i)=>lamps.setColorAt(i,c));
+  lamps.userData.lod={kind:'lamp'};
+  group.add(lamps);
+  const shadowMap={enabled:true,needsUpdate:true};
+  const view=quality(group,{shadowMap,getPixelRatio:()=>1,setPixelRatio(){}},()=>{});
+  const camera=new T.PerspectiveCamera();
+  const draw=()=>view.update(now+=16,camera.position,camera);
+  view.mode(true);
+  draw();
+  assert.equal(lamps.count,2);
+  shadowMap.needsUpdate=false;
+  draw();
+  assert.equal(lamps.count,1);
+  camera.rotation.y=Math.PI;
+  draw();
+  const tint=new T.Color();
+  lamps.getColorAt(0,tint);
+  assert.equal(lamps.count,1);
+  assert.ok(tint.equals(colors[1]));
+  view.mode(false);
+  assert.equal(lamps.count,2);
 });

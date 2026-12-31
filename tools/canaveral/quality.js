@@ -7,10 +7,12 @@ export const profiles=[
   {name:'Ultra',near:35,mid:90,far:220,ratio:3,shadow:4096}
 ];
 
-// Keep a single copy of each mesh on the GPU. Compact its active instances
-// only after a distance boundary changes. All distances are in world metres.
+// Keep a single copy of each mesh on the GPU. Compact only when membership
+// changes. Test the expensive distributed batches per instance, since their
+// combined bounds can span the whole avenue even in a narrow portrait view.
 function prepare(mesh) {
   const {kind,level}=mesh.userData.lod;
+  const cull=['tree','car','furniture','hedge','lamp'].includes(kind);
   const n=mesh.count, matrices=mesh.instanceMatrix.array.slice();
   const colors=mesh.instanceColor?.array.slice();
   const panes=mesh.geometry.getAttribute('pane'), glass=panes?.array.slice();
@@ -23,17 +25,25 @@ function prepare(mesh) {
     point.setFromMatrixPosition(matrix).applyMatrix4(mesh.matrixWorld);
     scale.setFromMatrixScale(matrix);
     const thin=[scale.x,scale.y,scale.z].filter(v=>v<.16).length>=2;
-    positions.push({x:point.x,z:point.z,small:Math.max(scale.x,scale.y,scale.z)<.95,thin});
+    const bounds=cull && mesh.geometry.boundingSphere.clone().applyMatrix4(matrix).applyMatrix4(mesh.matrixWorld);
+    positions.push({x:point.x,z:point.z,small:Math.max(scale.x,scale.y,scale.z)<.95,thin,bounds});
   }
-  return (eye,p)=>{
+  return (eye,p,frustum,moved)=>{
+    if(!moved && !cull)return;
     let changed=false;
     for(let i=0;i<n;i++){
-      const {x,z,small,thin}=positions[i];
+      const {x,z,small,thin,bounds}=positions[i];
       const d=Math.hypot(x-eye.x,z-eye.z);
       let keep;
       if(kind==='car'){
         const tier=d<p.near?0:d<p.mid?1:d<p.far?2:3;
         keep=level===tier;
+      } else if(kind==='tree'){
+        keep=level===Number(d>=p.mid);
+      } else if(kind==='furniture'){
+        keep=(mesh.userData.lod.persistent || d<p.far) && level===Number(d>=p.near);
+      } else if(kind==='lamp' || kind==='hedge'){
+        keep=true;
       } else if(kind==='leaves'){
         keep=i%8 < (d<p.mid?8:d<p.far?4:0);
       } else if(kind==='facade'){
@@ -43,6 +53,7 @@ function prepare(mesh) {
       } else {
         keep=!small || d<p.mid;
       }
+      if(keep && bounds && frustum)keep=frustum.intersectsSphere(bounds);
       if(active[i]!==Number(keep)){active[i]=Number(keep);changed=true;}
     }
     if(!changed) return;
@@ -68,8 +79,10 @@ export function quality(group,renderer,setDaylight) {
   group.traverse(mesh=>{if(mesh.userData.lod)updates.push(prepare(mesh));});
   let index=3,walking=false,frames=0,since=0,previous=0,votes=0,lastFPS=0;
   const origin=new T.Vector3(Infinity,0,Infinity);
-  try {select.value=localStorage.getItem(key)||'auto';} catch {}
-  if(select.selectedIndex<0)select.value='auto';
+  const frustum=new T.Frustum(),current=new T.Matrix4(),previousView=new T.Matrix4();
+  let filtered=false;
+  try {select.value=localStorage.getItem(key)||'3';} catch {}
+  if(select.selectedIndex<0)select.value='3';
   const show=()=>{status.textContent=profiles[index].name+(lastFPS?' · '+lastFPS+' FPS':'');};
   function reset(){
     since=previous=frames=votes=0;
@@ -96,12 +109,20 @@ export function quality(group,renderer,setDaylight) {
   choose();
   document.addEventListener('visibilitychange',reset);
   return {
+    get index(){return index;},
     mode(on){
       walking=on;
+      // Lamps are also visible from the orbit camera. Restore the whole
+      // batch before the first map render, which has no walking update.
+      if(!on && filtered){
+        for(const update of updates)update(origin,profiles[index],null,false);
+        filtered=false;
+      }
       apply();
     },
     reset,
-    update(now,eye){
+    update(now,eye,camera){
+      setDaylight.follow?.(eye);
       if(!since || now-previous>1500){since=now;frames=0;}
       else frames++;
       previous=now;
@@ -117,9 +138,20 @@ export function quality(group,renderer,setDaylight) {
         }
         show();
       }
-      if(origin.distanceToSquared(eye)<.64)return;
-      origin.copy(eye);
-      for(const update of updates)update(eye,profiles[index]);
+      const moved=origin.distanceToSquared(eye)>=.64;
+      // The cached sun pass must include off-camera casters. Restore the
+      // camera filter on the following frame even if the player stands still.
+      const filter=!!camera && !(renderer.shadowMap?.enabled && renderer.shadowMap.needsUpdate);
+      if(filter){
+        camera.updateMatrixWorld();
+        current.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+        if(!moved && filtered && current.equals(previousView))return;
+        frustum.setFromProjectionMatrix(current);
+        previousView.copy(current);
+      }else if(!moved && !filtered)return;
+      filtered=filter;
+      if(moved)origin.copy(eye);
+      for(const update of updates)update(origin,profiles[index],filter?frustum:null,moved);
     }
   };
 }

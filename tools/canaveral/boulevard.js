@@ -1,17 +1,27 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { lacquer } from './daylight.js';
 import { unpack } from '../../src/car-unpack.js';
 import { decodeBase64 } from '../../src/base64.js';
+import { kinds as roadSymbols } from '../../src/road/decals/words.js';
+import { paint as texture } from './fronts.js';
+import { DROP } from '../../src/road/kerb.js';
+import { westBank } from './west-bank.js';
 import * as T from 'three';
 
 // Approximate dressing between the two crossings of Miguel Delibes.
-export function boulevard(streets,hatch) {
+export function boulevard(streets,hatch,furniture,kerbHeight,plant,tactileSides,paint,roads,pathHeight) {
   const group=new T.Group();
   group.position.set(-92.79,0,-53.374);
   group.rotation.y=-.601;
   group.updateMatrixWorld();
-  const solids=[],leaves=[],cars=[];
-  const iron=0x343b3e, wood=0x84563e;
+  const solids=[],hedges=[],cars=[];
+  const seats=[],bins=[],posts=[],trees=[];
   const box=(...args)=>solids.push(args);
+  // Reserve the entire kerb flare and a continuous path across the median.
+  // Use Volta's measured endpoints, including those without a cut ramp.
+  const crossings=tactileSides.map(side=>group.worldToLocal(new T.Vector3(side.x,0,side.z)))
+    .filter(p=>p.z>3 && p.z<52);
+  const clear=(x,halfWidth)=>crossings.every(p=>Math.abs(p.x-x)>DROP.half+DROP.flare+halfWidth);
   function wall(x,z,w,d) {
     const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>
       group.localToWorld(new T.Vector3(x+i*w/2,0,z+j*d/2)));
@@ -21,48 +31,318 @@ export function boulevard(streets,hatch) {
     });
   }
   function bench(x,z,sign) {
-    for(const dx of [-.78,.78]) {
-      box(x+dx,.34,z,.07,.63,.53,iron);
-      box(x+dx,.66,z+sign*.25,.06,.64,.06,iron);
-    }
-    for(let i=0;i<3;i++) {
-      box(x,.49,z+(i-1)*.16,2,.07,.145,wood);
-      box(x,.64+i*.13,z+sign*.24,2,.11,.06,wood);
-    }
+    if(!clear(x,1))return;
+    seats.push({x,z,sign});
     wall(x,z,2,.55);
+  }
+  function medianTree(x,z,scale){
+    if(!clear(x,.65))return;
+    trees.push({x,y:kerbHeight,z,scale});
+    wall(x,z,.16,.16);
+  }
+  function medianHedge(x,z){
+    if(!clear(x,2.7))return;
+    hedges.push({x,y:kerbHeight,z});
+    wall(x,z,5.4,1.05);
+  }
+  function medianBin(x,z,sign){
+    if(!clear(x,.29))return;
+    bins.push({x,z,sign});
+    wall(x,z,.58,.4);
   }
   for(const z of [20.4,33.6]) {
     const sign=z<27?1:-1;
-    box(-53,.064,z,139,.11,.24,0xbdb6a8);
+
     for(let i=0;i<7;i++) {
       const x=-114+i*20+(sign<0?5:0), row=z+sign*1.35;
       bench(x+4,row,sign);
-      box(x-3,.38,row,5.4,.74,1.05,0x40512e);
-      wall(x-3,row,5.4,1.05);
-      for(let j=0;j<7;j++) leaves.push([x-5.3+j*.76,.69,row,.76,.35,.63,j%2?0x526337:0x465831]);
-      box(x,.065,row,1.25,.1,1.25,0x776451);
-      wall(x,row,.14,.14);
-      box(x,1.84,row,.14,3.55,.14,0x67503f);
-      for(let j=0;j<3;j++) leaves.push([x+(j-1)*.62,3.73+(j===1?.67:0),row,.99,1.2,.92,0x778451-j*0x070701]);
+      medianHedge(x-3,row);
+      if(i===2 || i===5)medianBin(x+1.8,row,sign);
+      medianTree(x,row,1.05+.07*(i%3));
     }
   }
-  for(const z of [10.1,13.7,40.1,43.7])
-    for(let x=-121;x<18;x+=9) box(x,.04,z,3,.015,.1,0xe1dfd4);
-  for(const x of [-103,-94,-85,-76,-67,-60,-26,-13,10]) {
-    wall(x,2,.17,.17);
-    box(x,1.68,2,.17,3.25,.17,0x695343);
-    for(let j=0;j<4;j++) leaves.push([x+Math.cos(j*2)*.61,3.28+j*.24,2+Math.sin(j*2)*.53,1.1,1.28,1.05,j%2?0x405b36:0x536939]);
+  // Three through lanes per carriageway, leaving the outer parking strips clear.
+  const axis=new T.Vector3(1,0,0).transformDirection(group.matrixWorld);
+  // Restart beyond each crossing, leaving the ramps open.
+  for(const x of [69,77,85,93,101,110,143,152,161,170,179,192,217,229,238,247,256,265]){
+    if(!clear(x,.65))continue;
+    wall(x,50.48,.18,.18);
+    trees.push({x,y:kerbHeight,z:50.48,scale:.76+.08*(x%4)});
   }
-  bench(-57,2,1);
+  wall(87,55.13,59.4,.51);
+  wall(165.83,55.25,59.25,.56);
+  wall(165.9,-1.43,59.26,.55);
+  wall(243.33,55.25,59.81,.55);
+  wall(243,-1.47,58.4,.51);
+  wall(322.74,-1.44,59.81,.51);
+  wall(322.74,55.25,59.8,.51);
+  // The carriageways drift towards positive Z at the eastern crossings.
+  for(const x of [299,309,319,329,338]){
+    if(!clear(x,.65))continue;
+    for(const z of [3.51,51.98]){
+      wall(x,z,.18,.18);
+      trees.push({x,y:kerbHeight,z,scale:.76+.04*(x%5)});
+    }
+  }
+  for(const x of [299,315,331]){
+    medianTree(x-3.8,33.6,.89);
+    medianHedge(x,33.6);
+    bench(x+5,33.6,-1);
+    medianBin(x+7,33.6,-1);
+    medianTree(x+2,23.1,.94);
+    medianHedge(x+6,23.1);
+  }
+  for(const [x,w] of [[215.39,2.5],[233.21,6.08],[252.78,6.08],[270.61,2.5]])wall(x,-.78,w,.49);
+  for(const x of [144,154,165,175,183,217,231,242,252,263]){
+    if(!clear(x,.65))continue;
+    wall(x,2.38,.18,.18);
+    trees.push({x,y:kerbHeight,z:2.38,scale:.82+.04*(x%4)});
+  }
+  for(const x of [72,90,108,124,141,157,175,231,247,263]){
+    medianHedge(x,32);
+    medianTree(x-3.8,32,.89);
+    bench(x+5,31.9,-1);
+    if(x>=144){
+      medianTree(x+2,21.85,.94);
+      medianHedge(x+6,21.85);
+      medianBin(x+7,32,-1);
+    }
+  }
+  for(const z of [11.6,15.6,38.1,42.1]){
+    for(const [first,last,drift] of [[-186,-172,0],[-121,18,0],[70,183,0],[229,268,.6],[296,340,1.5]]){
+      for(let x=first;x<last;x+=9){
+        if(!clear(x,1.5))continue;
+        const p=group.localToWorld(new T.Vector3(x,0,z+drift));
+        paint.mark(p.x,p.z,axis.x,axis.z,3,.12,undefined,.31);
+      }
+    }
+  }
+  for(const x of [-106,-96,-88.5,-76,-67,-60,-53,-26,-13,12]) {
+    wall(x,2,.17,.17);
+    trees.push({x,y:kerbHeight,z:2,scale:.82+.04*(Math.abs(x)%4)});
+  }
+  // Street trees at the white block, set back from the kerb and entrance.
+  for(const [x,scale] of [[-32.9,.86],[-25.2,.91],[-17.85,.83]]){
+    wall(x,50.4,.17,.17);
+    trees.push({x,y:kerbHeight,z:50.4,scale});
+  }
+  // The storefront projects beyond the collision footprint of the upper floors.
+  wall(-81,54.55,59.1,1.3);
+  // The trees and terrace share the kerb strip, keeping the shop side free.
+  for(const x of [-54.8,-62.4,-70.2,-77.7,-85.3,-93,-100.6]){
+    wall(x,50.35,.17,.17);
+    trees.push({x,y:kerbHeight,z:50.35,scale:.72+.08*Math.cos(x)});
+  }
+  for(const x of [-75,-80.2,-82.8,-87.8,-95.1,-98.2]){
+    const z=50.55,steel=0x343338;
+    wall(x,z,1.76,.66);
+    box(x,kerbHeight+1.04,z,.68,.055,.65,0xa07957);
+    box(x,kerbHeight+.51,z,.065,1.02,.065,steel);
+    box(x,kerbHeight+.025,z,.48,.05,.48,steel);
+    for(const dir of [-1,1]){
+      const u=x+dir*.68;
+      box(u,kerbHeight+.72,z,.4,.055,.4,x<-90?0xd4d3ca:0x684736);
+      for(const i of [-.16,.16])for(const j of [-.16,.16])
+        box(u+i,kerbHeight+.35,z+j,.026,.7,.026,steel);
+      box(u,kerbHeight+.28,z-.16,.35,.03,.03,steel);
+    }
+  }
+  // Share the street surfaces with the plan and the 3D map.
+  const surfaces=new T.Group();
+  surfaces.position.copy(group.position);
+  surfaces.rotation.copy(group.rotation);
+  roads.add(surfaces);
+  parkingStrip(surfaces,box,kerbHeight,pathHeight);
+  passage(surfaces,kerbHeight,pathHeight);
+  wall(-50.89,-14.16,.33,25.04);
+  wall(-31,-14.5,.34,25.9);
+  for(const [x,z] of [[-32.32,-10.7],[-49.32,-22.6]]){
+    wall(x,z,.13,.13);
+    box(x,2.38,z,.098,4.52,.098,0x939596);
+    box(x,.31,z,.17,.38,.17,0x73767a);
+    const side=x<-40?1:-1;
+    box(x+side*.36,4.6,z,.82,.076,.085,0x929498);
+    box(x+side*.72,4.63,z,.53,.105,.45,0x767a80);
+    box(x+side*.72,4.55,z,.43,.062,.36,0xe0ded2);
+  }
+  laneArrows(surfaces);
+  // Cast iron inlets in the gutter, outside the flared ends of the crossing.
+  for(const [x,z] of [[16.9,4.92],[24.4,19.36],[16.9,34.36],[24.4,48.76]]){
+    box(x,.008,z,.78,.012,.43,0x303234);
+    for(let i=-5;i<=5;i++)box(x+i*.067,.018,z,.029,.01,.4,0x676360);
+  }
+  for(const x of [-108.1,-117.8,-124.4]){
+    wall(x,50.4,.17,.17);
+    trees.push({x,y:kerbHeight,z:50.4,scale:x===-108.1?.71:.88});
+  }
+  for(const x of [-115,-120.4]){
+    hedges.push({x,y:kerbHeight,z:55.3});
+    wall(x,55.3,5.4,1.05);
+  }
+  // Pocket garden on the return to Alto del Esparragal.
+  for(const [x,z,turn] of [[-128.35,56.7],[-127,70.5],[-121.6,70.5],[-116.2,70.5],[-131,77],
+    [-137,58],[-137,67.95],[-124,61,true],[-124,66.4,true]]){
+    hedges.push({x,y:kerbHeight+.015,z,turn});
+    wall(x,z,turn?1.05:5.4,turn?5.4:1.05);
+  }
+  for(const [x,z,scale] of [[-127,55.8,1.16],[-121,56,1.04],[-125,71.3,1.23],[-119,72,1.14],[-132,76,1.25]]){
+    wall(x,z,.2,.2);
+    trees.push({x,y:kerbHeight+.015,z,scale});
+  }
+  seats.push({x:-125.3,z:62,angle:Math.PI/2},{x:-122,z:69.45,sign:-1});
+  wall(-125.3,62,.55,2);
+  wall(-122,69.45,2,.55);
+  bins.push({x:-125.3,z:60.35,sign:-1});
+  wall(-125.3,60.35,.58,.4);
+  // Service cabinets beside the garden and lamp, clear of the tactile route.
+  for(const [x,z,h] of [[-140.1,57.95,1.42],[-141.72,50.96,1.13]]){
+    wall(x,z,.43,.75);
+    box(x,kerbHeight+.1,z,.45,.2,.77,0x928e84);
+    box(x,kerbHeight+.2+h/2,z,.4,h,.72,0xc3bfb0);
+    box(x,kerbHeight+.21+h,z,.43,.04,.75,0xd3cfc2);
+    for(const dy of [.33,.68]){
+      box(x,kerbHeight+.2+h*dy,z,.407,.018,.727,0x77766e);
+    }
+    box(x-.21,kerbHeight+.74*h,z+.24,.03,.095,.044,0x353934);
+  }
+  bins.push({x:-142.58,z:50.32,sign:1});
+  wall(-142.58,50.32,.58,.4);
+  for(const [x,z] of [[-139.55,51.94],[-136.2,54.32],[-140.85,58.4],[-141.6,66.2]]){
+    box(x,kerbHeight+.004,z,.7,.008,.47,0x45453f);
+    for(let i=-5;i<=5;i++)box(x+i*.058,kerbHeight+.01,z,.038,.006,.42,0x696760);
+  }
+  // Short twin-headed light next to the garden bench.
+  const poleX=-126.3,poleZ=60.3;
+  wall(poleX,poleZ,.14,.14);
+  box(poleX,2.1,poleZ,.095,3.94,.095,0x9a9d99);
+  box(poleX,3.96,poleZ,.07,.07,1.03,0x989d99);
+  for(const dir of [-1,1]){
+    box(poleX,3.94,poleZ+dir*.46,.24,.1,.33,0x9a9d99);
+    box(poleX,3.87,poleZ+dir*.46,.19,.05,.28,0xe2dfcc);
+  }
+  // Bollards flank the median approaches without narrowing the ramp.
+  for(const side of tactileSides){
+    const center=group.worldToLocal(new T.Vector3(side.x,0,side.z));
+    if(Math.hypot(center.x-20.7,center.z-19.65)>1 &&
+       Math.hypot(center.x-20.65,center.z-34.06)>1 &&
+       !(center.x>60 && center.x<350 && center.z>18 && center.z<37))continue;
+    for(const dir of [-1,1]){
+      const {x,z}=group.worldToLocal(new T.Vector3(
+        side.x+dir*2.5*side.tx+.55*side.nx,0,side.z+dir*2.5*side.tz+.55*side.nz));
+      posts.push({x,z,sign:1});
+      wall(x,z,.14,.14);
+    }
+  }
+  // Timber rails and wire mesh beside the pedestrian way behind the stop.
+  const wire=texture(128,128,(_,rect)=>{
+    for(let i=0;i<128;i+=8){
+      rect('#434339',i,0,1,128);
+      rect('#434339',0,i,128,1);
+    }
+  });
+  wire.alphaTest=.45;
+  wire.side=T.DoubleSide;
+  wire.map.repeat.x=8;
+  westBank(surfaces,group,wire,box,wall,pathHeight);
+  medianTree(-174,22.3,.97);
+  medianTree(-173.5,29.3,.91);
+  medianHedge(-178,22.3);
+  bench(-173,31.2,-1);
+  medianBin(-174,3.8,1);
+  for(const x of [-176,-185]){
+    trees.push({x,y:kerbHeight,z:3.2,scale:.82});
+    wall(x,3.2,.17,.17);
+  }
+  for(const [x,z,angle] of [[-122,-2,0],[-116,-8,Math.PI/2],[-128,-8,Math.PI/2]]){
+    const side=angle!==0;
+    wall(x,z,side?.1:12,side?12:.1);
+    for(let j=-6;j<=6;j+=3){
+      if(side && j===6)continue;
+      box(x+(side?0:j),kerbHeight+.56,z+(side?j:0),.105,1.12,.105,0x755337);
+    }
+    for(const dy of [.13,1])box(x,kerbHeight+dy,z,side?.074:12,.082,side?12:.074,0xa37e56);
+    const net=new T.Mesh(new T.PlaneGeometry(12,.87),wire);
+    net.rotation.y=angle;
+    net.position.set(x,kerbHeight+.565,z);
+    group.add(net);
+  }
+  for(const [x,z,scale] of [[-118,-4,.79],[-126.2,-4.2,1.09],[-119,-11,1.16],[-125,-13,.86]]){
+    trees.push({x,y:kerbHeight+.019,z,scale});
+    wall(x,z,.22,.22);
+  }
+  for(const x of [-73,-65,-57,-49,-34,-26,-18,-10]){
+    for(const z of [196.55,209.6]){
+      trees.push({x,y:kerbHeight,z,scale:.64+.09*Math.sin(x)});
+      wall(x,z,.2,.2);
+    }
+  }
+  treeBeds(group,trees,box);
+  plant(group,trees,hedges);
+  wall(-81.55,-1.23,57.9,.85);
+  bench(-62.4,2,1);
+  bench(-81.8,2,1);
   bench(-22,2,1);
+  const stop={x:-111.65,z:3.05,sign:-1};
+  wall(stop.x,stop.z-.62,3.88,.1);
+  wall(stop.x-1.9,stop.z,.18,1.32);
+  wall(stop.x+1.92,stop.z-.08,.09,.98);
+  wall(stop.x-2.55,stop.z+.62,.1,.1);
+  wall(stop.x+.33,stop.z-.18,1.98,.52);
+  for(const y of [.91,1.65]){
+    box(stop.x,y,stop.z-.6,3.79,.047,.03,0x235797);
+    box(stop.x+1.92,y,stop.z-.08,.03,.047,.96,0x235797);
+  }
+  const board=new T.Mesh(new T.PlaneGeometry(3.88,.29),texture(1024,80,(ctx,rect)=>{
+    rect('#224b76',0,0,1024,80);
+    ctx.fillStyle='white';ctx.font='bold 46px system-ui';
+    ctx.fillText('BUS    Miguel Delibes',30,56);
+    rect('#efbb38',902,0,122,80);
+    ctx.fillStyle='#192e43';ctx.fillText('N6',930,56);
+  }));
+  board.position.set(stop.x,2.7,stop.z+.8);
+  group.add(board);
+  const poster=texture(384,576,(ctx,rect)=>{
+    rect('#164d51',0,0,384,576);
+    ctx.fillStyle='#ffbf5b';
+    ctx.beginPath();ctx.arc(193,308,135,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<8;i++){
+      const top=292+(i*71)%130;
+      rect(i%2?'#813e30':'#b96145',i*51,top,51,576-top);
+      for(let j=0;j<3;j++)rect('#f6dcb1',i*51+10,top+14+j*26,30,9);
+    }
+    ctx.fillStyle='#fff3d4';ctx.font='bold 54px system-ui';ctx.fillText('EL CAÑAVERAL',18,74,346);
+    ctx.font='30px system-ui';ctx.fillText('Paseos de barrio',20,121);
+    rect('#153a40',0,485,384,91);
+    ctx.fillStyle='#fff3d4';ctx.fillText('Miguel Delibes',20,541);
+  });
+  for(const sign of [-1,1]){
+    const ad=new T.Mesh(new T.PlaneGeometry(1.15,1.73),poster);
+    ad.position.set(stop.x-1.9+sign*.087,kerbHeight+1.28,stop.z+.05);
+    ad.rotation.y=sign*Math.PI/2;
+    group.add(ad);
+  }
+  // Keep the boarding edge and its tactile band free of parked cars.
+  box(stop.x,kerbHeight+.005,4.12,6.6,.01,.34,0xd4ad56);
+  for(let i=0;i<11;i++)box(-108.72+i*.052,kerbHeight+.005,2.1,.024,.01,3.72,0x616365);
 
   // Stationary cars, with no identifying plates.
   const colors=[0x398ac0,0x3e454c,0xa73732,0xd5d4cb,0x667783];
-  for(const z of [7.2,46.8]) {
-    for(const [i,x] of [-113,-106,-99,-88,-81,-73,-66,-59,-27,-20,-12,9,15].entries()) {
-      const color=colors[(i+(z<27?3:0))%colors.length];
-      cars.push({x,z,color});
+  for(const z of [198.45,207.6]){
+    for(const [i,x] of [-71,-65,-59,-53,-31,-25,-19,-13,-7,0].entries()){
+      cars.push({x,z,color:colors[(i+(z<200?2:0))%5]});
       wall(x,z,4.22,1.8);
+    }
+  }
+  for(const z of [7.2,46.8]) {
+    const end=z>27?[-122,-104.8]:[-120,-104.4];
+    const east=z>27?[70,77,86,101,108,143,150,166,182,229,237,250,258,300,308,325,334]:
+      [145,152,159,175,182,230,239,247,264,298,315,323,337,-185,-176];
+    for(const [i,x] of [...end,-99,-88,-81,-73,-66,-59,-27,-20,-12,z<27?4:9,15,...east].entries()) {
+      if(!clear(x,2.2))continue;
+      const color=colors[(i+(z<27?3:0))%colors.length];
+      const row=z>27&&x<-51?47.63:z+(x>290?1.5:x>220?.6:0);
+      cars.push({x,z:row,color});
+      wall(x,row,4.22,1.8);
     }
   }
   function batch(items,geometry) {
@@ -74,10 +354,216 @@ export function boulevard(streets,hatch) {
     mesh.userData.lod={kind:'street'};
     group.add(mesh);
   }
+  const finish=new T.MeshStandardMaterial({vertexColors:true,roughness:.72});
+  const glass=new T.MeshPhongMaterial({vertexColors:true,transparent:true,opacity:.23,depthWrite:false});
+  function place(pack,level,items,material){
+    if(!items.length)return;
+    const g=new T.BufferGeometry();
+    const points=new Int16Array(decodeBase64(pack.position).buffer);
+    g.setAttribute('position',new T.BufferAttribute(Float32Array.from(points,n=>n/10000),3));
+    g.setAttribute('normal',new T.BufferAttribute(new Int8Array(decodeBase64(pack.normal).buffer),3,true));
+    g.setAttribute('color',new T.BufferAttribute(decodeBase64(pack.color),3,true));
+    g.setIndex(new T.BufferAttribute(new Uint16Array(decodeBase64(pack.index).buffer),1));
+    const mesh=new T.InstancedMesh(g,material,items.length);
+    items.forEach(({x,z,sign,angle},i)=>{
+      mesh.setMatrixAt(i,new T.Matrix4().makeRotationY(angle??(sign>0?0:Math.PI)).setPosition(x,kerbHeight,z));
+    });
+    mesh.userData.lod={kind:'furniture',level,persistent:items[0]===stop};
+    group.add(mesh);
+  }
+  const placements=[seats,bins,posts,[stop],[stop]];
+  furniture.forEach((packs,i)=>packs.forEach((pack,level)=>place(pack,level,placements[i],i===4?glass:finish)));
   batch(solids,new T.BoxGeometry());
-  foliage(group,leaves);
+  // White compact in photos 010, 011 and 018, clear of the pedestrian gate.
+  cars.push({x:-37.72,z:120.6,y:kerbHeight+.03,angle:0,color:0xe9e9e3});
+  wall(-37.72,120.6,1.85,4.14);
   parked(group,cars,hatch);
   return group;
+}
+
+// A shallow stone lip, with a single shared soil tile shaded under the trunk.
+// Concrete parking apron with expansion joints and drains along the asphalt seam.
+function passage(group,kerbHeight,pathHeight){
+  const paving=texture(512,512,(_,rect)=>{
+    rect('#90887d',0,0,512,512);
+    const colors=['#c6bdb0','#bdb7aa','#c3bcaf','#b9b3a9','#c8c0b6'];
+    for(let i=0;i<32;i++)for(let j=-1;j<16;j++){
+      const shade=(i*17+j*j*7+i*j+19)%colors.length;
+      rect(colors[shade],j*32+i%2*16,i*16,31,15);
+    }
+  });
+  paving.map.wrapT=T.RepeatWrapping;
+  paving.map.repeat.set(6,8);
+  const top=new T.PlaneGeometry(19.8,25.6).rotateX(-Math.PI/2)
+    .translate(-41,kerbHeight+.018,-14.5);
+  const path=new T.Mesh(top,paving);
+  path.receiveShadow=true;
+  group.add(path);
+  group.updateWorldMatrix(true,false);
+  pathHeight.add(top.toNonIndexed().applyMatrix4(group.matrixWorld).attributes.position.array);
+  const drains=[];
+  for(const x of [-45,-37]){
+    drains.push(new T.PlaneGeometry(.145,25.6).rotateX(-Math.PI/2)
+      .translate(x,kerbHeight+.021,-14.5));
+  }
+  group.add(new T.Mesh(mergeGeometries(drains),new T.MeshLambertMaterial({color:0x716b64})));
+}
+
+function parkingStrip(group,box,kerbHeight,pathHeight){
+  const c=document.createElement('canvas');
+  c.width=512;c.height=256;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#ada69a';ctx.fillRect(0,0,512,256);
+  let seed=30;
+  for(let i=0;i<32000;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    ctx.fillStyle=seed&1?'#392c2312':'#fff8eb1a';
+    ctx.fillRect(seed>>>23,(seed>>>8)&255,2,2);
+  }
+  const grain=document.createElement('canvas');
+  grain.width=c.width;grain.height=c.height;
+  grain.getContext('2d').drawImage(c,0,0);
+  ctx.fillStyle='#756f64';ctx.fillRect(0,0,2,256);
+  ctx.fillRect(0,246,512,3);
+  const map=new T.CanvasTexture(c);
+  map.colorSpace=T.SRGBColorSpace;
+  map.wrapS=T.RepeatWrapping;map.repeat.x=14;map.anisotropy=4;
+  const apron=new T.Mesh(new T.PlaneGeometry(75,2.83),new T.MeshLambertMaterial({map}));
+  apron.rotation.x=-Math.PI/2;
+  apron.position.set(-88.5,.009,47.655);
+  apron.receiveShadow=true;
+  group.add(apron);
+  const gravel=new T.CanvasTexture(grain);
+  gravel.colorSpace=T.SRGBColorSpace;
+  gravel.wrapS=T.RepeatWrapping;
+  gravel.wrapT=T.RepeatWrapping;
+  gravel.repeat.set(5,3);
+  const garden=new T.Mesh(mergeGeometries([
+    new T.PlaneGeometry(12,12).rotateX(-Math.PI/2).translate(-122,0,-8),
+    new T.PlaneGeometry(21,11.8).rotateX(-Math.PI/2).translate(-123.5,0,63.5),
+    new T.PlaneGeometry(6.25,8.5).rotateX(-Math.PI/2).translate(-137.125,0,63.5),
+    new T.PlaneGeometry(2.8,1.86).rotateX(-Math.PI/2).translate(-132.25,0,56.67)
+  ]),new T.MeshLambertMaterial({map:gravel,color:0xffe6c6}));
+  garden.position.y=kerbHeight+.019;
+  garden.receiveShadow=true;
+  group.add(garden);
+  garden.updateWorldMatrix(true,false);
+  pathHeight.add(garden.geometry.toNonIndexed().applyMatrix4(garden.matrixWorld).attributes.position.array);
+  // Staggered paving between the kerb and the shops, below the tree beds.
+  const tiles=document.createElement('canvas');
+  tiles.width=tiles.height=512;
+  const paving=tiles.getContext('2d');
+  paving.fillStyle='#827f79';
+  paving.fillRect(0,0,512,512);
+  for(let row=0;row<12;row++)for(let col=-1;col<8;col++){
+    paving.fillStyle=['#bfbab2','#c6c2ba','#bab8b5','#bcbab5'][(row*7+col*col+col*row)%4];
+    paving.fillRect(col*64+(row%2)*32,row*512/12,63,512/12-1);
+  }
+  paving.globalAlpha=.22;
+  paving.drawImage(c,0,0,512,512);
+  const pavingMap=new T.CanvasTexture(tiles);
+  pavingMap.colorSpace=T.SRGBColorSpace;
+  pavingMap.wrapS=pavingMap.wrapT=T.RepeatWrapping;pavingMap.anisotropy=4;
+  const tile=(width,depth,x,z)=>{
+    const g=new T.PlaneGeometry(width,depth).rotateX(-Math.PI/2).translate(x,kerbHeight+.003,z);
+    const {position,uv}=g.attributes;
+    for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/4.55,-position.getZ(i)/4.55);
+    return g;
+  };
+  // Keep the crossing flare clear. The build-out breaks the parking strip.
+  const island=tile(6.6,3.04,-112.2,47.835);
+  group.updateWorldMatrix(true,false);
+  const top=island.toNonIndexed().applyMatrix4(group.matrixWorld);
+  pathHeight.add(top.attributes.position.array);
+  // Clear the underlying path and grass polygons at the edge of the park.
+  const walk=tile(5.5,26,-113.25,-15).translate(0,.018,0);
+  pathHeight.add(walk.toNonIndexed().applyMatrix4(group.matrixWorld).attributes.position.array);
+  const bankWalk=tile(37,4.52,-176.5,1.26).translate(0,.018,0);
+  pathHeight.add(bankWalk.toNonIndexed().applyMatrix4(group.matrixWorld).attributes.position.array);
+  const path=new T.Mesh(mergeGeometries([
+    tile(76,4.55,-89.5,51.63),island,walk,bankWalk,
+    tile(58,3.8,165.85,52.85),tile(58,4,165.85,.9),
+    tile(58,3.5,243.33,53.05),tile(58,4.45,243,1.14),
+    tile(58,2.4,322.74,53.65),tile(58,5.3,322.74,1.62)
+  ]),
+    new T.MeshLambertMaterial({map:pavingMap}));
+  path.receiveShadow=true;
+  group.add(path);
+  const edge=new T.Mesh(new T.BoxGeometry(6.75,kerbHeight,3.02),
+    new T.MeshLambertMaterial({color:0xbcb4a7}));
+  edge.position.set(-112.2,kerbHeight/2,47.75);
+  group.add(edge);
+  for(const x of [-58,-86.5,-106]){
+    box(x,.008,46,.78,.015,.4,0x1c1c1d);
+    for(let i=-5;i<=5;i++)box(x+i*.067,.018,46,.029,.01,.4,0x676360);
+  }
+}
+
+function laneArrows(group){
+  const arrow=roadSymbols.find(k=>k.id==='arrow');
+  const [length,width]=arrow.size;
+  const image=document.createElement('canvas');
+  image.width=128;image.height=512;
+  const ctx=image.getContext('2d');
+  arrow.draw(ctx,image.width,image.height);
+  ctx.globalCompositeOperation='destination-out';
+  ctx.fillStyle='#0007';
+  let seed=119;
+  for(let i=0;i<4600;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    ctx.fillRect(seed>>>25,(seed>>>8)&511,2,3);
+  }
+  const map=new T.CanvasTexture(image);
+  map.anisotropy=4;
+  const g=new T.PlaneGeometry(width,length).rotateX(-Math.PI/2).rotateY(-Math.PI/2);
+  const rows=[[-119,36.1,1],[78,36.1,1],[173,17.4,-1],[236,37,1],[328,37.6,1]];
+  const arrows=new T.InstancedMesh(g,new T.MeshStandardMaterial({
+    map,color:0xd0cdc6,transparent:true,opacity:.8,depthWrite:false,roughness:arrow.rough
+  }),rows.length*3);
+  rows.forEach(([x,z,sign],i)=>{
+    for(let j=0;j<3;j++){
+      arrows.setMatrixAt(3*i+j,new T.Matrix4().makeRotationY(sign>0?0:Math.PI)
+        .setPosition(x,.011,z+sign*4*j));
+    }
+  });
+  arrows.receiveShadow=true;
+  group.add(arrows);
+}
+
+function treeBeds(group,trees,box){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#816246';
+  ctx.fillRect(0,0,256,256);
+  let seed=318;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<7200;i++){
+    ctx.fillStyle=i%2?'#30190546':'#d7c6a337';
+    ctx.fillRect(random()*256,random()*256,1+random()*5,1+random()*3);
+  }
+  const shade=ctx.createRadialGradient(128,128,19,128,128,113);
+  shade.addColorStop(0,'#1a120aca');
+  shade.addColorStop(1,'#291d1000');
+  ctx.fillStyle=shade;
+  ctx.fillRect(0,0,256,256);
+  ctx.strokeStyle='#281e14aa';
+  ctx.lineWidth=7;
+  ctx.strokeRect(0,0,256,256);
+  const map=new T.CanvasTexture(canvas);
+  map.colorSpace=T.SRGBColorSpace;
+  const soil=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),
+    new T.MeshLambertMaterial({map}),trees.length);
+  trees.forEach(({x,y,z},i)=>{
+    soil.setMatrixAt(i,new T.Matrix4().makeRotationY(i*Math.PI/2).setPosition(x,y+.006,z));
+    for(const sign of [-1,1]){
+      box(x,y+.009,z+sign*.54,1.16,.018,.08,0xa69b8a);
+      box(x+sign*.54,y+.009,z,.08,.018,1,0x988e81);
+    }
+  });
+  soil.receiveShadow=true;
+  soil.userData.lod={kind:'contact'};
+  group.add(soil);
 }
 
 // Share Volta's two body packs across three distances. The intermediate
@@ -105,6 +591,7 @@ function parked(group,cars,encoded) {
   }
   const [full,far]=encoded.map(decode);
   const paint=new T.MeshPhongMaterial({vertexColors:true,shininess:65,specular:0x626262});
+  paint.onBeforeCompile=lacquer;
   const trim=new T.MeshPhongMaterial({vertexColors:true,shininess:26,specular:0x333333});
   const glass=new T.MeshPhongMaterial({color:0x344656,shininess:85,specular:0x506775});
   glass.onBeforeCompile=shader=>{
@@ -128,9 +615,9 @@ function parked(group,cars,encoded) {
     parts.forEach((g,slot)=>{
       const mesh=new T.InstancedMesh(g,level===0 && slot===2?windows:materials[slot],cars.length);
       mesh.userData.lod={kind:'car',level};
-      cars.forEach(({x,z,color},i)=>{
-        const m=new T.Matrix4().makeRotationY(z<27?Math.PI/2:-Math.PI/2);
-        mesh.setMatrixAt(i,m.setPosition(x,.033,z));
+      cars.forEach(({x,z,color,y=.033,angle},i)=>{
+        const m=new T.Matrix4().makeRotationY(angle??(z<27?Math.PI/2:-Math.PI/2));
+        mesh.setMatrixAt(i,m.setPosition(x,y,z));
         if(!slot)mesh.setColorAt(i,new T.Color(color));
       });
       group.add(mesh);
@@ -147,41 +634,7 @@ function parked(group,cars,encoded) {
   const contact=new T.InstancedMesh(new T.PlaneGeometry(5.8,2.8).rotateX(-Math.PI/2),
     new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,depthWrite:false}),cars.length);
   contact.userData.lod={kind:'contact'};
-  cars.forEach(({x,z},i)=>contact.setMatrixAt(i,new T.Matrix4().makeTranslation(x,.04,z)));
+  cars.forEach(({x,z,y=.033,angle},i)=>contact.setMatrixAt(i,new T.Matrix4()
+    .makeRotationY(angle===undefined?0:angle-Math.PI/2).setPosition(x,y+.007,z)));
   group.add(contact);
-}
-
-// Crossed leaf cards around a shaded core. One shared cutout for all crowns.
-function foliage(group,leaves) {
-  const canvas=document.createElement('canvas');
-  canvas.width=canvas.height=256;
-  const ctx=canvas.getContext('2d');
-  let seed=127;
-  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  for(let i=0;i<1000;i++){
-    const a=rand()*Math.PI*2,r=118*Math.sqrt(rand()),tone=125+rand()*130;
-    ctx.fillStyle='rgb('+tone+','+tone+','+tone+')';
-    ctx.beginPath();
-    ctx.ellipse(128+Math.cos(a)*r,128+Math.sin(a)*r,4+rand()*9,3+rand()*4,a,0,Math.PI*2);
-    ctx.fill();
-  }
-  const map=new T.CanvasTexture(canvas);
-  map.colorSpace=T.SRGBColorSpace;
-  const cards=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshLambertMaterial({
-    map,side:T.DoubleSide,alphaTest:.42
-  }),leaves.length*8);
-  const core=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshLambertMaterial(),leaves.length);
-  leaves.forEach(([x,y,z,w,h,d,color],i)=>{
-    core.setMatrixAt(i,new T.Matrix4().makeScale(w*.58,h*.6,d*.58).setPosition(x,y,z));
-    core.setColorAt(i,new T.Color(color).multiplyScalar(.48));
-    for(let j=0;j<8;j++){
-      const m=new T.Matrix4().makeRotationFromEuler(new T.Euler((rand()-.5)*1.8,j*.785+i,0,'YXZ'));
-      m.scale(new T.Vector3(1.65*w,1.66*h,d));
-      const offset=new T.Vector3(0,0,.53).applyMatrix4(m);
-      cards.setMatrixAt(i*8+j,m.setPosition(x+offset.x,y+offset.y*h/d,z+offset.z));
-      cards.setColorAt(i*8+j,new T.Color(color).multiplyScalar(1+rand()));
-    }
-  });
-  cards.userData.lod={kind:'leaves'};
-  group.add(core,cards);
 }

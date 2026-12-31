@@ -1,6 +1,8 @@
 // Standalone inspection tool. Keep the generated data outside Volta's public assets.
 import { gunzipSync } from 'node:zlib';
 import { build } from 'vite';
+import { site } from './solar.js';
+import { ferrokeyStart } from './shops.js';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const pages = process.argv.includes('--pages');
@@ -11,6 +13,8 @@ globalThis.self ??= globalThis;
 const { unpack } = await import('../../src/data.js');
 const read = name => readFileSync(new URL('data/'+name+'.json',base),'utf8');
 const meta = JSON.parse(read('pilot'));
+if(meta.crs!=='EPSG:25830' || String(meta.origin)!==String(site.origin))
+  throw new Error('Recalibrar el norte y el reloj con check-solar.py');
 const streets = read('streets');
 const {head, lines} = await unpack([Buffer.from(streets)],'streets');
 if (head.city !== 'canaveral' || String(head.origin) !== String(meta.origin))
@@ -29,7 +33,32 @@ function carPack(suffix){
   const pack=JSON.parse(readFileSync('public/data/m/car_hatch'+suffix+'.car.json','utf8'));
   return gunzipSync(Buffer.from(pack.z,'base64')).toString('base64');
 }
-const json = JSON.stringify({...meta, streets, cells, hatch:[carPack(''),carPack('_far')]});
+// Compile the original models once, excluding Barcelona-specific inscriptions.
+const kit=await import('../../src/kit.js');
+const {build:seat}=await import('../../src/models/banc_fusta.js');
+const {mergeVertices}=await import('three/addons/utils/BufferGeometryUtils.js');
+const {build:bin}=await import('../../src/models/paperera.js');
+const {build:post}=await import('../../src/models/pilona.js');
+const {build:shelter}=await import('../../src/models/parada_bus.js');
+const shelterPart=glass=>(k,detail)=>{
+  const {clear,...frame}=shelter(k,detail).parts;
+  return {parts:glass?{clear}:frame};
+};
+const furniture=[seat,bin,post,shelterPart(false),shelterPart(true)].map(model=>[0,1].map(detail=>{
+  const {parts}=model({...kit,decal:()=>null},detail);
+  const g=mergeVertices(kit.merge(Object.values(parts).flat()));
+  if(g.attributes.position.count>=65536)throw Error('Furniture index overflow');
+  const encode=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength).toString('base64');
+  return {
+    position:encode(Int16Array.from(g.attributes.position.array,n=>Math.round(n*10000))),
+    normal:encode(Int8Array.from(g.attributes.normal.array,n=>Math.round(n*127))),
+    color:encode(Uint8Array.from(g.attributes.color.array,n=>Math.round(Math.min(1,Math.max(0,n))*255))),
+    index:encode(Uint16Array.from(g.index.array))
+  };
+}));
+const leafAtlas=readFileSync('public/data/green-leaf.webp','base64');
+const paving=JSON.parse(readFileSync('tools/canaveral/data/paving.json','utf8'));
+const json = JSON.stringify({...meta, paving, archiveExit:meta.start, start:ferrokeyStart(), streets, cells, furniture, leafAtlas, hatch:[carPack(''),carPack('_far')]});
 const license = ['LICENSE','node_modules/three/LICENSE'].map(path=>readFileSync(path,'utf8')).join('\n');
 const result = await build({ configFile:false, publicDir:false, build:{
   write:false, lib:{entry:'tools/canaveral/viewer.js', name:'Pilot', formats:['iife']}
@@ -91,25 +120,72 @@ footer.open{display:block;bottom:54px}
 #quality{font:inherit;min-height:44px;background:white;color:#123637;border:0;border-radius:7px;padding:6px}
 .walking #graphics,body:has(footer.open) #graphics{display:none}
 @media(max-width:600px){#graphics{bottom:calc(128px + var(--bottom,0px))}}
+body>canvas{height:100dvh}
+.walking #location,.walking .landmark{display:none}
+#location,.landmark{position:fixed;transform:translate(-50%,-50%);pointer-events:none}
+#location{width:16px;height:16px;background:#126ada;border:3px solid white;border-radius:50%;box-shadow:0 0 0 6px #126ada40,0 1px 5px #0006}
+.landmark{font:bold 11px system-ui;color:#fff;background:#153e41eb;padding:4px 7px;border-radius:6px;white-space:nowrap}
+@media(any-pointer:coarse) and (orientation:landscape){
+  .walking .stick{width:clamp(78px,27dvh,124px);bottom:calc(25px + var(--bottom))}
+  #action{bottom:calc(38px + clamp(78px,27dvh,124px) + var(--bottom));min-height:44px}
+  #legend{font-size:11px;padding:6px 9px;max-width:calc(100% - var(--left) - var(--right) - 208px)}
+  #graphics{bottom:calc(10px + var(--bottom));right:calc(52px + var(--right));font-size:11px;padding:5px 8px}
+  #sources{right:var(--right)}
+  footer.open{max-height:calc(100dvh - 135px - var(--bottom));overflow:auto}
+  @media(max-height:310px){
+    #action{right:calc(94px + var(--right));bottom:calc(32px + var(--bottom))}
+    #legend{font-size:10px}
+  }
+}
+#tools{position:fixed;right:var(--right,18px);top:calc(var(--top,18px) + 60px);display:flex;gap:6px;z-index:3}
+#tools summary,#go,#clock{background:#11373af5;color:white;border:0;border-radius:12px;padding:10px;font:600 13px system-ui}
+#tools summary{cursor:pointer;list-style:none;text-align:center}
+#tools summary::-webkit-details-marker{display:none}
+#clock{position:absolute;right:0;top:44px;width:min(280px,86vw);max-height:calc(100dvh - 146px);overflow:auto;box-shadow:0 6px 26px #0003}
+#clock input{box-sizing:border-box;max-width:100%;margin:5px 0;font:16px system-ui;accent-color:#ffc471}
+#clock input:not([type=checkbox]){width:100%;border-radius:7px;border:0;padding:5px}
+#clock small,#angles{display:block;font:12px system-ui;letter-spacing:0;margin:6px 0}
+#now{background:#ffe5ac;color:#163b3e;font-weight:bold}
+#go{max-width:43vw}
+.walking #go{display:none}
+button.landmark,button#pin{pointer-events:auto;min-height:32px;box-shadow:0 2px 6px #0003}
+button.landmark.dot{font-size:0;min-width:32px;width:32px;height:32px;border-radius:50%;border:6px solid transparent;padding:0;background:#126364;background-clip:padding-box;box-shadow:none}
+button.landmark.dot:after{content:'';display:block;margin:auto;width:8px;height:8px;border-radius:50%;background:white}
+button.landmark:hover{background:#0b7176}
+@media(max-width:760px){body:not(.walking) header{display:none}body:not(.walking) nav{top:var(--top,8px)}}
+@media(max-width:375px){body:not(.walking) #tools{top:112px}}
 </style>
 <body><header><small>MADRID · PILOTO 01</small><h1>El Cañaveral</h1>
 ${side} × ${side} m · ${buildings} volúmenes · ${lines("edge").n} tramos<br>
 <span style="color:#a8491e">Miguel Delibes 25 · ${cells.length} celdas</span></header>
 <label id="graphics">Gráficos
 <select id="quality" aria-label="Perfil gráfico">
-<option value="auto">Automático</option><option value="3">Ultra</option><option value="2">Alto</option><option value="1">Medio</option><option value="0">Bajo</option>
+<option value="auto">Automático</option><option value="3" selected>Ultra</option><option value="2">Alto</option><option value="1">Medio</option><option value="0">Bajo</option>
 </select><span id="performance"></span></label>
-<div id="pin">Inicio · Miguel Delibes 25</div>
+<button id="pin">Inicio · Ferrokey</button>
+<section id="tools">
+<select id="go" aria-label="Ir a un punto del mapa"><option value="">Ir a…</option></select>
+<details id="solar"><summary id="stamp" aria-label="Fecha y hora solar"></summary>
+<div id="clock">
+Hora de Madrid
+<label><input id="date" type="date" min="1970-01-01" max="2099-12-31" aria-label="Fecha"></label>
+<input id="time" type="time" aria-label="Hora">
+<label hidden><input id="late" type="checkbox"> Segunda hora de otoño</label>
+<input type="range" min="0" max="1439" id="minutes" aria-label="Minuto del día">
+<output id="angles"></output><button id="now">Volver a ahora</button>
+<small>Ángulos desde el norte geográfico, en sentido horario. Sombras orientativas. Alturas y terreno aproximados. El perfil Bajo omite sombras.</small>
+</div></details></section>
+<div id="location" role="img" aria-label="Tu posición" hidden></div>
 <nav><button id="walk">A pie</button><button id="start">Inicio</button><button id="iso">Vista 3D</button><button id="plan">Plano ↑ N</button><label><input id="roads" type="checkbox" checked> Vías</label></nav>
-<aside id="legend"><b>Altura estimada</b><br><i style="--c:#93c8c0"></i>≤ 10 m<i style="--c:#4c9f99"></i>10–20 m<i style="--c:#246e77"></i>más de 20 m
+<aside id="legend"><div id="heights"><b>Altura estimada</b><br><i style="--c:#93c8c0"></i>≤ 10 m<i style="--c:#4c9f99"></i>10–20 m<i style="--c:#246e77"></i>más de 20 m</div>
 <div id="info">Selecciona un volumen</div>Arrastra para girar · Rueda o pellizco para acercar</aside>
 <aside id="help" hidden><b id="street"></b><span id="hint">WASD o flechas · Arrastra para mirar · Esc para salir</span></aside>
 <div class="stick" id="move"><div></div><span>ANDAR</span></div>
 <div class="stick" id="look"><div></div><span>MIRAR</span></div>
 <button id="action" hidden></button>
 <button id="sources" aria-label="Fuentes del mapa" aria-expanded="false">i</button>
-<footer>Terreno plano · Alturas y anchos de vía estimados<br>
-<a href="https://www.catastro.hacienda.gob.es/webinspire/index.html">D. G. del Catastro · INSPIRE</a> ·
+<footer>Piloto plano · Relieve exterior aproximado · Alturas y anchos de vía estimados<br>
+<a href="https://www.catastro.hacienda.gob.es/webinspire/index.html">D. G. del Catastro · INSPIRE</a> · MDT05 © IGN ·
 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a><br>
 <a href="https://download.geofabrik.de/europe/spain/madrid/">Geofabrik · ${timestamp.slice(0,10)}</a> · Piloto de El Cañaveral<br><a href="https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5">Generic passenger car pack · Comrade1280</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Adaptado por Volta y El Cañaveral</footer>
 <script id="map" type="application/json">${json.replaceAll('<','\\u003c')}</script>
