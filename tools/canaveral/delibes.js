@@ -19,8 +19,8 @@ export function delibesFront(cells,streets) {
   }
   const parts = [];
   const white = 0xf4f3ef, frame = 0x383940, glass = 0x536573;
-  function box(x,y,z,w,h,d,color,bay=false,turn=0) {
-    parts.push({x,y,z,w,h,d,color,bay,turn});
+  function box(x,y,z,w,h,d,color,role=false,turn=0) {
+    parts.push({x,y,z,w,h,d,color,role,turn});
   }
   // From the opposite pavement, positive local X is on the left.
   const charcoal=0x505054, shutter=0x35373f;
@@ -28,7 +28,7 @@ export function delibesFront(cells,streets) {
 
   function windowAt(x,y,z,seed) {
     box(x,y,z,1.67,1.3,.14,0x24262b);
-    box(x,y,z-.09,1.48,1.13,.06,glass);
+    box(x,y,z-.09,1.48,1.13,.06,glass,'window');
     box(x,y,z-.14,.07,1.14,.06,frame);
     // Reveal, projecting sill and roller box share the window axis.
     box(x,y-.68,z-.17,1.83,.085,.38,0xcac7be);
@@ -42,7 +42,7 @@ export function delibesFront(cells,streets) {
   // used between the brick piers below would project beyond this wall.
   function atticWindow(x,y,face,drop){
     box(x,y,face-.02,1.62,1.28,.05,0x24262b);
-    box(x,y,face-.055,1.48,1.14,.026,glass);
+    box(x,y,face-.055,1.48,1.14,.026,glass,'window');
     box(x,y,face-.077,.06,1.15,.025,frame);
     box(x,y+.58-drop/2,face-.094,1.5,drop,.026,shutter);
     box(x,y-.635,face-.08,1.67,.045,.18,0x666569);
@@ -82,11 +82,11 @@ export function delibesFront(cells,streets) {
       box(s*x,13.7,55.05,2.96,11.72,1.32,frame);
       // The first storey opens onto a continuous terrace below the bays.
       box(s*x,6.12,55.22,2.32,2.38,.22,frame);
-      for(const dx of [-.54,.54])box(s*x+dx,6.12,55.08,1.02,2.15,.08,glass);
+      for(const dx of [-.54,.54])box(s*x+dx,6.12,55.08,1.02,2.15,.08,glass,'window');
       for(let i=1;i<5;i++) {
         const y=6.38+i*2.95;
         const closed=i===3&&s>0 || i===2&&x<3&&s<0;
-        box(s*x,y,54.36,2.56,2.05,.11,closed?shutter:0x788589,!closed);
+        box(s*x,y,54.36,2.56,2.05,.11,closed?shutter:0x788589,closed?false:'room');
         if(!closed){
           for(const u of [-.52,.23]) box(s*x+s*u,y,54.27,.1,2.1,.1,frame);
           box(s*x,y-.27,54.25,2.6,.09,.08,frame);
@@ -147,7 +147,7 @@ export function delibesFront(cells,streets) {
     box(-30.02,11.83,z,.86,14.55,2.82,frame);
     for(let i=0;i<5;i++){
       const y=5.96+i*2.95;
-      box(-30.48,y,z,2.6,2.04,.09,0x788589,true,Math.PI/2);
+      box(-30.48,y,z,2.6,2.04,.09,0x788589,'room',Math.PI/2);
       for(const offset of [-.56,.19])box(-30.56,y,z+offset,.09,2.1,.08,frame);
       box(-30.55,y-.26,z,.08,.08,2.65,frame);
       box(-30.06,y-1.25,z,1.12,.12,2.98,0x292b31);
@@ -158,7 +158,7 @@ export function delibesFront(cells,streets) {
     const y=5.96+i*2.95;
     for(const z of [67.28,69.86]){
       box(-29.76,y,z,.12,2.03,1.95,frame);
-      box(-29.85,y,z,.08,1.82,1.73,glass);
+      box(-29.85,y,z,.08,1.82,1.73,glass,'window');
       box(-29.93,y,z,.09,1.9,.07,frame);
       for(let k=0;k<6;k++)box(-30,y-.91+k*.135,z,.055,.036,2,frame);
     }
@@ -180,7 +180,7 @@ export function delibesFront(cells,streets) {
   rail(-31.8,55.28,4.4,false);
   rail(-34,65.78,21,true);
   rail(-31.8,76.28,4.4,false);
-  const mesh=facadeBatch(parts.map(p=>p.color),i=>parts[i].bay);
+  const mesh=facadeBatch(parts.map(p=>p.color),i=>parts[i].role);
   const matrix=new T.Matrix4();
   parts.forEach(({x,y,z,w,h,d,color,turn},i)=>{
     mesh.setMatrixAt(i,matrix.makeRotationY(turn).scale(new T.Vector3(w,h,d)).setPosition(x-2.2,y,z));

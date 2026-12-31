@@ -398,18 +398,26 @@ export function daylight(renderer,scene,sun,roads) {
 }
 
 // Approximate reflected skyline without rendering the town again for each window.
-export function facadeBatch(colors,isBay,finish=()=>0) {
+export function facadeBatch(colors,opening,finish=()=>0) {
   const glass=new Set([0x536573,0x788589,0x899496,0x899da1,0x687379,0xa6bcb9,0x69787b]);
   const geometry=new T.BoxGeometry();
   geometry.setAttribute('pane',new T.InstancedBufferAttribute(
-    Float32Array.from(colors,(c,i)=>isBay(i)?2:glass.has(c)?1:finish(c)),1));
+    Float32Array.from(colors,(c,i)=>{
+      // Reflective glass alone never implies an occupied room. Keep the
+      // role in the existing attribute so it follows the LOD instance.
+      const role=opening(i);
+      if(role==='room')return 2; // parallax interior
+      if(role==='window')return 3;
+      if(role)throw new Error('Rol de fachada desconocido '+role);
+      return glass.has(c)?1:Math.min(0,finish(c));
+    }),1));
   const material=new T.MeshStandardMaterial({roughness:.82});
   material.onBeforeCompile=shader=>{
     shader.uniforms.town=district;
     shader.uniforms.daylightFactor=daylightFactor;
     shader.uniforms.bounceMap=bounce;
     shader.uniforms.uTownSize=span;
-    const vary='varying float isGlass; varying vec3 streetPos; varying vec3 bayCoord; varying vec2 baySize; varying vec3 bayView;\n';
+    const vary='varying float isGlass; varying vec3 windowCoord; varying vec3 streetPos; varying vec3 bayCoord; varying vec2 baySize; varying vec3 bayView;\n';
     shader.vertexShader=vary+'attribute float pane;\n'+shader.vertexShader
       .replace('#include <begin_vertex>',`
         #include <begin_vertex>
@@ -419,7 +427,18 @@ export function facadeBatch(colors,isBay,finish=()=>0) {
         bayCoord=vec3(0.);
         bayView=vec3(0.);
         baySize=vec2(0.);
-        if(pane>1.5 && normal.z<-.9){
+        windowCoord=vec3(0.,0.,-1.);
+        if(pane>1.5){
+          bool side=length(pose[0].xyz)<length(pose[2].xyz);
+          if(abs(side?normal.x:normal.z)>.9){
+            // One stable decision per opening, independent of world-space
+            // fragment position, camera, face winding and draw order.
+            vec3 p=fract(pose[3].xyz*vec3(.1031,.1030,.0973));
+            p+=dot(p,p.yzx+33.33);
+            windowCoord=vec3(side?position.zy:position.xy,fract((p.x+p.y)*p.z));
+          }
+        }
+        if(pane==2. && normal.z<-.9){
           // The pane always faces local -Z. Use metres, not the thin glass
           // scale, for rays into the recess. The seed survives LOD compaction.
           baySize=vec2(length(pose[0].xyz),length(pose[1].xyz));
@@ -486,9 +505,12 @@ export function facadeBatch(colors,isBay,finish=()=>0) {
             outgoingLight=mix(outgoingLight,reflection,.43+.4*fresnel);
           }
         }
-        if(isGlass>.5 && streetPos.y>3.){
-          float lit=step(.68,fract(sin(dot(floor(streetPos/vec3(3.,3.,3.)),vec3(12.,57.,29.)))*325.));
-          outgoingLight+=(1.-daylightFactor)*lit*vec3(.69,.415,.18);
+        if(windowCoord.z>.68){
+          vec2 uv=windowCoord.xy;
+          float warmth=fract(windowCoord.z*17.);
+          vec3 lamp=mix(vec3(.48,.255,.112),vec3(.38,.315,.238),warmth);
+          float reveal=1.-.35*smoothstep(.35,.50,max(abs(uv.x),abs(uv.y)));
+          outgoingLight+=(1.-daylightFactor)*lamp*reveal*(.85+.36*uv.y);
         }
         #include <opaque_fragment>
       `);

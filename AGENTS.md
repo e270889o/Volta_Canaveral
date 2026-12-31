@@ -7,6 +7,10 @@ Este directorio contiene la base de Volta y el proyecto de El Cañaveral. Trabaj
 3. Al cerrar, actualiza el tablero y el relevo con archivos, comprobaciones, pendientes y siguiente paso. Actualiza el estado si cambia la fase o el alcance. Una tarea pendiente no concede permiso para ejecutarla.
 4. El Cañaveral no se publica en la infraestructura de Volta. No ejecutes despliegues ni cambies remotos como parte del desarrollo local. La sección de despliegue inferior solo se aplica al supuesto indicado del repositorio original.
 
+## Fachadas de El Cañaveral
+
+Al crear o modificar un edificio, asigna en el generador el rol `window` solo a cristales de vivienda y `room` a los que además simulan el interior. En `facadeBatch` deja sin rol de emisión las barandillas de vidrio, petos, lamas, marcos, persianas, escaparates y muros. Mantén una única decisión de luz por hueco al mover la cámara o cambiar de LOD. Comprueba en el visor la fachada de noche, de frente y en ángulo, y ejecuta `node --test tools/canaveral/windows.test.js`.
+
 Para documentación comprueba enlaces, coherencia y diferencias. Las instrucciones de prueba siguientes corresponden a cambios del juego.
 
 Registra cada cambio de planificación y cada avance al producirse, también en sesiones de otros asistentes. Mantén ROADMAP y DECISIONS al día y deja en HANDOFF un punto de reanudación tras cada hito, incluso si queda trabajo en curso. Usa rutas relativas, comandos reproducibles, resultados y pendientes.

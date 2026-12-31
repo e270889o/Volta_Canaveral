@@ -10,8 +10,8 @@ export function avenue() {
   group.rotation.y=-.601;
   const parts=[];
   const iron=0x343338, dark=0x484348, cream=0xf2e5c7, glass=0x899da1;
-  function box(x,y,z,w,h,d,color,bay=false) {
-    parts.push([x,y,z,w,h,d,color,bay]);
+  function box(x,y,z,w,h,d,color,role=false) {
+    parts.push([x,y,z,w,h,d,color,role]);
   }
   function panel(x,y,z,w,h,angle,material) {
     const plane=new T.Mesh(new T.PlaneGeometry(w,h),material);
@@ -36,14 +36,15 @@ export function avenue() {
   panel(-30.8,12.4,-14.5,26,15.8,-Math.PI/2,sideBrick);
 
   function ribbon(x,y,z,w,n,side=0) {
-    const strip=(u,d,width,h,c)=>side
-      ? box(x+d*side,y,z+u,.09,h,width,c)
-      : box(x+u,y,z+(z<0?d:-d),width,h,.09,c);
+    const strip=(u,d,width,h,c,role)=>side
+      ? box(x+d*side,y,z+u,.09,h,width,c,role)
+      : box(x+u,y,z+(z<0?d:-d),width,h,.09,c,role);
     strip(0,0,w,1.36,dark);
     for(let j=0;j<n;j++) {
       const u=((j+.5)/n-.5)*w;
       strip(u,.07,1.85,1.26,iron);
-      strip(u,.13,1.69,1.05,(j+Math.floor(y))%3?0x687379:0x39383a);
+      const open=(j+Math.floor(y))%3!==0;
+      strip(u,.13,1.69,1.05,open?0x687379:0x39383a,open?'window':false);
       strip(u,.19,.075,1.12,iron);
     }
   }
@@ -56,7 +57,7 @@ export function avenue() {
     for(const x of [-11.5,11]) {
       box(x,y+.22,-1.29,8.35,2.44,.14,0x514c46);
       for(const dx of [-2,2]) {
-        box(x+dx,y+.16,-1.18,3.54,2.17,.09,0x69787b);
+        box(x+dx,y+.16,-1.18,3.54,2.17,.09,0x69787b,'window');
         box(x+dx,y+.16,-1.1,.08,2.17,.1,iron);
       }
       box(x,y-.96,-.95,8.5,.18,1,cream);
@@ -99,7 +100,7 @@ export function avenue() {
       if(!tall && j%3===0 && j!==0)continue;
       const h=tall?2.16:1.26,cy=y-(h-1.26)/2;
       box(x,cy,-1.275,1.76,h,.09,0x282b30);
-      box(x,cy,-1.21,1.59,h-.13,.06,0x788589);
+      box(x,cy,-1.21,1.59,h-.13,.06,0x788589,'window');
       const drop=[0,.24,.63,.94,0,.37,0][(i*5+j*3)%7];
       if(drop)box(x,y+.58-drop*h/2,-1.155,1.61,drop*h,.045,0x505257);
       if(tall){
@@ -245,12 +246,12 @@ export function avenue() {
   box(87.04,22.02,58.98,59.35,2.64,7.53,stucco);
   box(85,24.24,62.2,9.3,1.88,4.3,0xcecabe);
   function opening(side,along,y,width,seed){
-    const pane=(u,dy,offset,w,h,c)=>{
-      if(side)box(57.28-offset,y+dy,along+u,.052,h,w,c);
-      else box(along+u,y+dy,55.06-offset,w,h,.052,c);
+    const pane=(u,dy,offset,w,h,c,role)=>{
+      if(side)box(57.28-offset,y+dy,along+u,.052,h,w,c,role);
+      else box(along+u,y+dy,55.06-offset,w,h,.052,c,role);
     };
     pane(0,0,0,width,1.56,0x646363);
-    pane(0,-.04,.044,width-.13,1.38,0x899da1);
+    pane(0,-.04,.044,width-.13,1.38,0x899da1,'window');
     const drop=[1.32,.93,1.12,.24,1.31,.61,.09][seed%7];
     pane(.14*width,.65-drop/2,.081,width*.64,drop,0xb7bab9);
     if(seed%4!==1)pane(-.33*width,.035,.083,width*.29,1.26,0xc5c5c2);
@@ -345,7 +346,7 @@ export function avenue() {
         const x=mid+s*offset;
         const closed=(i===3&&s===1)||(i===2&&s===-1&&offset>20);
         box(x,y,54.83,2.88,1.31,.15,iron);
-        box(x,y,54.73,2.72,1.15,.07,closed?slate:0x687379);
+        box(x,y,54.73,2.72,1.15,.07,closed?slate:0x687379,closed?false:'window');
         if(!closed){
           for(const dx of [-.47,.47])box(x+dx,y,54.68,.064,1.16,.06,iron);
           const h=(i+Math.round(offset))%3===0?.73:.24;
@@ -366,7 +367,7 @@ export function avenue() {
         box(x,y,53.925,2.48,2.1,.09,slate);
         box(x,y-1.04,53.85,2.51,.06,.09,iron);
       }else{
-        box(x,y,53.925,2.48,2.1,.09,glass,true);
+        box(x,y,53.925,2.48,2.1,.09,glass,'room');
         for(const u of [-.42,.42])box(x+u,y,53.84,.09,2.12,.08,iron);
         box(x,y,53.83,2.53,.1,.09,iron);
       }
@@ -386,7 +387,7 @@ export function avenue() {
   box(mid,21.06,54.85,11.42,3.34,.18,0x1e2022);
   for(const s of [-1,1]){
     const x=mid+s*2.87;
-    box(x,21.08,54.70,5.34,1.91,.09,0x687379);
+    box(x,21.08,54.70,5.34,1.91,.09,0x687379,'window');
     for(const dx of [-1.32,0,1.32])box(x+dx,21.08,54.6,.08,1.93,.11,iron);
     box(x,20.14,54.12,5.68,1.04,.34,dark);
     box(x,20.71,54.04,5.74,.11,.45,slate);

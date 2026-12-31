@@ -21,11 +21,11 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
   const chalk=0xf6f4ee, coal=0x47474c, ink=0x252930, cream=0xf3e7cc;
   const steel=0x939799, yellow=0xf6af28, clay=0xc18a60;
   const parts=[];
-  function box(x,y,z,w,h,d,c,turn=0,bay=false){
-    parts.push({x,y,z,w,h,d,c,turn,bay});
+  function box(x,y,z,w,h,d,c,turn=0,role=false){
+    parts.push({x,y,z,w,h,d,c,turn,role});
   }
   function finish(parent){
-    const batch=facadeBatch(parts.map(r=>r.c),i=>parts[i].bay,
+    const batch=facadeBatch(parts.map(r=>r.c),i=>parts[i].role,
       c=>c===0x414044?-2:c===0x35373b||c===0x43464a?-1:0);
     parts.forEach(({x,y,z,w,h,d,c,turn},i)=>{
       batch.setMatrixAt(i,new T.Matrix4().makeRotationY(turn).scale(new T.Vector3(w,h,d)).setPosition(x,y,z));
@@ -69,9 +69,9 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
 
   // Facade coordinates run along a wall, positive offset towards the street.
   function elevation(x,z,turn){
-    return (u,y,offset,w,h,d,color,bay=false)=>box(
+    return (u,y,offset,w,h,d,color,role=false)=>box(
       x+u*Math.cos(turn)-offset*Math.sin(turn),y,z-u*Math.sin(turn)-offset*Math.cos(turn),
-      w,h,d,color,turn,bay);
+      w,h,d,color,turn,role);
   }
   function opening(f,u,y,i,bay=false,depth=0){
     const w=bay?2.82:1.88,h=bay?2.32:1.3, t=depth+(bay?.88:0);
@@ -81,7 +81,7 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
       for(const s of [-1,1])f(u+s*1.51,y,depth+.48,.05,h,.62,0x788589);
     }
     f(u,y,t+.05,w+.16,h+.15,.14,ink);
-    f(u,y,t+.13,w,h,.055,[0x899da1,0x687379,0x788589][i%3],true);
+    f(u,y,t+.13,w,h,.055,[0x899da1,0x687379,0x788589][i%3],'room');
     f(u,y,t+.17,.075,h,.05,ink);
     if(bay)f(u,y-.43,t+.17,w,.07,.07,ink);
     const drop=[0,.13,.48,.96,0,.26,.68][i%7]*h;

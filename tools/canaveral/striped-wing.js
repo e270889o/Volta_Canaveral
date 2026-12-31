@@ -6,9 +6,9 @@ import survey from './survey.json';
 // increase to the left from the centre, with positive depth outwards.
 function wall(spec,box){
   const front=new Front(survey,spec.line,spec.height);
-  return (u,y,depth,w,h,d,c,bay)=>{
+  return (u,y,depth,w,h,d,c,role)=>{
     const p=front.at(front.W/2-u);
-    box(p.x+p.nx*depth,y,p.z+p.nz*depth,w,h,d,c,Math.atan2(p.tz,-p.tx),bay);
+    box(p.x+p.nx*depth,y,p.z+p.nz*depth,w,h,d,c,Math.atan2(p.tz,-p.tx),role);
   };
 }
 
@@ -20,7 +20,7 @@ export function stripedWing({box,root,ink,coal,steel,chalk,opening}){
   const {vial,delibes,imperio}=survey.faces;
   const side=wall(vial,box);
   // Keep frames and sills close to the brickwork on this flush elevation.
-  const flush=(f,base)=>(u,y,o,w,h,d,c,bay)=>f(u,y,base+o*.37,w,h,d*.37,c,bay);
+  const flush=(f,base)=>(u,y,o,w,h,d,c,role)=>f(u,y,base+o*.37,w,h,d*.37,c,role);
   // The substrate stops behind the reveals. Fill the space between openings
   // with brick, so the reveal casts a real shadow even at an oblique angle.
   // Photo 011: daylight is visible through a passage just right of centre.
@@ -49,7 +49,7 @@ export function stripedWing({box,root,ink,coal,steel,chalk,opening}){
         last=axis+.82;
         const drop=1.28*(center?drops[(j-1)*3+k]:[.8,.24,.63,1,.38][(i+j+k)%5]);
         side(u,y,-.183,1.64,1.4,.12,ink);
-        side(u,y,-.11,1.52,1.28,.025,0x687379,true);
+        side(u,y,-.11,1.52,1.28,.025,0x687379,'room');
         side(u,y,-.08,.055,1.28,.04,ink);
         if(drop)side(u,y+.64-drop/2,-.05,1.54,drop,.034,0x35373b);
         side(u,y-.68,-.06,1.66,.047,.21,0x646469);
@@ -95,7 +95,7 @@ export function stripedWing({box,root,ink,coal,steel,chalk,opening}){
       for(let i=0;i<3;i++){
         const y=5.1+i*3;
         front(x,y,-.17,2.04,2.03,.07,ink);
-        front(x,y,-.12,1.88,1.92,.05,0x687379);
+        front(x,y,-.12,1.88,1.92,.05,0x687379,'window');
         for(let k=0;k<8;k++)front(x,y+.13*k,-.05,2,.057,.095,coal);
         for(let k=-8;k<=8;k++)front(x+k*.113,y-.52,-.04,.037,1,.05,ink);
         front(x,y-.04,-.03,2.08,.06,.09,ink);
@@ -108,7 +108,7 @@ export function stripedWing({box,root,ink,coal,steel,chalk,opening}){
       opening(flush(side,.11),124.5-at(4.45),y,i+4);
       // Sliding doors behind the slab, recessed into the shaded corner.
       front(-30.2,y-.12,-2.74,3.58,2.62,.15,ink);
-      for(const dx of [-.8,.8])front(-30.2+dx,y-.14,-2.64,1.49,2.35,.07,0x536573);
+      for(const dx of [-.8,.8])front(-30.2+dx,y-.14,-2.64,1.49,2.35,.07,0x536573,'window');
       box(-30.2,deck,at(1.39),3.62,.22,2.86,limestone);
       box(-31.74,deck+1.5,at(.25),.21,3,.21,limestone);
       if(i<2 || !spec.enclosedTop){

@@ -21,7 +21,7 @@ export function stripedBlocks(box,ribbon){
       box(x,24.7,z-sign*2.88,22.94,2.84,.22,white);
       box(x,24.76,z-sign*2.71,21.98,1.94,.16,wall);
       for(let j=0;j<7;j++){
-        box(x+(j-3)*3.15,24.76,z-sign*2.59,2.85,1.76,.11,glass);
+        box(x+(j-3)*3.15,24.76,z-sign*2.59,2.85,1.76,.11,glass,'window');
         box(x+(j-3)*3.15,24.85,z-sign*1.36,.1,2.94,.11,metal);
       }
       box(x,26.26,z-sign*2.16,23.6,.15,3.37,trim);
@@ -71,8 +71,11 @@ export function stripedBlocks(box,ribbon){
       const n=w>6?4:2;
       for(let j=0;j<n;j++){
         const u=a+(j+.5)*w/n;
-        box(u,y+1.29,56.8,w/n-.22,2.33,.1,0x536573);
+        box(u,y+1.29,56.8,w/n-.22,2.33,.1,0x536573,'window');
         box(u,y+.57,55.4,w/n-.035,.86,.08,0x788589);
+        // Cover the joint between panels so light from the recessed doors
+        // cannot appear as a vertical line across the balustrade.
+        if(j)box(a+j*w/n,y+.57,55.4,.048,.9,.095,metal);
       }
     }
   }
@@ -109,7 +112,7 @@ function steppedBlocks(box,ribbon){
       const panes=w>4?4:2;
       for(let j=0;j<panes;j++){
         const u=x+(j-(panes-1)/2)*(w-.31)/panes;
-        box(u,y,-.51,(w-.31)/panes-.09,2.09,.07,(i*3+j)%7?0x788589:0x45464b);
+        box(u,y,-.51,(w-.31)/panes-.09,2.09,.07,(i*3+j)%7?0x788589:0x45464b,(i*3+j)%7?'window':false);
       }
       box(x,y-.44,-.45,w-.24,.087,.11,frame);
       box(x,y-1.17,-.59,w,.11,.44,sill);
@@ -141,7 +144,7 @@ function steppedBlocks(box,ribbon){
       ribbon(243.34+d*15.3,y,55.12,16.9,5);
       const x=243.34+d*3.24;
       box(x,y,55.07,6.2,2.48,.21,frame);
-      box(x,y+.04,54.92,5.9,2.22,.08,0x536573);
+      box(x,y+.04,54.92,5.9,2.22,.08,0x536573,'window');
       box(x,y-1.24,54.59,6.34,.16,1.16,ivory);
       box(x,y-.72,54.09,6.16,.83,.08,0x899da1);
       box(x,y-.26,54.06,6.26,.066,.085,frame);
@@ -168,7 +171,7 @@ function steppedBlocks(box,ribbon){
         const balcony=sign>0?j===1||j===n-2:j%3===0;
         const h=balcony?2.36:1.55;
         box(x,y,z+sign*.14,wide,h,.12,frame);
-        box(x,y,z+sign*.22,wide-.18,h-.19,.06,0x69787b);
+        box(x,y,z+sign*.22,wide-.18,h-.19,.06,0x69787b,'window');
         const drop=[0,.38,.82,.16,.58,0,.24][(i*5+j*3)%7]*h;
         if(drop)box(x,y+(h-drop)/2,z+sign*.27,wide-.14,drop,.055,0x8c8a83);
         box(x,y,z+sign*.32,.065,h,.075,frame);
@@ -185,7 +188,7 @@ function steppedBlocks(box,ribbon){
   wing(327.53,352.65,1,6);
   box(325.815,12.41,-1.49,3.43,15.87,.21,frame);
   for(let i=0;i<5;i++){
-    box(325.815,6.17+i*3.06,-1.33,2.24,2.12,.14,0x536573);
+    box(325.815,6.17+i*3.06,-1.33,2.24,2.12,.14,0x536573,'window');
     box(325.815,6.17+i*3.06,-1.23,.1,2.12,.1,ivory);
   }
   wing(292.84,323.91,-1,7);
@@ -200,7 +203,7 @@ function steppedBlocks(box,ribbon){
     box(328.94,y,55.96,10.05,.13,1.64,ivory);
     for(let j=0;j<4;j++){
       const x=325.19+j*2.5;
-      box(x,y+1.32,56.55,2.31,2.41,.11,0x536573);
+      box(x,y+1.32,56.55,2.31,2.41,.11,0x536573,'window');
       box(x,y+.58,55.23,2.43,.93,.08,0x899da1);
     }
     box(328.94,y+1.08,55.22,10.05,.08,.105,frame);
