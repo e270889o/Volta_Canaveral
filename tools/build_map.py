@@ -24,7 +24,10 @@ def log(*a): print('%5.1fs' % (time.time() - T0), *a, flush=True)
 def P(lon, lat): return city.project(lat, lon)
 def PL(pts): return [P(a, b) for a, b in pts]
 X0, Z0 = P(city.WEST, city.NORTH); X1, Z1 = P(city.EAST, city.SOUTH)   # the box round the ride area
-if city.CANAVERAL:
+if city.DISTRICT:
+    AREA = city.area
+    X0, Z0, X1, Z1 = AREA.bounds
+elif city.CANAVERAL:
     X0 = Z0 = -city.HALF
     X1 = Z1 = city.HALF
     AREA = box(X0, Z0, X1, Z1)
@@ -366,6 +369,7 @@ def main(osm, cad, open_data, stations, outdir):
     prep = [p[2].representative_point() for p in parts]; ptree = STRtree(prep)
     marks, roofs, taller, named = {}, [], [], []
     for oid, t, g in outline:
+        if city.DISTRICT: continue  # Unconfirmed OSM additions stay in the review atlas.
         inside = [parts[i] for i in ptree.query(g, 'covers')]; tall = [p for p in inside if num(p[1].get('height'))]
         holy = t['building'] in HOLY or t.get('amenity') == 'place_of_worship' and t['building'] not in ('apartments', 'residential') and g.area > 120
         near = [(g.intersection(cadp[i][1]).area, cadp[i][0]) for i in ctree.query(g, 'intersects')]; best = max(near, default=(0, None))
@@ -466,6 +470,8 @@ def main(osm, cad, open_data, stations, outdir):
     for oid, t, g in roofs:   # canopies: a slab one can ride under
         g = g.difference(unary_union([collide[i] for i in solid_tree.query(g, 'intersects')]).buffer(.05)); h = num(t.get('height')) or 4.6; h = h if h > 3 else 4.6
         if not g.is_empty and REACH.covers(g): emit(f'o{oid}', g.simplify(.12), h, max(2.8, num(t.get('min_height')) or h - .5), METAL, 0xb4aea2, name=t.get('name'))
+    if city.DISTRICT:
+        Path(outdir,'plots.json').write_text(json.dumps(['', *plots]), encoding='utf8')
     log('buildings', len(recs), 'plots', len(plots), 'materials', Counter(r[4] for r in recs), 'roofs', Counter(r[7] for r in recs))
     # ---- sea and harbour, ponds, bridges. The coast has land on its left
     frame = AREA.buffer(300, quad_segs=2)   # tools/extract.py keeps the coast whole this far out

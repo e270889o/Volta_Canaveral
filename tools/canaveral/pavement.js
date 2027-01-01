@@ -27,6 +27,7 @@ export function footway(){
     height(x,z){
       const triangles=grid.get(key(cell(x),cell(z)));
       if(!triangles)return 0;
+      let highest=0;
       for(const {p,i} of triangles){
         const dx=x-p[i],dz=z-p[i+2];
         const a=p[i+3]-p[i],b=p[i+5]-p[i+2],c=p[i+6]-p[i],d=p[i+8]-p[i+2];
@@ -34,9 +35,9 @@ export function footway(){
         if(Math.abs(det)<1e-9)continue;
         const u=(dx*d-dz*c)/det,v=(dz*a-dx*b)/det;
         if(u>=-1e-6 && v>=-1e-6 && u+v<=1.000001)
-          return (1-u-v)*p[i+1]+u*p[i+4]+v*p[i+7];
+          highest=Math.max(highest,(1-u-v)*p[i+1]+u*p[i+4]+v*p[i+7]);
       }
-      return 0;
+      return highest;
     }
   };
 }

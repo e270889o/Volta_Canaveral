@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Cañaveral · Atlas de campo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#112829;color:#f3f1e7;font:15px/1.45 system-ui;display:grid;grid-template-columns:306px 1fr;height:100dvh}
+aside{padding:22px;overflow:auto}h1{font-size:27px;margin:0 0 6px;letter-spacing:-.8px}small,a{color:#abd5cd}p{margin:8px 0 14px}main{position:relative;overflow:hidden;background:#182f33}
+input,button,select{font:inherit;accent-color:#ffc86e}button,select,input[type=search]{border:1px solid #47716f;border-radius:7px;background:#1e4142;color:white;padding:8px;cursor:pointer}
+select,input[type=search]{width:100%;margin-bottom:8px}button:hover{background:#356061}label{display:block;padding:4px 0}label i{display:inline-block;width:10px;height:10px;margin:0 8px 0 4px;border-radius:50%}
+#detail{border-top:1px solid #547473;padding-top:12px;margin:13px 0;white-space:pre-line;font-size:14px}canvas{width:100%;height:100%;touch-action:none;cursor:grab}nav,output,footer{position:absolute;background:#10292aed;border-radius:9px;padding:7px 10px}
+nav{top:12px;left:12px;display:flex;gap:6px}output{bottom:42px;left:12px;font-size:13px;pointer-events:none}footer{bottom:0;font-size:11px;width:100%;border-radius:0}
+@media(max-width:740px){body{display:flex;flex-direction:column-reverse}main{height:61%;flex:none}aside{padding:14px}label{display:inline-block;margin-right:8px}h1{font-size:21px}output{bottom:52px}nav{left:5px;top:5px}}
+nav button[aria-pressed=true]{color:#102929;background:#bbe88b}
+@media(max-width:425px){nav{gap:3px;padding:4px}button{font-size:13px;padding:8px 6px}}
+</style>
+<aside><small>MADRID &nbsp; / &nbsp; VICÁLVARO &nbsp; / &nbsp; 19.4</small>
+<h1>El Cañaveral</h1><p id="stats"></p>
+<input type="search" placeholder="Calle, referencia o ID OSM" list="choices" aria-label="Buscar"><datalist id="choices"></datalist>
+<select aria-label="Fondo"><option>Madrid · 2025</option><option>PNOA · 2023</option><option>Relieve · bajo a alto</option><option>Plano oscuro</option></select>
+<select id="sectors" aria-label="Sectores"><option value="">Ir a un sector de 512 m</option></select>
+<div id="layers"></div>
+<div id="detail">Toca una parcela para consultar su ficha. Arrastra para recorrer el mapa y usa dos dedos o la rueda para acercarte.</div>
+<small>En blanco, límite municipal. Julio de 2023 en cinco puntos PNOA. El vuelo municipal de 2025 cambia a 2023 fuera de Madrid. Las plantas proceden de Catastro.</small>
+<p><a id="cad" href="catastro-nucleo.csv">Catastro</a> · <a id="grid" href="sectores-nucleo.csv">Sectores</a> · <a href="vias.csv">Vías del barrio</a> · <a href="revisar.csv">Revisiones del barrio</a></p></aside>
+<main><canvas></canvas><nav><button>Núcleo</button><button>Delibes</button><button aria-label="Alejar">−</button><button aria-label="Acercar">+</button><button>Todo</button></nav><output></output>
+<footer><a href="https://geoportal.madrid.es/IDEAM_WBGEOPORTAL/dataset.iam?id=555821cd-9c3f-4043-87ed-2f3c002c2f22">Ayuntamiento y Comunidad de Madrid</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · PNOA IGN · D. G. Catastro INSPIRE · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a> · MappeoBarrio</footer></main>
+<script src="datos.js"></script>
+<script>
+const $=q=>document.querySelector(q), canvas=$('canvas'), ctx=canvas.getContext('2d'), summary=atlas.resumen
+const layers={parcelas:['Parcelas','#ffd080'],edificios:['Edificaciones','#50f1e1'],partes:['Plantas · claro a oscuro','#db91ff'],vias:['Vías y caminos','#fff'],vistas:['Posiciones de captura','#ff684f'],cuadricula:['Sectores de 512 m','#c6d6ff'],osm:['Límite OSM','#ff69d3']}
+if(atlas.fotos.length)layers.fotos=['Fotos propias · estimadas ('+atlas.fotos.length+')','#ffcc44']
+layers.caras=['Fachadas · verde con fotos, rojo pendiente','#7bffa0']
+layers.revisar=['Revisar OSM ('+summary.revisar+')','#ff684f']
+const active=new Set(['edificios','vistas','fotos','caras']), records=new Map(atlas.fichas.map(r=>[r.ref,r]))
+for(const [id,[title,color]] of Object.entries(layers)){
+  const label=document.createElement('label')
+  label.innerHTML='<input type="checkbox"><i></i>'+title
+  label.querySelector('i').style.background=color
+  const input=label.firstChild
+  input.checked=active.has(id)
+  input.onchange=()=>{if(input.checked)active.add(id);else active.delete(id);draw()}
+  $('#layers').append(label)
+}
+let x,y,scale,w,h,selected='',street='',queued=false
+function focus(e,n,s){x=e;y=n;scale=s;draw()}
+let core=true
+function reset(urban=true){
+  core=urban
+  selected=street=search.value=''
+  const stats=core?summary.nucleo:summary
+  $('#stats').textContent=(core?'Núcleo · ':'Barrio · ')+stats.km2.toFixed(2).replace('.',',')+' km² · '+stats.parcelas+' parcelas · '+stats.edificios+' referencias edificadas'
+  $('#cad').href=core?'catastro-nucleo.csv':'catastro.csv'
+  $('#grid').href=core?'sectores-nucleo.csv':'sectores.csv'
+  $('#detail').textContent='En verde, zona de trabajo aproximada. En amarillo, piloto de Delibes. Toca una parcela para ver su ficha.'
+  buttons[0].setAttribute('aria-pressed',String(core))
+  buttons[4].setAttribute('aria-pressed',String(!core))
+  sectors.length=1
+  const list=core?atlas.sectoresNucleo.slice():atlas.cuadricula.map(v=>v[1])
+  for(const a of list.sort((a,b)=>b.desde_2024-a.desde_2024||b.edificios-a.edificios)){
+    sectors.append(new Option(a.id+' · '+a.edificios+' ref. · '+a.vistas+' pos.',a.id))
+  }
+  const {l,r,b,t}=paths[core?'nucleo':'limite'][0]
+  focus((l+r)/2,(b+t)/2,Math.min(w/(r-l),Math.max(90,h-138)/(t-b))*.94)
+}
+function resize(){
+  const d=Math.min(devicePixelRatio,2)
+  w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*d;canvas.height=h*d
+  ctx.setTransform(d,0,0,d,0,0)
+  if(!scale)reset()
+  draw()
+}
+const [west,north,dx,dy,z]=atlas.mdt
+const terrain=document.createElement('canvas')
+terrain.width=z[0].length;terrain.height=z.length
+const tc=terrain.getContext('2d'), pix=tc.createImageData(terrain.width,terrain.height)
+for(let j=0;j<z.length;j++)for(let i=0;i<z[j].length;i++){
+  const t=(z[j][i]-560)/110
+  const light=4*(z[j][i]-(z[j-1]?.[i]??z[j][i]))
+  pix.data.set([30+183*t*t+light,74+112*t+light,100+21*t+light,255],4*(j*terrain.width+i))
+}
+tc.putImageData(pix,0,0)
+const tiles=[]
+function tile(e,n,m,url,layer){tiles.push({e,n,m,url,layer})}
+for(const [id,prefix] of ['mad-',''].entries()){
+  for(const e of [450000,452048,454096])for(const n of [4471000,4473048])tile(e,n,2048,prefix+e+'-'+n+'.jpg',id)
+  tile(452154,4472704,512,prefix+'piloto.jpg',id)
+}
+for(const {i,j} of atlas.sectoresNucleo){
+  if(i===0&&j===0)continue
+  tile(452154+i*512,4472704+j*512,512,'mad-'+i+'_'+j+'.jpg',0)
+}
+const paths={}
+for(const key of ['limite','piloto','nucleo',...Object.keys(layers)]){
+  if(key==='caras'||key==='vistas'||key==='fotos')continue
+  paths[key]=atlas[key].map(([coords,a])=>{
+    const p=new Path2D(), rings=key==='vias'?[coords]:coords
+    let l=Infinity,b=Infinity,r=-Infinity,t=-Infinity
+    for(const ring of rings){
+      for(const [i,[e,n]] of ring.entries()){
+        if(i)p.lineTo(e-west,north-n);else p.moveTo(e-west,north-n)
+        l=Math.min(l,e);b=Math.min(b,n);r=Math.max(r,e);t=Math.max(t,n)
+      }
+      if(key!=='vias')p.closePath()
+    }
+    return {p,a,l,b,r,t}
+  })
+}
+function draw(){
+  if(queued)return
+  queued=true;requestAnimationFrame(render)
+}
+function render(){
+  queued=false
+  ctx.clearRect(0,0,w,h);ctx.save()
+  ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.translate(west-x,y-north)
+  const bg=$('select').selectedIndex
+  for(const t of tiles){
+    const {e,n,m}=t
+    if(t.layer!==bg || (m===512&&scale<.7) || e>x+w/(2*scale) || e+m<x-w/(2*scale) ||
+       n>y+h/(2*scale) || n+m<y-h/(2*scale)){
+      t.im=null
+      continue
+    }
+    if(!t.im){
+      t.im=new Image()
+      t.im.onload=draw
+      t.im.src=t.url
+    }
+    if(t.im.naturalWidth)ctx.drawImage(t.im,e-west,north-n-m,m,m)
+  }
+  if(bg<2){
+    ctx.fillStyle='#061d2440';ctx.fillRect(0,0,6144,4096)
+  }else if(bg===2)ctx.drawImage(terrain,0,0,6144,4096)
+  for(const key of ['parcelas','edificios','partes','vias','revisar','cuadricula','piloto','limite','osm']){
+    if(!active.has(key)&&!['limite','piloto'].includes(key)&&!(key==='vias'&&street)&&!(key==='parcelas'&&selected))continue
+    const color=layers[key]?.[1]??(key==='piloto'?'#ffcd52':'#fff')
+    for(const {p,a,l,b,r,t} of paths[key]){
+      if(l>x+w/(2*scale)||r<x-w/(2*scale)||b>y+h/(2*scale)||t<y-h/(2*scale))continue
+      const hit=(selected&&a.ref===selected)||(street&&a.nombre===street)
+      if(!hit&&!active.has(key)&&layers[key])continue
+      ctx.lineWidth=(hit ? 3 : key==='revisar' ? 2 : layers[key] ? .8 : 2)/scale
+      ctx.strokeStyle=hit?'#ffe341':color
+      if(key==='partes'||key==='edificios'||hit&&a.ref){
+        ctx.fillStyle=hit?'#ffcd5266':key==='partes'?'hsla(280,70%,'+(90-a.plantas*5)+'%,.84)':'#00e7de52'
+        ctx.fill(p,'evenodd')
+      }
+      if(key!=='partes'||scale>2)ctx.stroke(p)
+      if(key==='cuadricula'&&scale>.19){
+        ctx.font=12/scale+'px system-ui';ctx.fillStyle='white';ctx.fillText(a.id,l-west+5/scale,north-t+15/scale)
+      }
+    }
+  }
+  const outline=paths.nucleo[0].p
+  if(core){
+    const mask=new Path2D(outline)
+    mask.rect(0,0,6144,4096)
+    ctx.fillStyle='#061d2477';ctx.fill(mask,'evenodd')
+  }
+  ctx.lineWidth=2/scale;ctx.strokeStyle='#bcff7b';ctx.stroke(outline)
+  if(active.has('caras'))for(const [[[e,n],[u,v]],a] of atlas.caras){
+    ctx.beginPath();ctx.moveTo(e-west,north-n);ctx.lineTo(u-west,north-v)
+    ctx.lineWidth=4/scale;ctx.strokeStyle=a.fotos.length?'#7bffa0':'#ff7169';ctx.stroke()
+  }
+  if(active.has('vistas'))for(const [[e,n]] of atlas.vistas){
+    ctx.beginPath();ctx.arc(e-west,north-n,3/scale,0,7);ctx.fillStyle='#ff684f';ctx.fill()
+  }
+  if(active.has('fotos'))for(const [[e,n],a] of atlas.fotos){
+    ctx.save();ctx.translate(e-west,north-n);ctx.rotate(a.heading*Math.PI/180)
+    ctx.scale(1/scale,1/scale);ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(5,4)
+    ctx.lineTo(0,2);ctx.lineTo(-5,4);ctx.closePath()
+    ctx.fillStyle='#ffcc44';ctx.fill();ctx.strokeStyle='#352917';ctx.lineWidth=1;ctx.stroke();ctx.restore()
+  }
+  ctx.restore()
+  $('output').textContent='↑ N · '+Math.round(100/scale)+' m por 100 px · '+(bg===2?summary.cota.join('–')+' m · ':'')+'UTM 30N'
+}
+function inspect(e,n,ref){
+  if(!ref&&active.has('fotos')){
+    const near=atlas.fotos.map(([[x,y],a])=>[Math.hypot(x-e,y-n)*scale,a])
+      .filter(([d])=>d<11).sort((a,b)=>a[0]-b[0])
+    if(near.length){
+      const el=$('#detail')
+      el.textContent='Cámara estimada · sin GPS EXIF'
+      for(const [,a] of near.slice(0,4)){
+        const link=document.createElement('a')
+        link.href='../../../MappeoBarrio/captures/fotos-propias/delibes-001/'+encodeURIComponent(a.file)
+        link.target='_blank';link.style.color='#ffcc44'
+        link.textContent=a.file+' · '+a.heading+'° · ±'+a.radio_orientativo_m+' m · '+a.descripcion
+        el.append(document.createElement('br'),link)
+      }
+      return
+    }
+  }
+  const f=(key)=>paths[key].find(({p,l,r,b,t})=>e>=l&&e<=r&&n>=b&&n<=t&&ctx.isPointInPath(p,(e-west)*canvas.width/w,(north-n)*canvas.height/h,'evenodd'))?.a
+  const a=f('edificios')||f('parcelas'), g=sector(f('cuadricula')?.id)
+  const check=active.has('revisar')&&f('revisar')
+  selected=ref||a?.ref||'';street=''
+  const r=records.get(selected)
+  const elev=z[Math.floor((north-n)/dy)]?.[Math.floor((e-west)/dx)]
+  $('#detail').textContent=[check&&'Revisar OSM '+check.id+' · '+check.cubierto_pct+' % de solape con Catastro',r&&r.ref,r&&'Vía próxima · '+r.via_proxima,
+    r&&'Parcela '+r.parcela_m2+' m² · Huella '+r.huella_m2+' m²',
+    r&&(r.huella_m2?'Máx. plantas '+(r.plantas_max??'s/d')+' · Año '+(r.anio??'s/d'):'Sin referencia BU asociada'),
+    r?.p90_m&&'LiDAR P90 · '+r.p90_m+' m sobre suelo',r?.dist_vista_m!=null&&'Vista más cercana al punto de ficha · '+r.dist_vista_m+' m',
+    g&&g.id+' · '+g.edificios+' referencias · '+g.vistas+' posiciones',
+    elev&&'Terreno · '+elev+' m',Math.round(e)+' E · '+Math.round(n)+' N'].filter(Boolean).join('\n')
+  if(active.has('caras'))for(const [,face] of atlas.caras){
+    if(face.ref!==selected)continue
+    const link=document.createElement(face.fotos.length?'a':'span')
+    link.style.color=face.fotos.length?'#7bffa0':'#ff7169'
+    if(face.fotos.length)link.href='comparar.html#'+face.nombre
+    link.textContent=face.id+' · '+face.nombre+' · '+(face.fotos.length?'fotos '+face.fotos.join(', '):'pendiente de foto')
+    $('#detail').append(document.createElement('br'),link)
+  }
+  draw()
+  if(innerWidth<=740)$('#detail').scrollIntoView({block:'nearest'})
+}
+const search=$('input[type=search]'), names=[...new Set(atlas.vias.map(v=>v[1].nombre).filter(Boolean))].sort()
+const sectors=$('#sectors')
+function sector(id){
+  const full=atlas.cuadricula.find(v=>v[1].id===id)?.[1]
+  if(!full||!core)return full
+  const part=atlas.sectoresNucleo.find(a=>a.id===id)
+  return part&&{...full,...part}
+}
+sectors.onchange=()=>{
+  const a=sector(sectors.value)
+  if(!a)return
+  selected=street=search.value=''
+  focus(a.este,a.norte,Math.min(w,h)/600)
+  $('#detail').textContent=a.id+' · '+a.edificios+' referencias edificadas\n'+a.desde_2024+' desde 2024 · '+a.vistas+' posiciones\nTerreno '+(a.minimo??'–')+' a '+(a.maximo??'–')+' m'
+}
+const reviews=new Map(atlas.revisar.map(([,a])=>[String(a.id),a]))
+for(const value of [...names,...records.keys(),...reviews.keys()])$('#choices').append(new Option(value,value))
+search.onchange=()=>{
+  const q=search.value.trim().toUpperCase(), r=records.get(q)
+  sectors.value=''
+  if(r){focus(r.este,r.norte,2);inspect(x,y,q);return}
+  if(reviews.has(q)){
+    const item=reviews.get(q)
+    if(!active.has('revisar'))$('#layers label:last-child input').click()
+    focus(item.este,item.norte,Math.min(w,h)/190);inspect(x,y);return
+  }
+  const name=names.find(n=>n.toUpperCase()===q)||names.find(n=>q&&n.toUpperCase().includes(q))
+  if(!name){$('#detail').textContent='Sin coincidencia';return}
+  const rows=paths.vias.filter(v=>v.a.nombre===name)
+  const l=Math.min(...rows.map(v=>v.l)),b=Math.min(...rows.map(v=>v.b)),t=Math.max(...rows.map(v=>v.t)),rgt=Math.max(...rows.map(v=>v.r))
+  street=name;selected='';$('#detail').textContent=name+' · '+rows.length+' tramos'
+  focus((l+rgt)/2,(b+t)/2,.83*Math.min(w/Math.max(30,rgt-l),h/Math.max(30,t-b)))
+}
+function zoom(f,u=0,v=0){
+  const s=Math.min(16,Math.max(.035,scale*f))
+  focus(x+u*(1/scale-1/s),y-v*(1/scale-1/s),s)
+}
+const buttons=document.querySelectorAll('button')
+buttons[0].onclick=()=>reset()
+buttons[4].onclick=()=>reset(false)
+buttons[1].onclick=()=>{sectors.value='E+0N+0';sectors.onchange()}
+buttons[2].onclick=()=>zoom(.6);buttons[3].onclick=()=>zoom(1.7)
+$('select').onchange=draw
+canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX-w/2,e.offsetY-h/2)}
+const pointers=new Map()
+let tap
+const span=()=>{const [a,b]=pointers.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
+canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId)
+  pointers.set(e.pointerId,[e.offsetX,e.offsetY]);tap=pointers.size===1?[e.offsetX,e.offsetY]:null
+}
+canvas.onpointermove=e=>{
+  if(!pointers.has(e.pointerId))return
+  const [u,v]=pointers.get(e.pointerId), old=pointers.size===2?span():0
+  pointers.set(e.pointerId,[e.offsetX,e.offsetY])
+  if(tap&&Math.hypot(tap[0]-e.offsetX,tap[1]-e.offsetY)>5)tap=null
+  if(old)zoom(span()/old,u-w/2,v-h/2)
+  else focus(x+(u-e.offsetX)/scale,y+(e.offsetY-v)/scale,scale)
+}
+canvas.onpointerup=e=>{
+  if(tap)inspect(x+(e.offsetX-w/2)/scale,y-(e.offsetY-h/2)/scale)
+  pointers.delete(e.pointerId);tap=null
+}
+canvas.onpointercancel=e=>{pointers.delete(e.pointerId);tap=null}
+new ResizeObserver(resize).observe(canvas)
+</script></html>

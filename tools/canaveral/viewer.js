@@ -1,7 +1,11 @@
 import { restoreStock } from './stock-shaders.js';
 import { clock, trueNorth } from './solar.js';
+import { mapTouch } from './map-touch.js';
+import { grade, drape, settleBlock, settleObjects, bounds, datum } from './terrain.js';
+import {places} from './places.js';
+import { districtTerrain } from './district-terrain.js';
 import { optics } from './optics.js';
-import { horizon } from './horizon.js';
+import { district, contains, housing } from './neighbourhood.js';
 import { FlatPaint } from '../../src/road/flat-paint.js';
 import { crossingBars, roadMaterials } from './markings.js';
 import { planting, lights } from './planting.js';
@@ -13,7 +17,8 @@ import { unpack } from '../../src/data.js';
 import { Streets } from '../../src/streets.js';
 import { archive, doorway } from './room.js';
 import { fronts, shops25 } from './fronts.js';
-import { quality } from './quality.js';
+import { quality, profiles } from './quality.js';
+import { inspector } from './inspector.js';
 import { daylight, paving, townHeights } from './daylight.js';
 import { signals } from './signals.js';
 import { boulevard } from './boulevard.js';
@@ -35,30 +40,35 @@ const renderer = new T.WebGLRenderer({canvas:display,context,antialias:true});
 document.body.prepend(renderer.domElement);
 
 renderer.setClearColor(0xe4ebe8);
-const scene = new T.Scene(), camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 4000);
+const scene = new T.Scene(), camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 16000);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.maxPolarAngle = Math.PI * .46;
-controls.minZoom = .65;
-controls.maxZoom = 8;
+controls.minZoom = .065;
+controls.maxZoom = 24;
+controls.screenSpacePanning=false;
+controls.zoomToCursor=true;
 const sun = new T.DirectionalLight(0xfff5dd, 2.2);
 sun.position.set(-450, 700, 300);
 const film=optics(renderer,sun);
 scene.add(sun, new T.HemisphereLight(0xd8ebff, 0xe7cdb5, 1.65));
 
 const half = data.side / 2;
-// Clip the display only. Preserve complete cadastral polygons in the source.
-renderer.clippingPlanes = [[1,0],[-1,0],[0,1],[0,-1]].map(([x,z]) =>
-  new T.Plane(new T.Vector3(x,0,z),half));
-const plane = new T.Mesh(new T.PlaneGeometry(data.side, data.side), new T.MeshLambertMaterial({color:0xf9f7ee}));
+const sources3D=new Map();
+const houses=housing(scene,sources3D);
+const plane = new T.Mesh(new T.PlaneGeometry(data.side, data.side,data.side/8,data.side/8), new T.MeshLambertMaterial({color:0xf9f7ee}));
 // Separate the base from the street even with a 16-bit depth buffer
 // and the long orthographic clipping range used by the map.
 plane.position.y = -.15;
 plane.rotation.x = -Math.PI / 2;
 scene.add(plane);
+plane.receiveShadow=true;
+drape(plane);
 const roads = new T.Group(), blocks = new T.Group();
 scene.add(roads, blocks);
 const decode = raw => unpack([new TextEncoder().encode(raw)],'canaveral');
-const streetPack = await decode(data.streets);
+const area=await district(data.district);
+delete data.district;
+const streetPack = await decode(area.streets);
 const streets = new Streets(streetPack, streetPack.head);
 const materials = [0x93c8c0,0x4c9f99,0x246e77].map(color => new T.MeshLambertMaterial({color}));
 const surfaces = [[2,0x596568],[6,0xc0bbb3],[10,0xaac7a0],[14,0xd1bb93]];
@@ -72,7 +82,23 @@ const heights=townHeights(data.side);
 const groundMaterials=new Map(surfaces.map(([layer,color])=>[layer,layer!==10?pavement(layer):new T.MeshLambertMaterial({color,side:T.DoubleSide})]));
 const mapSurfaces=new Map(surfaces.map(([layer,color])=>[layer,
   new T.MeshLambertMaterial({color,side:T.DoubleSide})]));
-const crossings = new Map();
+const crossings = new Map(),allCrossings=[],kerbTiles=[];
+function nearbyKerbs(p){
+  for(const entry of kerbTiles){
+    const d=p?Math.hypot(Math.max(0,Math.abs(p.x-entry.x)-128),Math.max(0,Math.abs(p.z-entry.z)-128)):Infinity;
+    if(d<80&&!entry.mesh){
+      // Kerbs.mesh consumes L. Retain the source polylines for a return trip.
+      const k=Object.assign(new Kerbs(),entry.kerbs);
+      entry.mesh=k.mesh(curbMaterial,kerbHeight);
+      drape(entry.mesh);
+      roads.add(entry.mesh);
+    }else if(d>110&&entry.mesh){
+      roads.remove(entry.mesh);
+      entry.mesh.geometry.dispose();
+      entry.mesh=null;
+    }
+  }
+}
 const dress = fronts(), switchFronts = [], shopSigns = new T.Group();
 const shops = [];
 scene.add(shopSigns);
@@ -80,25 +106,27 @@ const trees = [], lamps = [];
 const paint=new FlatPaint();
 await loading.stage(4,'Construyendo calles y edificios…');
 let lastYield=performance.now();
-for (const [index,raw] of data.cells.entries()) {
+for (const [index,raw] of area.cells.entries()) {
   if(performance.now()-lastYield>70){
-    await loading.stage(4,'Construyendo el barrio · zona '+(index+1)+' de '+data.cells.length);
+    await loading.stage(4,'Construyendo el barrio · zona '+(index+1)+' de '+area.cells.length);
     lastYield=performance.now();
   }
   const cell=await decode(raw);
+  area.cells[index]=null;
+  const batch=houses.cell();
   const {head, get, lines}=cell;
   const junctions=crossOf(cell);
   const ramps=rampTiles(junctions,head);
-  for(const crossing of junctions)if(!crossing.far){
+  for(const crossing of junctions)if(!crossing.far&&Math.max(Math.abs(crossing.x),Math.abs(crossing.z))<half){
     for(const side of crossing.side)if(side && side.room>=1.15)tactileSides.push(side);
   }
   const drops=tile=>ramps.get(tile[0]+','+tile[1]);
-  const kerbs=new Kerbs(), edges=lines('kerb');
+  const edges=lines('kerb');
   for(const tile of head.tiles){
-    const cuts=drops(tile)||[];
+    const kerbs=new Kerbs(),cuts=drops(tile)||[];
     for(let i=tile[18];i<tile[18]+tile[19];i++)kerbs.add(edges.of(i),cuts);
+    if(kerbs.n)kerbTiles.push({x:(tile[0]+.5)*head.tile,z:(tile[1]+.5)*head.tile,kerbs});
   }
-  if(kerbs.n)roads.add(kerbs.mesh(curbMaterial,kerbHeight));
 
   shops.push(head.shops);
   const plot = get('plot');
@@ -144,48 +172,75 @@ for (const [index,raw] of data.cells.entries()) {
   }
   for(const crossing of junctions){
     const {x,z,a,w}=crossing;
-    crossings.set(x+','+z,[x,z,a,w]);
-    if(!crossing.far)crossingBars(paint,crossing);
+    if(Math.max(Math.abs(x),Math.abs(z))<half)crossings.set(x+','+z,[x,z,a,w]);
+    if(!crossing.far){crossingBars(paint,crossing);allCrossings.push({x,z,radius:w/2+3});}
   }
   const ring = lines('ring'), offsets = get('rings'), h = get('h'), mh = get('mh');
   for (let i=0; i<head.own; i++) {
+    const b=area.blocks[area.ids[get('gid')[i]]];
+    const paths=[];
     const shape = new T.Shape();
     for (let j=offsets[i]; j<offsets[i+1]; j++) {
       const path = j===offsets[i] ? shape : new T.Path();
       const p = ring.of(j);
+      paths.push(p);
       path.moveTo(p[0],-p[1]);
       for (let k=2; k<p.length; k+=2) path.lineTo(p[k],-p[k+1]);
       if (path !== shape) shape.holes.push(path);
       if (mh[i] < 2) for (let k=0, prev=p.length-2; k<p.length; prev=k,k+=2)
         streets.wall(p[prev],p[prev+1],p[k],p[k+1]);
     }
+    if(!b.pilot){batch.add(b,paths,h[i],mh[i],get('seed')[i],get('rh')[i]);continue;}
     heights.add(shape,h[i],mh[i]);
     const g = new T.ExtrudeGeometry(shape, {depth:h[i]-mh[i], bevelEnabled:false});
     g.rotateX(-Math.PI/2);
     const mesh = new T.Mesh(g,materials[h[i]<=10 ? 0 : h[i]<=20 ? 1 : 2]);
     mesh.position.y = mh[i];
     mesh.userData.height = h[i];
+    mesh.userData.plot = plot[i];
+    mesh.userData.blockAt=()=>b;
     switchFronts.push(dress(mesh,plot[i],ring.of(offsets[i])));
+    settleBlock(mesh);
     blocks.add(mesh);
   }
+  batch.finish();
 }
 
 roads.add(tactile(tactileSides));
 const traffic=signals(crossings.values(),streets);
 const plant=await planting(data.leafAtlas);
 const avenueFront=avenue(),commercialFront=shops25();
-shopSigns.add(imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavement));
-shopSigns.add(horizon(),traffic.group,delibesFront(shops,streets),commercialFront,avenueFront,
-  boulevard(streets,data.hatch,data.furniture,kerbHeight,plant,tactileSides,paint,roads,pathHeight));
+for(const [obj,label] of [
+  [plane,'Terreno'],[roads,'Vía'],[blocks,'Edificio'],
+  [shopSigns,'Entorno']
+])sources3D.set(obj,label);
+for(const [group,source] of [
+  [imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavement),'imperio.js'],
+  [traffic.group,'signals.js'],[delibesFront(shops,streets,roads),'delibes.js'],
+  [commercialFront,'fronts.js'],[avenueFront,'avenue.js'],
+  [boulevard(streets,data.hatch,data.furniture,kerbHeight,plant,tactileSides,paint,roads,pathHeight),'boulevard.js']
+]){
+  sources3D.set(group,source);
+  shopSigns.add(group);
+}
 await loading.stage(5,'Calculando la luz y las sombras…');
 heights.finish(shopSigns);
 // Drain the incremental builder once for the static pilot.
 const markings=new T.Group();
+sources3D.set(markings,'Marcas viales');
 const showMarkings=document.querySelector('#roads');
 roads.add(markings);
 for(const _ of paint.build(paintMaterial,mesh=>markings.add(mesh))){}
 plant(shopSigns,trees.map(({x,z,size})=>({x,z,y:pathHeight.height(x,z),scale:.86+size*.12})));
-lights(scene,lamps,pathHeight);
+const lightPosts=new T.Group();
+scene.add(lightPosts);
+lights(lightPosts,lamps,pathHeight);
+sources3D.set(lightPosts,'planting.js');
+for(const group of [lightPosts,shopSigns,blocks])settleObjects(group);
+roads.traverse(obj=>{if(obj.isMesh&&!obj.isInstancedMesh)drape(obj);});
+roads.updateMatrixWorld(true);
+roads.traverse(obj=>{if(obj.isInstancedMesh)settleObjects(obj);});
+const walkHeight=(x,z)=>grade(x,z)+pathHeight.height(x,z);
 // Keep the master transforms and palette, omit tiny trim, animated props
 // and street shaders. The site crane already lives in the cadastral layer.
 const overview=new T.Group();
@@ -200,6 +255,8 @@ shopSigns.traverse(obj=>{
   }
   if(!indices.length)return;
   const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),indices.length);
+  batch.userData.sourceIndices=indices;
+  sources3D.set(batch,obj);
   indices.forEach((i,j)=>{
     obj.getMatrixAt(i,matrix);
     batch.setMatrixAt(j,matrix.premultiply(obj.matrixWorld));
@@ -211,9 +268,46 @@ shopSigns.traverse(obj=>{
 scene.add(overview);
 const setDaylight=daylight(renderer,scene,sun,roads);
 const graphics=quality(scene,renderer,setDaylight);
+const roadBounds=roads.children.filter(m=>m.userData.layer).map(m=>{
+  m.geometry.computeBoundingBox();
+  return [m,m.geometry.boundingBox];
+});
 const canvas = renderer.domElement;
-const start = new T.Vector3(data.start.x, 0, data.start.z);
-const archiveExit = new T.Vector3(data.archiveExit.x,0,data.archiveExit.z);
+const inspect=inspector(canvas,sources3D,()=>{
+  stopInput();
+  if(!walking)draw();
+});
+sources3D.blockAt=({point})=>area.blocks.find(b=>b.pilot&&contains(b.outline,point.x,point.z));
+const clearTouches=mapTouch(canvas,camera,controls,bounds);
+const reliefScene=new T.Scene();
+const reliefButton=document.querySelector('#relief');
+const [west,north,east,south]=bounds;
+const spot=document.querySelector('#spot');
+let terrain,study=false,selectedGround,reliefMaterial;
+const land=new T.MeshLambertMaterial({color:0xb6c4a0,side:T.DoubleSide});
+function mapTerrain(active){
+  study=active;
+  selectedGround=null;
+  spot.hidden=true;
+  document.body.classList.toggle('relief',study);
+  reliefButton.setAttribute('aria-pressed',String(study));
+
+  if(!terrain){
+    terrain=districtTerrain(half);
+    reliefMaterial=terrain.material;
+    terrain.receiveShadow=true;
+    sources3D.set(terrain,'terrain.py');
+  }
+  (study?reliefScene:scene).add(terrain);
+  terrain.visible=true;
+  terrain.material=study?reliefMaterial:land;
+  reliefMaterial.uniforms.study.value=study;
+  terrain.geometry.setDrawRange(0,study?terrain.geometry.index.count:terrain.geometry.userData.exterior);
+  terrain.position.y=study?0:-.15;
+  terrain.userData.datum=datum-terrain.position.y;
+}
+const start = new T.Vector3(data.start.x, grade(data.start.x,data.start.z), data.start.z);
+const archiveExit = new T.Vector3(data.archiveExit.x,grade(data.archiveExit.x,data.archiveExit.z),data.archiveExit.z);
 const pin = document.querySelector('#pin');
 const locationDot=document.querySelector('#location');
 const go=document.querySelector('#go');
@@ -221,7 +315,7 @@ function jump(point,angle){
   inside=false;
   started=true;
   eye.position.copy(point);
-  eye.position.y=1.65+pathHeight.height(point.x,point.z);
+  eye.position.y=1.65+walkHeight(point.x,point.z);
   yaw=angle;
   pitch=.145;
   document.querySelector('#solar').open=false;
@@ -256,6 +350,7 @@ function sidewalk(name,front,u,v,side,angle){
     const test=p.clone();
     streets.resolve(test,.5);
     if(test.distanceTo(p)>.01)continue;
+    p.y=walkHeight(p.x,p.z);
     destination(name,p,angle);
     return;
   }
@@ -263,6 +358,9 @@ function sidewalk(name,front,u,v,side,angle){
 sidewalk('Pasaje · Delibes',avenueFront,-41.5,54,-1,Math.PI+.601);
 sidewalk('Edificio en obras',avenueFront,91,0,1,.601);
 sidewalk('Alto del Esparragal',avenueFront,-112,54,-1,Math.PI+.601);
+sidewalk('Imperio Argentina · Portal',avenueFront,-7,212,-1,.601);
+sidewalk('José Escobar y Saliente',avenueFront,55,174,1,.39-Math.PI/2);
+sidewalk('Paseo del Esparragal',avenueFront,-113,111,1,.601);
 sidewalk('Pasaje · Imperio Argentina',avenueFront,-41.5,194,1,.601);
 for(const front of [avenueFront,commercialFront])for(const {name,point} of front.userData.shops){
   if(name==='Ferrokey')continue;
@@ -274,6 +372,7 @@ const keys = new Set();
 const street = document.querySelector('#street');
 let walking = false, yaw, pitch, drag, last;
 const {frame:door, hinge} = doorway(scene,-91.91,-54.65,-.601);
+door.position.y=grade(door.position.x,door.position.z);
 let opening = 0;
 const prompt = document.querySelector('#action');
 const touch = matchMedia('(any-pointer: coarse)');
@@ -310,11 +409,16 @@ function stick(id) {
 }
 const move = stick('move'), look = stick('look');
 function stopInput() {
+  clearTouches();
   move.release();
   look.release();
   keys.clear();
   drag = null;
 }
+document.querySelector('#solar').addEventListener('toggle',()=>{
+  stopInput();
+  draw();
+});
 let room, inside = false, found = false;
 function action() {
   const p = eye.position;
@@ -331,7 +435,7 @@ function interact() {
   } else if (eye.position.z > 0) {
     inside = false;
     eye.position.copy(archiveExit);
-    eye.position.y = 1.65+pathHeight.height(archiveExit.x,archiveExit.z);
+    eye.position.y = 1.65+walkHeight(archiveExit.x,archiveExit.z);
     yaw = Math.PI+.601;
     pitch = 0;
   } else {
@@ -340,12 +444,26 @@ function interact() {
   }
 }
 prompt.onclick = interact;
+function focusMap(x,z,zoom){
+  const next=new T.Vector3(x,grade(x,z),z);
+  camera.position.sub(controls.target).add(next);
+  controls.target.copy(next);
+  camera.zoom=T.MathUtils.clamp(zoom,controls.minZoom,controls.maxZoom);
+  camera.updateProjectionMatrix();controls.update();draw();
+}
+document.querySelector('#whole').onclick=()=>{
+  reset(true);
+  focusMap((west+east)/2,(north+south)/2,Math.min(1.76*camera.right/(east-west),1.45*camera.top/(south-north)));
+};
+const destinations=places({area,streets,path:pathHeight,crossings:allCrossings,scene,sources:sources3D,jump,draw,focusMap});
 let frame, started = false;
-function walkMode(on,plan=false) {
+function walkMode(on,plan=false,relief=false) {
   cancelAnimationFrame(frame);
   walking = on;
-  // Finish the west-facing vista across Imperio Argentina outside the walkable square.
-  renderer.clippingPlanes[0].constant=half+(on?75:0);
+  mapTerrain(relief);
+  destinations.mode(on,study);
+  if(!on){nearbyKerbs(null);for(const [surface] of roadBounds)surface.visible=true;}
+  houses.update(eye.position,on,plan);
   renderer.setClearColor(on ? 0xb9dbef : 0xe4ebe8);
   film.reset();
   graphics.mode(on);
@@ -361,7 +479,8 @@ function walkMode(on,plan=false) {
   markings.visible=on || showMarkings.checked;
   overview.visible=!on && !plan;
   document.querySelector('#heights').hidden=!plan;
-  document.querySelector('#info').textContent=plan?'Selecciona un volumen':'Pulsa un destino para ir a pie';
+  document.querySelector('#info').textContent=study?'Pulsa el terreno para ver su cota':
+    plan?'Selecciona un volumen':'Pulsa un destino para ir a pie';
   shopSigns.visible = on;
   for (const change of switchFronts) change(!plan);
   controls.enabled = !on;
@@ -372,7 +491,7 @@ function walkMode(on,plan=false) {
   if (!on) return;
   if (!started) {
     eye.position.copy(start);
-    eye.position.y = 1.65+pathHeight.height(start.x,start.z);
+    eye.position.y = 1.65+walkHeight(start.x,start.z);
     yaw = data.start.yaw;
     pitch = .145;
     started = true;
@@ -382,6 +501,7 @@ function walkMode(on,plan=false) {
 }
 function step(now) {
   if (!walking) return;
+  if(inspect.open){last=now;frame=requestAnimationFrame(step);return;}
   if (!inside) traffic.update(now);
   if (opening) {
     const t = T.MathUtils.clamp((now-opening)/450,0,1);
@@ -411,6 +531,7 @@ function step(now) {
   const boost = T.MathUtils.smoothstep(strength,.5,1);
   const speed = (3.5+3.5*boost)*dt/Math.max(1,strength);
   const s = Math.sin(yaw), c = Math.cos(yaw), p = eye.position;
+  const oldX=p.x,oldZ=p.z;
   p.x += (s*forward+c*side)*speed;
   p.z += (-c*forward+s*side)*speed;
   if (inside) {
@@ -419,8 +540,12 @@ function step(now) {
     room.star.rotation.y = now*.002;
   } else {
     streets.resolve(p,.35);
-    p.clampScalar(-half+1,half-1);
-    p.y=T.MathUtils.damp(p.y,1.65+pathHeight.height(p.x,p.z),22,dt);
+    if(!contains(area.edge,p.x,p.z)){p.x=oldX;p.z=oldZ;}
+    houses.update(p,true,false);
+    for(const [surface,box] of roadBounds)surface.visible=box.distanceToPoint(p)<385;
+    nearbyKerbs(p);
+    destinations.walk(p);
+    p.y=T.MathUtils.damp(p.y,1.65+walkHeight(p.x,p.z),22,dt);
   }
   eye.rotation.set(pitch,-yaw,0,'YXZ');
   const address = streets.where(p.x,p.z,s,-c);
@@ -435,9 +560,11 @@ function step(now) {
   else graphics.update(now,eye.position,eye);
   if(inside){film.reset();renderer.render(room.scene,eye);}
   else film.draw(scene,eye,graphics.index);
+  inspect.frame(inside?room.scene:scene,eye,renderer.clippingPlanes,inside?'Archivo':'Paseo',profiles[graphics.index].name);
   frame = requestAnimationFrame(step);
 }
 window.addEventListener('keydown', e => {
+  if(inspect.open)return;
   if (!walking || e.target.matches?.("input,select")) return;
   if (e.code === 'KeyE' && !e.repeat) interact();
   if (e.code === 'Escape') reset(false,true);
@@ -460,12 +587,18 @@ canvas.addEventListener('lostpointercapture', () => drag = null);
 document.querySelector('#walk').onclick = () => walking ? reset(false,true) : walkMode(true);
 function mapPosition(){
   if(inside)return archiveExit;
-  return started ? eye.position.clone().setY(0) : start;
+  return started ? eye.position.clone().setY(walkHeight(eye.position.x,eye.position.z)) : start;
 }
 let preparing=true;
 function draw() {
   if (walking || preparing) return;
-  renderer.render(scene,camera);
+  const active=study?reliefScene:scene;
+  if(!study){
+    const radius=Math.min(4500,Math.hypot(camera.right,camera.top)/camera.zoom);
+    setDaylight.follow(controls.target,radius+64);
+  }
+  renderer.render(active,camera);
+  inspect.frame(active,camera,renderer.clippingPlanes,study?'Relieve':'Mapa',profiles[graphics.index].name);
   const w=canvas.clientWidth,h=canvas.clientHeight;
   function project(point,el){
     const p=point.clone().project(camera);
@@ -474,10 +607,15 @@ function draw() {
     el.style.top=y+'px';
     return {x,y};
   }
+  if(study){
+    if(selectedGround)project(selectedGround,spot);
+    return;
+  }
   const origin=project(start,pin);
   const here=project(mapPosition(),locationDot);
   locationDot.hidden=!started;
-  pin.hidden=started && Math.abs(origin.x-here.x)<103 && here.y<origin.y-2 && here.y>origin.y-49;
+  destinations.map(camera);
+  pin.hidden=camera.zoom<.6 || (started && Math.abs(origin.x-here.x)<103 && here.y<origin.y-2 && here.y>origin.y-49);
   const panels=['#legend','#graphics','#tools','nav','header'].map(selector=>
     document.querySelector(selector).getBoundingClientRect()).filter(r=>r.width);
   const occupied=started?[{...here,width:22}]:[];
@@ -506,17 +644,25 @@ function resize() {
   renderer.setSize(w,h,false);
   draw();
 }
-function reset(plan, focus = false) {
-  walkMode(false,plan);
+function reset(plan, focus = false,relief=false) {
+  walkMode(false,plan,relief);
   controls.target.set(0,0,0);
   if (focus) controls.target.copy(mapPosition());
-  camera.position.set(plan ? -trueNorth[0]*.01 : -165, 680, plan ? -trueNorth[2]*.01 : 825).add(controls.target);
+  if(study)controls.target.set((west+east)/2,-28,(north+south)/2);
+  camera.position.set(plan ? -trueNorth[0]*.01 : -165, 680, plan ? -trueNorth[2]*.01 : 825)
+    .setLength(8000).add(controls.target);
   camera.zoom = focus ? 3.8 : plan ? 1.12 : innerWidth > 900 ? 1.32 : 1.08;
+  if(study){
+    camera.position.copy(controls.target).add(new T.Vector3(0,7400,3000));
+    camera.zoom=Math.max(controls.minZoom,Math.min(
+      1.82*camera.right/(east-west),1.25*camera.top/(south-north)));
+  }
   camera.updateProjectionMatrix();
   controls.update();
   draw();
 }
 controls.addEventListener('change',draw);
+reliefButton.onclick=()=>reset(false,study,!study);
 document.querySelector('#start').onclick = () => {
   started = inside = false;
   reset(false,true);
@@ -538,22 +684,35 @@ document.querySelector('#plan').onclick = () => reset(true);
 document.querySelector('#quality').addEventListener('change',draw);
 showMarkings.onchange = () => {markings.visible=walking || showMarkings.checked; draw();};
 const ray = new T.Raycaster();
+let pressed;
+window.addEventListener('pointerdown',e=>{if(e.target===canvas)pressed=[e.clientX,e.clientY];},true);
 canvas.addEventListener('click', e => {
-  if (walking) return;
+  if(inside||inspect.open||(!study&&document.querySelector('#solar').open)||e.shiftKey||!pressed||Math.hypot(e.clientX-pressed[0],e.clientY-pressed[1])>6)return;
   const rect=canvas.getBoundingClientRect();
-  ray.setFromCamera(new T.Vector2(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height),camera);
-  const hit = ray.intersectObjects(blocks.children,false).find(({point}) =>
-    Math.abs(point.x) <= half && Math.abs(point.z) <= half);
+  ray.setFromCamera(new T.Vector2(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height),walking?eye:camera);
   const info = document.querySelector('#info');
-  if (!hit) {info.textContent = 'Selecciona un volumen'; return;}
-  info.textContent = 'Altura estimada · '+hit.object.userData.height.toFixed(1)+' m';
+  if(study){
+    const hit=ray.intersectObject(terrain,false)[0];
+    selectedGround=hit?.point;
+    spot.hidden=!hit;
+    info.textContent=hit?'Cota aproximada · '+(datum+hit.point.y).toFixed(1).replace('.',',')+' m':'Fuera del barrio';
+    draw();
+    return;
+  }
+  destinations.select(ray,e,[...blocks.children,...houses.meshes(),plane,terrain]);
 });
 await loading.stage(6,'Dibujando la primera vista…');
 resize();
+let clockFrame;
 clock(state=>{
-  setDaylight.time(state);
-  film.reset();
-  draw();
+  const renderTime=()=>{
+    setDaylight.time(state);
+    film.reset();
+    draw();
+  };
+  cancelAnimationFrame(clockFrame);
+  if(preparing)renderTime();
+  else clockFrame=requestAnimationFrame(renderTime);
 });
 const firstWalk=matchMedia('(pointer: coarse)').matches;
 if(firstWalk)walkMode(true);

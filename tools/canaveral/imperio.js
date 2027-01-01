@@ -1,4 +1,6 @@
+import { escobarEnd, imperioBase, altoFront } from './cross-streets.js';
 import { stripedWing } from './striped-wing.js';
+import { gradeBoxes } from './terrain.js';
 import * as T from 'three';
 import { facadeBatch } from './daylight.js';
 import { paint } from './fronts.js';
@@ -21,7 +23,10 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
   const chalk=0xf6f4ee, coal=0x47474c, ink=0x252930, cream=0xf3e7cc;
   const steel=0x939799, yellow=0xf6af28, clay=0xc18a60;
   const parts=[];
+  const retaining=gradeBoxes(path);
   function box(x,y,z,w,h,d,c,turn=0,role=false){
+    if(!role && y+h/2<2.8 && Math.max(w,d)>2)
+      return retaining.add(x,y,z,w,h,d,c,turn);
     parts.push({x,y,z,w,h,d,c,turn,role});
   }
   function finish(parent){
@@ -101,12 +106,15 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
   for(const [x,side] of [[-59,1],[-103,-1]]){
     mass(x,124.5,16,45,cream);
     const f=elevation(x+8*side,124.5,-side*Math.PI/2);
-    f(0,2.05,.08,44.9,4.1,.18,coal);
-    for(let i=0;i<5;i++){
-      const y=5.8+i*2.99;
-      for(let j=0;j<14;j++){
-        const u=(j-6.5)*3.08;
-        opening(f,u,y,3*i+5*j,[1,5,8,12].includes(j));
+    if(side<0)altoFront(f,opening,cream,coal,ink);
+    else {
+      f(0,2.05,.08,44.9,4.1,.18,coal);
+      for(let i=0;i<5;i++){
+        const y=5.8+i*2.99;
+        for(let j=0;j<14;j++){
+          const u=(j-6.5)*3.08;
+          opening(f,u,y,3*i+5*j,[1,5,8,12].includes(j));
+        }
       }
     }
     for(const s of [-1,1]){
@@ -128,26 +136,40 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
       const z=ochre?224.5:181;
       const color=ochre?clay:chalk;
       mass(x,z,59,ochre?23:26,color,ochre?22.5:19.5);
+      if(!ochre && side>0){
+        escobarEnd(elevation(27.5,z,-Math.PI/2),opening,ink,coal,chalk);
+        wall(28.39,168,28.39,194);
+      }
       const end=elevation(x-side*29.5,z,side*Math.PI/2);
       const front=elevation(x,z+(ochre?-11.5:13),ochre?0:Math.PI);
       const back=elevation(x,z+(ochre?11.5:-13),ochre?Math.PI:0);
       for(let i=0;i<(ochre?6:5);i++){
         const y=5.75+i*3;
         for(const face of [front,back]){
-          face(0,y,.045,54,1.45,.1,coal);
-          for(let j=0;j<17;j++)opening(face,(j-8)*3.18,y,i*3+j,!ochre && j%5===2,.1);
+          const whiteFront=!ochre && face===front;
+          face(0,y,.045,54,1.45,.1,whiteFront?0x88898b:coal);
+          for(let j=0;j<17;j++){
+            const bay=whiteFront?[1,7,8,14].includes(j) && i>0:!ochre && j%5===2;
+            opening(face,(j-8)*3.18,y,i*3+j,bay,.1);
+          }
         }
         if(ochre)end(0,y,.035,20,1.45,.08,coal);
         for(const u of [-9,-5,-1.45,1.45,5,9])opening(end,u,y,Math.round(i+u+10),!ochre && Math.abs(u)===5,.11);
         if(!ochre)for(let k=0;k<8;k++)end(0,y-1+k*.16,.4,5,.048,.12,ink);
       }
-      front(0,2,.08,55,3.92,.17,ochre?clay:coal);
-      for(let j=-6;j<=6;j++)front(j*4,1.92,.2,3.56,3.6,.14,ink);
+      imperioBase(front,ochre,side*6,ink,coal,chalk,clay);
+      const boundary=ochre?212.6:195.04;
+      wall(x-29.5,boundary,x+29.5,boundary);
+      // The former blank return at the far end of the ochre wing.
+      if(ochre){
+        const outer=elevation(x+side*29.5,z,-side*Math.PI/2);
+        for(let i=0;i<5;i++){
+          outer(0,5.75+i*3,.04,19,1.45,.1,coal);
+          for(let j=-2;j<=2;j++)opening(outer,j*3.65,5.75+i*3,j+3+i,false,.12);
+        }
+      }
     }
   }
-  // Extend the visual ground under the western skyline, below the surveyed road.
-  box(-80,-.13,199,120,.2,89,0xb7b2a7);
-  box(-80,-.016,203,120,.02,11.4,0x596568);
   // Gates, privacy screens and low walls. Keep the route clear end to end.
   const braceMaterial=new T.MeshStandardMaterial({color:ink});
   const braceGeometry=new T.BoxGeometry(.07,.08,Math.hypot(3.8,1.73));
@@ -250,7 +272,20 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
   sign(-46.43,2.1,81,5.6,.68,Math.PI/2,'AVENIDA MIGUEL DELIBES 30 a 44','#eadab7','#65594c');
   for(let i=0;i<80;i++)box(-47+i*.138,1.33,212.6,.06,2.55,.09,ink);
   for(const y of [.25,2.55])box(-41.5,y,212.6,11.1,.12,.12,ink);
-  wall(-47,212.6,-36,212.6);
+  for(const x of [-49.25,-33.75]){
+    box(x,.52,212.6,4.52,1.04,.36,clay);
+    for(let i=-11;i<=11;i++)box(x+i*.19,1.91,212.6,.083,1.82,.14,ink);
+    box(x,2.8,212.6,4.52,.1,.16,ink);
+  }
+  for(const x of [-47,-44,-41,-38,-36])box(x,1.42,212.6,.14,2.84,.18,ink);
+  const noEntry=new T.Mesh(new T.CircleGeometry(.33,32),paint(128,128,(ctx,rect)=>{
+    rect('#b1241f',0,0,128,128);
+    rect('#fff',15,51,98,26);
+  }));
+  noEntry.rotation.y=Math.PI;
+  noEntry.position.set(-40,2.08,212.45);
+  root.add(noEntry);
+  wall(-51.5,212.6,-31.5,212.6);
 
   // 28–34. Esparragal promenade, projecting service cupboards and bus stop.
   surface(-113,134,4,112,ground,pavement('path'));
@@ -341,5 +376,6 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
   box(101,30,-16,.056,6.6,.056,ink);
   box(101,26.6,-16,.49,.5,.5,yellow);
   finish(site);
+  retaining.finish();
   return root;
 }

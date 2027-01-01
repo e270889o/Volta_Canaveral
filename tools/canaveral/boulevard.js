@@ -6,6 +6,7 @@ import { kinds as roadSymbols } from '../../src/road/decals/words.js';
 import { paint as texture } from './fronts.js';
 import { DROP } from '../../src/road/kerb.js';
 import { westBank } from './west-bank.js';
+import { gradeBoxes } from './terrain.js';
 import * as T from 'three';
 
 // Approximate dressing between the two crossings of Miguel Delibes.
@@ -270,11 +271,29 @@ export function boulevard(streets,hatch,furniture,kerbHeight,plant,tactileSides,
     trees.push({x,y:kerbHeight+.019,z,scale});
     wall(x,z,.22,.22);
   }
-  for(const x of [-73,-65,-57,-49,-34,-26,-18,-10]){
+  for(const x of [-73,-65,-57,-49,-34,-26,-18,-12]){
     for(const z of [196.55,209.6]){
       trees.push({x,y:kerbHeight,z,scale:.64+.09*Math.sin(x)});
       wall(x,z,.2,.2);
     }
+  }
+  // The park walk runs parallel to Alto. Keep the gaps to the footpath.
+  for(const z of [84,89,94,99,104,116,121,126,131,136]){
+    hedges.push({x:-120,y:kerbHeight,z,turn:true});
+  }
+  for(const z of [88,97,105,117,129]){
+    trees.push({x:-117,y:kerbHeight,z,scale:.82+.1*Math.sin(z)});
+    wall(-117,z,.22,.22);
+  }
+  for(const x of [-2,6,14,22]){
+    for(const z of [196.55,209.6]){
+      trees.push({x,y:kerbHeight,z,scale:.74});
+      wall(x,z,.2,.2);
+    }
+  }
+  for(const z of [110,120,130,140,151,161,171,181]){
+    trees.push({x:54,y:kerbHeight,z,scale:.68});
+    wall(54,z,.2,.2);
   }
   treeBeds(group,trees,box);
   plant(group,trees,hedges);
@@ -328,7 +347,7 @@ export function boulevard(streets,hatch,furniture,kerbHeight,plant,tactileSides,
   // Stationary cars, with no identifying plates.
   const colors=[0x398ac0,0x3e454c,0xa73732,0xd5d4cb,0x667783];
   for(const z of [198.45,207.6]){
-    for(const [i,x] of [-71,-65,-59,-53,-31,-25,-19,-13,-7,0].entries()){
+    for(const [i,x] of [-71,-65,-59,-53,-31,-25,-19,-13,-7,0,6,12,18].entries()){
       cars.push({x,z,color:colors[(i+(z<200?2:0))%5]});
       wall(x,z,4.22,1.8);
     }
@@ -373,7 +392,14 @@ export function boulevard(streets,hatch,furniture,kerbHeight,plant,tactileSides,
   }
   const placements=[seats,bins,posts,[stop],[stop]];
   furniture.forEach((packs,i)=>packs.forEach((pack,level)=>place(pack,level,placements[i],i===4?glass:finish)));
-  batch(solids,new T.BoxGeometry());
+  const edging=gradeBoxes(surfaces);
+  batch(solids.filter(part=>{
+    const [,y,,w,h,d]=part;
+    if(y+h/2>2.8 || Math.max(w,d)<2)return true;
+    edging.add(...part);
+    return false;
+  }),new T.BoxGeometry());
+  edging.finish();
   // White compact in photos 010, 011 and 018, clear of the pedestrian gate.
   cars.push({x:-37.72,z:120.6,y:kerbHeight+.03,angle:0,color:0xe9e9e3});
   wall(-37.72,120.6,1.85,4.14);

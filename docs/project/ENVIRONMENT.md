@@ -2,7 +2,7 @@
 
 [Proyecto](../../PROJECT.md) · [Mediciones](PERFORMANCE.md)
 
-Windows x64. La carpeta work y node_modules están ignoradas por Git. En este equipo se instaló un runtime local de Node 22.24.0 y npm 10.9.11, sin sustituir Node 26 del sistema. El entorno de geografía usa Python 3.12.10. Chrome está instalado. OpenCode Desktop incluye un CLI cuya versión declarada es 2.7.0. Queda por comprobar su lectura del proyecto.
+Windows x64. La carpeta work y node_modules están ignoradas por Git. En este equipo se instaló un runtime local de Node 22.24.0 y npm 10.9.11, sin sustituir Node 26 del sistema. El entorno de geografía usa Python 3.12.10. Chrome está instalado. OpenCode Desktop incluye un CLI cuya versión declarada es 2.7.0. Su lectura del proyecto quedó comprobada el 30 de diciembre de 2026 (P0-03).
 
 ## En cada terminal PowerShell
 

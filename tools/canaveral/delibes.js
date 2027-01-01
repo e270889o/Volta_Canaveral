@@ -1,10 +1,11 @@
 import { facadeBatch } from './daylight.js';
 import * as T from 'three';
 import { groundFloor } from './market.js';
+import { gradeBoxes } from './terrain.js';
 
 // Local axes along the cadastral frontage and towards the courtyard.
 // The shell behind the frontage still provides the roofs and collision walls.
-export function delibesFront(cells,streets) {
+export function delibesFront(cells,streets,roads) {
   const origin = new T.Vector3(-92.79,0,-53.374);
   const angle = -.601;
   // Project the mapped shop onto the nearest storefront bay.
@@ -164,8 +165,13 @@ export function delibesFront(cells,streets) {
     }
   }
   // Low masonry and open railing, kept clear of the pedestrian corridor.
+  const railGroup=new T.Group();
+  railGroup.position.copy(origin);
+  railGroup.rotation.y=angle;
+  roads.add(railGroup);
+  const rails=gradeBoxes(railGroup);
   const rail=(x,z,length,alongZ)=>{
-    const bar=(offset,y,w,h,d,color)=>box(x+(alongZ?0:offset),y,z+(alongZ?offset:0),
+    const bar=(offset,y,w,h,d,color)=>rails.add(x-2.2+(alongZ?0:offset),y,z+(alongZ?offset:0),
       alongZ?d:w,h,alongZ?w:d,color);
     bar(0,.52,length,.81,.24,white);
     for(const y of [.94,2.12])bar(0,y,length,.065,.18,frame);
@@ -180,6 +186,7 @@ export function delibesFront(cells,streets) {
   rail(-31.8,55.28,4.4,false);
   rail(-34,65.78,21,true);
   rail(-31.8,76.28,4.4,false);
+  rails.finish();
   const mesh=facadeBatch(parts.map(p=>p.color),i=>parts[i].role);
   const matrix=new T.Matrix4();
   parts.forEach(({x,y,z,w,h,d,color,turn},i)=>{

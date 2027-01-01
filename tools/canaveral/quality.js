@@ -17,6 +17,8 @@ function prepare(mesh) {
   const colors=mesh.instanceColor?.array.slice();
   const panes=mesh.geometry.getAttribute('pane'), glass=panes?.array.slice();
   const positions=[], active=new Int8Array(n).fill(-1);
+  // The slot sent to the GPU changes as the camera moves.
+  const source=mesh.userData.sourceIndices=Uint32Array.from({length:n},(_,i)=>i);
   const matrix=new T.Matrix4();
   mesh.computeBoundingSphere();
   for(let i=0;i<n;i++){
@@ -59,6 +61,7 @@ function prepare(mesh) {
     if(!changed) return;
     let count=0;
     for(let i=0;i<n;i++) if(active[i]){
+      source[count]=i;
       mesh.instanceMatrix.array.set(matrices.subarray(i*16,i*16+16),count*16);
       if(colors)mesh.instanceColor.array.set(colors.subarray(i*3,i*3+3),count*3);
       if(glass)panes.array[count]=glass[i];
@@ -81,7 +84,8 @@ export function quality(group,renderer,setDaylight) {
   const origin=new T.Vector3(Infinity,0,Infinity);
   const frustum=new T.Frustum(),current=new T.Matrix4(),previousView=new T.Matrix4();
   let filtered=false;
-  try {select.value=localStorage.getItem(key)||'3';} catch {}
+  const mobile=globalThis.matchMedia?.('(pointer: coarse)').matches;
+  try {select.value=localStorage.getItem(key)||(mobile?'auto':'3');} catch {}
   if(select.selectedIndex<0)select.value='3';
   const show=()=>{status.textContent=profiles[index].name+(lastFPS?' · '+lastFPS+' FPS':'');};
   function reset(){
@@ -91,13 +95,13 @@ export function quality(group,renderer,setDaylight) {
     const profile=profiles[index];
     const ratio=Math.min(devicePixelRatio,profile.ratio);
     if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
-    setDaylight(walking,profile.shadow);
+    setDaylight(walking,!walking&&select.value==='auto'?Math.max(1024,profile.shadow):profile.shadow);
     origin.x=Infinity;
     reset();
     show();
   }
   function choose(){
-    index=select.value==='auto'?3:Number(select.value);
+    index=select.value==='auto'?(mobile?1:3):Number(select.value);
     lastFPS=0;
     apply();
   }

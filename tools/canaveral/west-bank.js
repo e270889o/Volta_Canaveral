@@ -2,8 +2,7 @@ import * as T from 'three';
 import { hash } from '../../src/data.js';
 import { paint } from './fronts.js';
 
-// Fenced embankment across the junction. The slope is a visual estimate
-// from the October view, not a city-wide change of terrain datum.
+// The MDT now supplies the embankment. Only add the planted surface.
 export function westBank(surfaces,group,wire,box,wall,pathHeight){
   const width=69,depth=46,cx=-192.5,cz=-24;
   const ground=new T.PlaneGeometry(width,depth,69,46).rotateX(-Math.PI/2).translate(cx,0,cz);
@@ -13,7 +12,7 @@ export function westBank(surfaces,group,wire,box,wall,pathHeight){
     const x=pos.getX(i),z=pos.getZ(i);
     const edge=Math.min(width/2-Math.abs(x-cx),depth/2-Math.abs(z-cz));
     const crest=T.MathUtils.smoothstep(edge,0,16);
-    const y=.142+crest*(6.4+.68*Math.sin(x*.31)+.33*Math.cos(z*.44)+hash(i,8)*.21);
+    const y=.142+crest*hash(i,8)*.035;
     pos.setY(i,y);
     const color=dry.clone().lerp(grass,hash(i,32)*.65).multiplyScalar(.78+hash(i,54)*.35);
     colors.push(color.r,color.g,color.b);
@@ -50,7 +49,7 @@ export function westBank(surfaces,group,wire,box,wall,pathHeight){
     const panel=new T.Mesh(new T.PlaneGeometry(42,1.57),fence);
     panel.position.set(x,.94,z);
     panel.rotation.y=side?Math.PI/2:0;
-    group.add(panel);
+    surfaces.add(panel);
     wall(x,z,side?.06:42,side?42:.06);
     for(let i=-21;i<=21;i+=3){
       box(x+(side?0:i),.99,z+(side?i:0),.052,1.78,.052,0x737576);

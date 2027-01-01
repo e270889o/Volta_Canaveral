@@ -1,10 +1,34 @@
-# El Cañaveral · piloto 01
+# El Cañaveral · barrio completo
 
-Abrir work/canaveral/index.html en Chrome con WebGL 2. Es un visor local autónomo. Arrastrar para girar, usar rueda o pellizco para ampliar y pulsar un bloque para ver sus plantas. Plano ↑ N restablece la vista cenital orientada al norte. Los archivos generados permanecen fuera de Git.
+## Paseo municipal · P3-61
+
+El [visor local](../../tools/canaveral/preview.mjs) conserva el inicio en Ferrokey y los 20 destinos. En Mapa abre **Bloques y cruces → Ver todo el barrio**. Pulsa una agrupación para acercarte, un distintivo para consultar el bloque, un signo + para seleccionar un cruce o el suelo para encontrar una acera. **Ir a pie** solo aparece si se encuentra un destino dentro del barrio y libre de colisiones. El buscador admite términos sin tildes y combina fragmentos de las calles del cruce.
+
+Las marcas fotográficas se pueden ocultar o filtrar con independencia de las marcas viales. El panel solar las oculta temporalmente. En el paseo toca una baldosa o un edificio genérico para consultar su ficha. La cámara naranja indica genérico, el círculo azul a medias indica parcial y la marca verde indica fotográfico. Solo se reconoce una cara si consta la recreación en [neighbourhood.js](../../tools/canaveral/neighbourhood.js). El inspector muestra las fuentes registradas. Ningún bloque se considera completamente fotográfico por ahora.
+
+El distrito se reconstruye desde la extracción OSM y el [atlas](ATLAS.md) locales con Node 22 en PATH y el entorno geográfico de Python.
+
+```powershell
+work/geo/Scripts/python.exe tools/canaveral/district.py
+npm.cmd run build:canaveral
+node --test tools/canaveral/*.test.js
+```
+
+Con las cachés de extracción vigentes se puede añadir `--reuse`. La compilación normal solo requiere el paquete comprimido [district.json](../../tools/canaveral/data/district.json). El resultado autónomo queda en `work/pages/index.html`. La extracción municipal usa 71 celdas de Volta, independientes de los 65 sectores del atlas. Cada ID combina referencia y centroide UTM redondeado. Un cambio de geometría puede exigir reasignar una revisión. El visor detecta referencias revisadas huérfanas.
+
+El modelo aproxima alturas, cubiertas, materiales y huecos. Las sombras sirven de orientación. El viario no garantiza accesibilidad real ni reproduce todas las obras o pasos a distinto nivel. Las ubicaciones de las baldosas se buscan junto a la fachada, evitando rampas y obstáculos conocidos. Quedan 51 bloques sin ubicación segura en esta versión. Los apartados históricos que describen un recorte de 512 m corresponden al piloto original.
+
+## Piloto 01
+
+En **Mapa → Relieve** se ve [todo el barrio](ATLAS.md) sin los edificios. Pulsa un punto para marcar su cota aproximada. Los gestos de desplazamiento, ampliación e inclinación y el inspector siguen disponibles. Pulsa de nuevo Relieve para volver al entorno del paseo. La iluminación topográfica es fija. Para estudiar sombras usa Vista 3D.
+
+Abrir work/canaveral/index.html en Chrome con WebGL 2. En Mapa, arrastrar con un dedo para mover, separar o juntar dos dedos para ampliar o reducir, girarlos para rotar y deslizarlos en paralelo hacia arriba o abajo para inclinar. Con ratón, arrastrar para girar, usar el botón derecho para desplazar y la rueda para ampliar. Plano ↑ N restablece la vista cenital orientada al norte. Pulsar un volumen muestra su altura estimada.
+
+Pulsar la hora para despejar la vista y ajustar fecha y hora de Madrid. Ahora recupera la hora del dispositivo. El perfil Bajo omite las sombras. El estudio solar es orientativo por las limitaciones de las alturas, terrazas y [rasantes](ATLAS.md).
 
 ## Punto de inicio
 
-Dirección elegida por el usuario para el sandbox: **Avenida Miguel Delibes 25, 28052 Madrid**. El visor abre en este punto y el botón Inicio vuelve a centrarlo. La vista general y el origen de coordenadas del recorte permanecen independientes del inicio.
+La referencia original es **Avenida Miguel Delibes 25, 28052 Madrid**. Desde P3-32 el visor abre frente a Ferrokey y el botón Inicio vuelve a ese punto. El origen de coordenadas del recorte permanece independiente del inicio.
 
 El campo start de pilot.json sitúa al jugador en la acera, X −92,790 m y Z −53,375 m, aproximadamente 40.406369, −3.561954. Se proyectó el [punto comercial central del número 25](https://www.openstreetmap.org/node/10011137794) sobre la [vía peatonal](https://www.openstreetmap.org/way/1284509692). Cinco comercios comparten el número. La muestra de direcciones del Catastro no identificó un portal 25 para esa vía. La puerta exacta sigue pendiente de contraste. Al integrar el juego usar start, comprobar la cota y volver a validar la colisión del personaje.
 
@@ -12,7 +36,7 @@ El campo start de pilot.json sitúa al jugador en la acera, X −92,790 m y Z �
 
 Cuadrado de 512 m de lado centrado en [Miguel Delibes](https://www.openstreetmap.org/#map=17/40.405894/-3.560856), junto a Cilantro y la calle de la Igualdad. Centro UTM 30N ETRS89 (EPSG:25830) E 452410, N 4472960. El primer candidato, 210 m al oeste y 120 m al norte, incluía enlaces de autovía y menos frentes residenciales. La elección es provisional.
 
-El primer recorte de inspección tenía 1.129 polígonos y 146 segmentos OSM. Ahora se consumen cuatro celdas LDN1 generadas con Volta, con margen alrededor del recorte. El generador agrupa las partes en 303 volúmenes de 49 parcelas y calcula 55 tramos de red, 49 cruces y 17 comercios. Se dibujan las mallas de suelo y los volúmenes con alturas estimadas. Las fachadas, ventanas y comercios son interpretaciones provisionales. El modo a pie usa texturas compartidas por parcela y rótulos próximos al inicio con nombres de las celdas. Se instancian árboles y farolas de la cartografía procesada. Faltan relieve, contraste visual, terrazas y carga dinámica.
+El primer recorte de inspección tenía 1.129 polígonos y 146 segmentos OSM. Ahora se consumen cuatro celdas LDN1 generadas con Volta, con margen alrededor del recorte. El generador agrupa las partes en 303 volúmenes de 49 parcelas y calcula 55 tramos de red, 49 cruces y 17 comercios. Se dibujan las mallas de suelo y los volúmenes con alturas estimadas. Las fachadas, ventanas y comercios son interpretaciones provisionales. El modo a pie usa texturas compartidas por parcela y rótulos próximos al inicio con nombres de las celdas. Se instancian árboles y farolas de la cartografía procesada. G-B1 incorpora relieve. Quedan la validación de terrazas por fachada y la carga dinámica.
 
 ## Explorar
 
@@ -40,3 +64,7 @@ node.exe tools/canaveral/preview.mjs
 pilot.py lanza extract.py, cadastre.py, build_map.py, kerb-ease.mjs, map-check.mjs, cells.mjs y cells-check.mjs y finalmente preview.mjs. Basta el primer comando para regenerar todo. El segundo reconstruye solo el visor. El perfil VOLTA_CITY=canaveral se aplica a los subprocesos. Los paquetes intermedios quedan en work/canaveral/world y las celdas y pilot.json en work/canaveral/data. Usar solo los pickle generados localmente. No ejecutar bake.mjs con recursos de la ciudad original. Las capturas son de revisión manual.
 
 Piloto público verificado el 30 de diciembre de 2026 en [Cloudflare Pages](https://volta-canaveral.pages.dev/). Cada push a develop ejecuta npm run build:canaveral y publica work/pages. Los datos procesados se versionan en tools/canaveral/data. La copia de trabajo en work/canaveral sigue siendo local. El proyecto de carga directa el-canaveral-madrid quedó vacío.
+
+## Giro y mapas en móvil
+
+Con el giro del sistema habilitado, alternar vertical y horizontal durante el paseo, en interiores y con el mapa abierto. Los mandos se sueltan al cambiar las dimensiones. Mapa centra el punto azul en la posición del paseo o en el acceso al estar dentro. Inicio sigue marcado en rojo. Acerca el mapa para consultar comercios del bloque oscuro. Continuar reanuda el paseo. Regenerar las dos vistas locales con node tools/canaveral/preview.mjs y npm run build:canaveral.

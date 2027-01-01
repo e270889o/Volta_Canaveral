@@ -2,6 +2,7 @@ import * as T from 'three';
 import { Around } from '../../src/light/around.js';
 import { RES } from '../../src/light/town.js';
 import { TIMES } from '../../src/light/hours.js';
+import { grade } from './terrain.js';
 
 import { LAYER, TILE } from '../../src/road/stone.js';
 
@@ -114,20 +115,33 @@ const sunlight=new T.Vector3().setFromSphericalCoords(1,
 
 // Static counterpart to Volta's rolling town cells. Bake the sky hemisphere
 // once and recompute ground-level sunlight with the clock, at Volta's spacing in metres.
-const bounce={value:null}, daylightFactor={value:1};
+const bounce={value:null};
+export const daylightFactor={value:1};
 let refreshBounce;
 function bakeBounce(ctx,side){
   const size=ctx.canvas.width, pixels=ctx.getImageData(0,0,size,size).data;
   const n=Math.ceil(side/RES), step=side/n, data=new Uint8Array(n*n*4);
-  const height=(x,z)=>x<0||x>=side||z<0||z>=side?0:
-    pixels[4*(Math.floor(z*size/side)*size+Math.floor(x*size/side))]*64/255;
+  // Blue stores local grade in [-16,16] metres. Red remains height above grade.
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+    const y=grade(((i+.5)/size-.5)*side,((j+.5)/size-.5)*side);
+    pixels[4*(j*size+i)+2]=Math.round((y+16)*255/32);
+  }
+  ctx.putImageData(new ImageData(pixels,size,size),0,0);
+  const index=(x,z)=>4*(Math.floor(z*size/side)*size+Math.floor(x*size/side));
+  const ground=k=>pixels[k+2]*32/255-16;
+  const height=(x,z,y)=>{
+    if(x<0||x>=side||z<0||z>=side)return 0;
+    const k=index(x,z);
+    return pixels[k]*64/255+ground(k)-y;
+  };
   const rays=Array.from({length:12},(_,i)=>[Math.cos(i*Math.PI/6),Math.sin(i*Math.PI/6)]);
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
     const x=(i+.5)*step,z=(j+.5)*step;
+    const y=ground(index(x,z));
     let open=0;
     for(const [a,b] of rays){
       let slope=0;
-      for(let d=1.5;d<64;d*=1.53)slope=Math.max(slope,height(x+d*a,z+d*b)/d);
+      for(let d=1.5;d<64;d*=1.53)slope=Math.max(slope,height(x+d*a,z+d*b,y)/d);
       open+=1/(1+slope*slope);
     }
     data.set([Math.round(open*255/rays.length),0,0,255],4*(j*n+i));
@@ -135,9 +149,10 @@ function bakeBounce(ctx,side){
   refreshBounce=power=>{
     for(let j=0;j<n;j++)for(let i=0;i<n;i++){
       const x=(i+.5)*step,z=(j+.5)*step;
+      const y=ground(index(x,z));
       let lit=power;
       for(let d=1;lit && d<110;d+=2){
-        if(height(x+sunlight.x*d,z+sunlight.z*d)>sunlight.y*d)lit=0;
+        if(height(x+sunlight.x*d,z+sunlight.z*d,y)>sunlight.y*d)lit=0;
       }
       data[4*(j*n+i)+1]=Math.round(255*lit);
     }
@@ -231,13 +246,16 @@ const wallLight=`
     float blocked=0.;
     for(int i=-1;i<=1;i++){
       vec2 dir=aim+float(i)*across;
-      float nearH=textureLod(town,origin+dir*6.,2.).r*64.;
-      float farH=textureLod(town,origin+dir*21.,3.).r*64.;
+      vec2 nearSample=textureLod(town,origin+dir*6.,2.).rb;
+      vec2 farSample=textureLod(town,origin+dir*21.,3.).rb;
+      float nearH=dot(nearSample,vec2(64.,32.))-16.;
+      float farH=dot(farSample,vec2(64.,32.))-16.;
       float slope=max(0.,max((nearH-streetPos.y)/6.,(farH-streetPos.y)/21.));
       blocked+=slope/(1.+slope);
     }
-    float low=1.-smoothstep(.0,10.,streetPos.y);
-    float foot=1.-smoothstep(.12,1.3,streetPos.y);
+    float above=streetPos.y-(texture2D(town,origin).b*32.-16.);
+    float low=1.-smoothstep(.0,10.,above);
+    float foot=1.-smoothstep(.12,1.3,above);
     reflectedLight.indirectDiffuse*=vec3(1.02,1.055,1.11)-blocked*vec3(.18,.17,.15);
     vec2 groundLight=texture2D(bounceMap,origin+aim*4.).rg;
     float returnLight=.23+.37*groundLight.r+.95*groundLight.g;
@@ -325,7 +343,7 @@ export function daylight(renderer,scene,sun,roads) {
 
   const fog=new T.Fog(light.hor,72,350);
   fog.density=.00024;
-  let walking=false,hdr=false,current;
+  let walking=false,hdr=false,current,reach=530;
   const lamps=new Set(),horizons=[];
   scene.traverse(o=>{
     if(o.material?.userData?.lens)lamps.add(o.material);
@@ -354,12 +372,14 @@ export function daylight(renderer,scene,sun,roads) {
     if(!walking){
       hemi.color.setHex(0xd8ebff);
       hemi.groundColor.setHex(0xe7cdb5);
-      hemi.intensity+=1.1*(1-power);
+      // Shift diffuse fill into direct light without changing night readability.
+      hemi.intensity=2.75-1.62*power;
+      sun.intensity+=.52*power;
     }
     daylightFactor.value=.035+.965*twilight;
     for(const level of horizons)level.value=daylightFactor.value;
     for(const lamp of lamps)lamp.emissive.setHex(0xffda92).multiplyScalar(3*(1.-twilight));
-    sun.position.copy(sun.target.position).addScaledVector(direction,walking?240:530);
+    sun.position.copy(sun.target.position).addScaledVector(direction,reach);
     renderer.shadowMap.needsUpdate=true;
   }
   const apply=(on,size=2048)=>{
@@ -373,6 +393,7 @@ export function daylight(renderer,scene,sun,roads) {
     hdr=on && target && scene.environment;
     scene.fog=on?fog:null;
     const extent=on?130:380;
+    reach=on?240:530;
     if(!on)sun.target.position.set(0,0,0);
     Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:on?480:1060});
     sun.shadow.camera.updateProjectionMatrix();
@@ -388,10 +409,18 @@ export function daylight(renderer,scene,sun,roads) {
     illuminate();
   };
   // Only rebuild the stationary depth map after a substantial walk.
-  apply.follow=eye=>{
-    if(!sun.castShadow || Math.hypot(eye.x-sun.target.position.x,eye.z-sun.target.position.z)<54)return;
-    sun.target.position.set(Math.round(eye.x/24)*24,0,Math.round(eye.z/24)*24);
-    sun.position.copy(sun.target.position).addScaledVector(direction,240);
+  apply.follow=(eye,radius=0)=>{
+    if(!sun.castShadow)return;
+    const extent=walking?130:Math.max(180,Math.ceil(radius/100)*100);
+    const changed=sun.shadow.camera.right!==extent;
+    if(!changed&&Math.hypot(eye.x-sun.target.position.x,eye.z-sun.target.position.z)<54)return;
+    if(changed){
+      reach=extent+150;
+      Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:2*reach});
+      sun.shadow.camera.updateProjectionMatrix();
+    }
+    sun.target.position.set(Math.round(eye.x/24)*24,eye.y,Math.round(eye.z/24)*24);
+    sun.position.copy(sun.target.position).addScaledVector(direction,reach);
     renderer.shadowMap.needsUpdate=true;
   };
   return apply;
@@ -491,7 +520,7 @@ export function facadeBatch(colors,opening,finish=()=>0) {
           for(int i=0;i<18;i++){
             float d=3.+float(i)*5.;
             vec3 q=streetPos+ray*d;
-            float roof=textureLod(town,q.xz/uTownSize+.5,1.).r*64.;
+            float roof=dot(textureLod(town,q.xz/uTownSize+.5,1.).rb,vec2(64.,32.))-16.;
             skyline=min(skyline,smoothstep(roof-.55,roof+.55,q.y));
           }
           vec3 sky=mix(vec3(.58,.69,.76),vec3(.11,.25,.46),max(0.,ray.y));

@@ -1,5 +1,112 @@
 # Estado de El Cañaveral
 
+P3-62 · Versión del barrio completo preparada para [Pages de El Cañaveral](https://volta-canaveral.pages.dev/) desde develop. El resultado público se comprueba después del push.
+
+P3-61 terminada en local. El [paseo y el mapa](PILOT.md) ya cubren el barrio de 10,57 km² con 1 326 bloques, 313 cruces con destino seguro, 20 destinos anteriores y selección libre de acera. 1 317 genéricos, 9 parciales y 0 con todas las caras acreditadas. 1 275 ubicaciones de baldosa. Pendientes las pruebas en iPhone físico y las comprobaciones fotográficas de G-B2. Sin publicación.
+
+P3-60 terminada en local. El [relieve del barrio 194](ATLAS.md) cubre los 65 sectores municipales, 10,57 km². Mapa → Relieve muestra curvas y cotas. El paseo, los edificios detallados y la simulación solar permanecen en el piloto de Delibes. Sin publicación.
+
+P3-59 terminada en local. En el mapa o a pie, mantén pulsado 550 ms o usa Mayús + clic para inspeccionar. Copia la referencia y describe el fallo. «Guardar captura» descarga el PNG con el punto marcado. Pendiente móvil físico.
+
+G-B1 terminada en local. [Relieve del IGN](ATLAS.md) en el mapa y el paseo, incluido el pasaje entre Delibes e Imperio. Alturas de edificios estimadas. Pendientes mediciones físicas y contraste de sombras por vivienda. Pages sigue en df7fe728.
+
+P3-58 local. Un dedo desplaza y dos amplían, giran e inclinan. Panel solar compacto y contraste específico del mapa. Pendiente Safari físico.
+
+P3-57 cerrada en local. [Tres frentes del piloto](CALLES.md) y tres nuevos destinos. Pages sigue en df7fe728.
+
+P3-56 cerrada. Publicado df7fe728 en [El Cañaveral](https://volta-canaveral.pages.dev/). HTTP 200 con contexto opaco y control Marcas. Pendiente validación en móvil físico.
+
+P3-55 cerrada. Corrección local de pavimento y marcas. La versión publicada sigue en b90ca066.
+
+P3-54 cerrada. Pantalla de carga publicada en [El Cañaveral](https://volta-canaveral.pages.dev/) con b90ca066. Seis etapas reales desde la recepción hasta el primer fotograma, aviso a los 20 s sin avance y opción de reintentar.
+
+P3-53 cerrada. Un push de 94eb0c04 a origin/develop. [Producción](https://volta-canaveral.pages.dev/) verificada el 31/12/2026, HTTP 200 con iluminación por ventana y sin el patrón de cuadrícula anterior.
+
+P3-52 cerrada. Commit local 94eb0c04. Producción sigue en a3deb9a4.
+
+P3-51 cerrada. Corrección local de la luz nocturna en viviendas. Producción sigue en a3deb9a4.
+
+P3-50 cerrada. Codex, develop, a3deb9a4 desde 5c99e3ff. Un push a origin/develop. [Producción](https://volta-canaveral.pages.dev/) verificada el 31/12/2026 con HTTP 200, selector solar, destinos y norte geográfico.
+
+P3-49 cerrada. El reloj, la luz y Plano ↑ N comparten norte verdadero. El panel muestra dirección de sombra. La comprobación astronómica no valida aún la geometría de viviendas.
+
+P3-48 terminada el 31/12/2026. El programa gráfico A–D sigue en [ROADMAP](ROADMAP.md) y [TASKS](TASKS.md). Reloj solar de G-D2 adelantado. Quedan la meteorología y la iluminación local de las luminarias. Siguiente prioridad propuesta G-B1, depurar el terreno antes de afinar sombras de viviendas.
+
+El reloj se abre pulsando la hora en el paseo o mapa. Ahora sigue el dispositivo cada minuto. El perfil Bajo prescinde de sombras. Vista 3D con edificios simplificados y Plano con alturas. Hay 17 destinos en Ir a… y marcadores directos según el espacio disponible. Los bloques sin referencia mantienen acabados aproximados.
+
+G-A1 a G-A4 terminadas en local. Comparador de cuatro encuadres en work/canaveral/phase-a.html. Juego en work/pages/index.html. Las fases B, C y D quedan registradas en [Tareas](TASKS.md). No se ha medido el rendimiento físico ni publicado el cambio.
+
+G-A3. Seis capas de stone.js preparadas con bake-paving.mjs y bake-entry.js en data/paving.json. Pasaje y avenida con mapas de normales, desgaste y rugosidad. Tres vistas Ultra correctas tras corregir GLSL.
+
+G-A2. Finish, shade y gloss en optics.js, con normales y rugosidad de materiales locales. Tres vistas Chrome sin errores de compilación.
+
+G-A1. Around y mapa de rebote con paso RES de town.js en daylight.js. Se aíslan cambios globales de shaders en stock-shaders.js y viewer.js. Build local y tres vistas de compare.mjs correctas.
+
+P3-47. Bloque de bandas con tres caras documentadas y patio provisional. Comparador local en work/atlas/comparar.html. Sin publicación.
+
+P3-44. Piloto local con pasaje a Imperio Argentina, esquina de Alto del Esparragal y obra en Delibes. Atlas con acceso a 35 fotos estimadas. Sin despliegue.
+
+P3-43. Referencias locales en MappeoBarrio, captures/fotos-propias/delibes-001/index.html. Escenario sin cambios.
+
+P3-42. Ámbito prioritario de 3,10 km² en [Núcleo](ATLAS.md). La vista Todo conserva el barrio completo. El escenario jugable sigue en el piloto de Delibes.
+
+P3-41. [Atlas de todo el barrio](ATLAS.md) disponible en local con dos vuelos, parcelario, red viaria, relieve y cobertura de capturas. El mapa jugable sigue limitado al piloto.
+
+P3-40. Cerrada la sesión programada de Miguel Delibes. Inicio frente a Ferrokey mirando a la acera opuesta, marcha máxima de 7 m/s, 86 pruebas correctas y revisión final en Chrome. Sin publicar. El detalle de las zonas pendientes figura en HANDOFF.md y REFERENCES.md.
+
+P3-39 local. Revisados ambos alzados frente a Ferrokey y el cruce del mercado. Diez comparativas locales en work/references/mappeo/hora.html.
+
+P3-38 local. Señalización en relieve del tramo Ferrokey–farmacia, guía de cruce y detalles de Casa Elías. Véase HANDOFF.
+
+P3-37 local. Talud occidental y equipamiento comprobados.
+
+P3-36 local. Dos parcelas orientales y paso de la mediana comprobados.
+
+P3-35 local. Cruces de José Escobar y Humildad transitables.
+
+P3-34 local. Dos volúmenes provisionales tras Humildad, aceras y paseo.
+
+P3-33 local. Dos bloques a franjas y paseo tras José Escobar.
+
+P3-32 local. Inicio ante Ferrokey mirando a la acera opuesta. P3-31 local. Marcha máxima a 7 m/s. P3-30 local. Pasaje y esquina de José Escobar verificados en Chrome.
+
+P3-29 local. Lateral de Nine y jardín. P3-28 local. Parada de autobús, Galerna y seis comercios en el mapa.
+
+P3-27 local. Revisados el bloque de Nine Fitness y su frente peatonal. Siguiente punto, la parada de autobús.
+
+P3-26 local. Actualizados el cruce del jardín y los mapas. Casa Elías resuelta por reutilización en la cola, lateral aún sin confirmar. [Registro de vistas](REFERENCES.md) para pasadas posteriores.
+
+P3-25 local. Esquina de Seven y jardín del Alto del Esparragal incorporados al paseo. Mapas regenerados con el nuevo pavimento.
+
+P3-24 local. Giro automático y mapas actualizados. Falta validar en móvil físico.
+
+P3-23 local. Tramo comercial del bloque oscuro, acera, terraza y aparcamiento comprobados en Chrome. Pendiente el lateral de Casa Elías. Sin publicación.
+P3-22 local. Importados tres barridos en el visor privado. Revisados la terraza, el bajo y el lateral del bloque blanco. 17 parcelas candidatas en el piloto, pendientes de validación individual.
+
+P3-21 local. Cola nocturna completada sin publicar. En la vista inicial Ultra, los triángulos enviados bajaron un 57,5 % con la misma imagen. [Mediciones y límites](HANDOFF.md). Pendiente móvil físico.
+
+P3-20 local. Iluminación indirecta aproximada y contacto suelo-edificios.
+
+P3-19 local. Calzadas y bordillos revisados.
+
+P3-18 local. Mobiliario con dos niveles de detalle en Delibes.
+
+P3-17 local. Ferrokey y comercios del 25 revisados en Chrome.
+
+P3-16 local. Fachada comercial y coronación de Redpiso revisadas.
+
+P3-15 local. Interiores aparentes en los miradores del bloque blanco y Redpiso.
+
+P3-14 local. Mercado, zócalo y acceso visual del bloque blanco.
+
+P3-13 local. Arbolado, setos y farolas. [Cola nocturna](ROADMAP.md) de Codex hasta las 07:00 del 31 de diciembre de 2026 como límite de trabajo.
+
+P3-12 local. [Importador GPS y mapa privado](REFERENCES.md) verificados con datos sintéticos. Aceras elevadas, rebajes, pavimento táctil y bancos de Volta. Pendientes originales y pruebas físicas.
+
+P3-11 local. Ultra inicial, pavimentos de Volta, mapa de alturas y primer ajuste de ventanas. Pendiente teléfono físico.
+
+Pausado el [turno documental N-01](../research/TURNO.md) a nombre de `nocturno` (0 de 22 fichas). Sin cambio de fase.
+
 **Fase 0 en curso.** Documentación, coordinación, referencia Git y [entorno local](ENVIRONMENT.md) preparados. Consulta el [tablero](TASKS.md) y el [relevo](HANDOFF.md).
 
 ## Referencia original
@@ -13,7 +120,7 @@
 
 El juego sigue siendo Volta. Hay un [piloto cartográfico independiente](PILOT.md) de El Cañaveral. El piloto consume celdas de Volta, permite caminar desde Miguel Delibes 25 y explorar un archivo ficticio. P3-01 añade fachadas provisionales, farolas y árboles. P3-02 y P3-04 añaden el frente singular y Casa Elías en el paseo. P3-03 ajusta la fachada y los locales del 25 con referencias fotográficas. P3-05 amplía la calle hasta Galerna, el paso de Nine Fitness y el bloque de seis miradores. P3-06 añade mobiliario de mediana, aparcamiento y detalle del gimnasio. P3-07 añade semáforos simulados en dos cruces. P3-08 corrige la esquina de Redpiso y actualiza las cuatro celdas. P3-09 prioriza calidad visual en el tramo del 25 con sombras, pavimentos, copas y vehículos. P3-10 añade perfiles de calidad y LOD en el paseo. El piloto prioriza el móvil con arranque directo a pie, dos sticks y botones táctiles. Mapa permite pausar y continuar. Quedan la entrada principal y las pruebas en teléfono real. Las dependencias locales están fuera de Git. Los scripts de deploy siguen vinculados al proyecto original. El aislamiento de publicación es operativo, sin bloqueo técnico de ejecución manual.
 
-La siguiente comprobación recomendada es la lectura del proyecto desde OpenCode. El [plan](ROADMAP.md) contiene el resto de la fase 0.
+Comprobada la lectura del proyecto desde OpenCode (P0-03 Hecha): su resumen de solo lectura coincide con Git (rama `develop`, HEAD 5c99e3ff) y con el relevo. El [plan](ROADMAP.md) contiene el resto de la fase 0.
 
 
 Piloto público verificado el 30 de diciembre de 2026 en [Cloudflare Pages](https://volta-canaveral.pages.dev/). Cada push a develop ejecuta npm run build:canaveral y publica work/pages. Los datos procesados se versionan en tools/canaveral/data. La copia de trabajo en work/canaveral sigue siendo local. El proyecto de carga directa el-canaveral-madrid quedó vacío.

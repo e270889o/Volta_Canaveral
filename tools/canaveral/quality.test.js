@@ -64,12 +64,15 @@ test('one car tier in range, reversible automatic changes and manual lock', t=>{
   shadowMap.needsUpdate=false;
   draw();
   assert.equal(lamps.count,1);
+  assert.equal(lamps.userData.sourceIndices[0],0);
   camera.rotation.y=Math.PI;
   draw();
   const tint=new T.Color();
   lamps.getColorAt(0,tint);
   assert.equal(lamps.count,1);
   assert.ok(tint.equals(colors[1]));
+  assert.equal(lamps.userData.sourceIndices[0],1);
   view.mode(false);
   assert.equal(lamps.count,2);
+  assert.deepEqual([...lamps.userData.sourceIndices],[0,1]);
 });

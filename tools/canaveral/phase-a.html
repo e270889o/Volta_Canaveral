@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Cañaveral · Fase A</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(94vw,940px);background:#101b22;color:#e9f3f5;font:16px/1.5 system-ui}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}header{justify-content:space-between;margin:1.2rem 0}
+h1{font-size:clamp(22px,4vw,36px);margin:0;letter-spacing:-.03em}
+a{color:#80ead5}button{background:#1d313f;border:1px solid #426171;border-radius:20px;padding:9px 16px;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#99ecda;border-color:transparent;color:#092821}
+figure{margin:1rem auto;position:relative;max-width:880px;overflow:hidden;border-radius:9px;--split:50%;aspect-ratio:4/3}
+img{position:absolute;width:100%;inset:0}#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+figure::after{content:"";position:absolute;left:var(--split);top:0;bottom:0;border-left:2px solid white;pointer-events:none}
+b{position:absolute;top:10px;left:12px;padding:4px 10px;background:#0a1a24d9;border-radius:6px;font-size:13px}
+b:last-child{left:auto;right:12px}input{width:100%;margin:0;accent-color:#91f5d9;cursor:ew-resize}
+footer{justify-content:space-between;margin-bottom:1rem}p{color:#b4c8ce;font-size:14px}
+</style>
+<header><h1>El Cañaveral · Luz y materiales</h1><a href="../pages/index.html">Abrir el juego</a></header>
+<nav aria-label="Punto de vista"></nav>
+<figure><img id="after" alt="Fase A"><img id="before" alt="Versión anterior"><b>Antes</b><b>Fase A</b></figure>
+<input aria-label="Porcentaje visible de la versión anterior" type="range" min="0" max="100" value="50">
+<footer><p>Desliza para comparar el mismo encuadre en Ultra · 880 × 660</p><a href="../atlas/comparar.html">Ver fotos del vial</a></footer>
+<script>
+const figure=document.querySelector('figure'),slider=document.querySelector('input')
+function split(){figure.style.setProperty('--split',slider.value+'%')}
+slider.oninput=split
+function drag(e){
+ const r=figure.getBoundingClientRect()
+ slider.value=100*(e.clientX-r.left)/r.width
+ split()
+}
+figure.style.touchAction='pan-y'
+figure.onpointerdown=e=>{figure.setPointerCapture(e.pointerId);drag(e)}
+figure.onpointermove=e=>{if(figure.hasPointerCapture(e.pointerId))drag(e)}
+for(const [id,title] of Object.entries({avenida:'Miguel Delibes',delibes:'Entrada del vial',vial:'Fachada central',imperio:'Imperio Argentina'})){
+ const b=document.createElement('button')
+ b.textContent=title
+ b.onclick=()=>{
+  for(const el of document.querySelectorAll('button'))el.setAttribute('aria-pressed',el===b)
+  for(const key of ['before','after'])document.getElementById(key).src=id+'PhaseA'+key+'.png'
+ }
+ document.querySelector('nav').append(b)
+}
+document.querySelector('button').click()
+</script></html>

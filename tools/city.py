@@ -11,6 +11,13 @@ def project(lat, lon):
 
 
 CANAVERAL = os.environ.get('VOLTA_CITY') == 'canaveral'
+DISTRICT = CANAVERAL and os.environ.get('VOLTA_CANAVERAL_DISTRICT') == '1'
 if CANAVERAL:
     from canaveral.geo import WEST, SOUTH, EAST, NORTH, HALF, E, N, GPS, UTM, project
     LON0, LAT0 = GPS.transform(E, N)
+    if DISTRICT:
+        import shapely
+        from shapely.affinity import affine_transform
+        municipal = shapely.from_geojson((Path(__file__).resolve().parents[1]/'work/atlas/boundary.json').read_text())
+        WEST, SOUTH, EAST, NORTH = GPS.transform_bounds(*municipal.bounds)
+        area = affine_transform(municipal, [1, 0, 0, -1, -E, N])

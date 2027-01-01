@@ -39,3 +39,9 @@ Mensaje sugerido para probar la lectura desde OpenCode o Codex:
 > Lee AGENTS.md y los documentos de entrada. Sin editar nada, resume la fase, la tarea libre recomendada, los cambios locales y las restricciones. Indica si Git contradice el relevo.
 
 El resultado debe coincidir con los documentos y con Git. Si la herramienta no detecta archivos nuevos, comprueba que abrió la misma carpeta y que los archivos están guardados en disco. Para probar el relevo de escritura, usa la siguiente tarea autorizada y verifica al regresar que el otro agente ve su cierre.
+
+## Presupuesto de Cloudflare Pages
+
+Probar en local con node tools/canaveral/preview.mjs --pages. Agrupar cambios verificados por hito antes de un push autorizado a develop. La compilación local y los commits locales no gastan builds. Git no indica la cuota consumida.
+
+El [plan gratuito](https://developers.cloudflare.com/pages/platform/limits/) admite 500 builds mensuales. Si se decide ajustar Pages, revisar las [ramas de preview](https://developers.cloudflare.com/pages/configuration/branch-build-controls/) y [rutas excluidas](https://developers.cloudflare.com/pages/configuration/build-watch-paths/) como docs/*, AGENTS.md y PROJECT.md. Propuesta pendiente, sin cambios remotos.

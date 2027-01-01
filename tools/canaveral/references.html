@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src file:">
+<title>Delibes · Referencias privadas</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1360px;padding:24px;background:#f4f3ec;color:#153932;font:16px/1.5 system-ui}
+header{border-bottom:1px solid #becac3;margin-bottom:20px}h1{font-size:clamp(23px,4vw,36px);margin:4px 0}
+small{letter-spacing:2px;font-weight:bold;color:#37685b}main{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+section{min-width:0}canvas,img,select{width:100%;border-radius:8px}img{max-height:52vh;object-fit:contain;background:#142b29}
+select,button{padding:10px;font:inherit;color:inherit;background:white;border:1px solid #b2c5bd;border-radius:6px;cursor:pointer}
+button{margin:4px 5px 0 0}button.active{background:#115e54;color:white}a{color:#175e55}p{overflow-wrap:anywhere}
+@media(max-width:750px){main{grid-template-columns:1fr}body{padding:14px}}
+</style>
+<header><small>EL CAÑAVERAL · SOLO LOCAL</small><h1>Referencias de calle</h1><p id="count"></p></header>
+<main><section>
+<div id="filters" hidden>
+<label>Primera parcela en el rumbo<select id="plot"></select></label>
+<label>Inclinación<select id="pitch"><option value="">Todas</option></select></label>
+<button id="prev">Anterior</button><button id="next">Siguiente</button> <span id="matches"></span>
+</div>
+<select id="list" aria-label="Fotografía"></select><p id="info"></p>
+<img alt="Vista previa del original" id="photo" hidden><a id="open" hidden>Abrir original</a>
+<p id="note"></p><div id="options"></div></section>
+<section><canvas width="1000" height="1000" id="map"></canvas>
+<p>Norte arriba · Cámara en naranja · Parcela candidata en verde</p>
+<small>CATASTRO INSPIRE · OPENSTREETMAP CONTRIBUTORS</small></section></main>
+<script>
+const [photos,shapes,roads,half]=/*DATA*/;
+const el=id=>document.getElementById(id);
+const list=el('list'),c=el('map').getContext('2d');
+const located=photos.filter(p=>p.x!=null);
+el('count').textContent=photos.length+' registros · '+located.length+' dentro del piloto · '+new Set(located.flatMap(p=>p.candidates.map(v=>v.ref))).size+' parcelas candidatas';
+const first=p=>p.candidates?.find(v=>v.onRay)?.ref;
+const plot=el('plot'),pitch=el('pitch');
+if(photos.some(p=>p.sweep)){
+  el('filters').hidden=false;
+  plot.add(new Option('Todas las tomas',''));
+  plot.add(new Option('Cámaras dentro del piloto','local',true,true));
+  for(const ref of [...new Set(located.map(first).filter(Boolean))].sort())plot.add(new Option(ref,ref));
+  for(const angle of new Set(photos.map(p=>p.pitch)))pitch.add(new Option(angle+'°',angle));
+}
+function filter(){
+  const options=[];
+  photos.forEach((p,i)=>{
+    if(plot.value==='local'?p.x==null:plot.value && first(p)!==plot.value)return;
+    if(pitch.value && p.pitch!==Number(pitch.value))return;
+    options.push(new Option(p.files[0]+' · '+p.status,i));
+  });
+  list.replaceChildren(...options);
+  el('matches').textContent=options.length+' tomas';
+  show();
+}
+plot.onchange=pitch.onchange=filter;
+for(const [id,step] of [['prev',-1],['next',1]])el(id).onclick=()=>{
+  if(list.length)list.selectedIndex=(list.selectedIndex+step+list.length)%list.length;
+  show();
+};
+function line(points){
+  points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+}
+function draw(p,candidate){
+  const k=500/(p?.x!=null?128:half);
+  c.setTransform(k,0,0,k,500-k*(p?.x||0),500-k*(p?.z||0));
+  c.fillStyle='#e7e9df';c.fillRect(-1200,-1200,2400,2400);
+  c.lineWidth=2;c.strokeStyle='#fff';
+  for(const points of roads){c.beginPath();line(points);c.stroke()}
+  c.lineWidth=.25;c.strokeStyle='#78998b';
+  for(const [id,rings] of shapes){
+    c.fillStyle=candidate?.ref===id?'#13786a':'#bdcfc5';
+    c.beginPath();rings.forEach(line);c.fill('evenodd');c.stroke();
+  }
+  for(const v of located){
+    c.fillStyle='#546865';c.fillRect(v.x-1,v.z-1,2,2);
+  }
+  if(p?.x==null)return;
+  if(p.north==='T'){
+    const a=p.heading*Math.PI/180;
+    c.beginPath();line([[p.x,p.z],[p.x+120*Math.sin(a),p.z-120*Math.cos(a)]]);
+    c.strokeStyle='#287acc';c.lineWidth=.55;c.stroke();
+  }
+  if(candidate){
+    c.beginPath();line([[p.x,p.z],candidate.point]);c.strokeStyle='#be501a';c.lineWidth=.8;c.stroke();
+  }
+  c.beginPath();c.arc(p.x,p.z,2.4,0,2*Math.PI);c.fillStyle='#ee681b';c.fill();
+}
+function show(){
+  const p=list.selectedIndex<0?null:photos[Number(list.value)];
+  el('options').replaceChildren();draw(p);
+  list.hidden=!p;
+  if(!p){el('photo').removeAttribute('src');el('open').hidden=true;el('info').textContent='';el('note').textContent='Sin fotografías para esta selección.';return}
+  el('info').textContent=[p.date,p.nearestRoad&&'Vía próxima · '+p.nearestRoad,p.heading!=null&&p.heading+'° '+p.north,p.pitch!=null&&'Inclinación '+p.pitch+'°',p.reason].filter(Boolean).join(' · ');
+  const img=el('photo');img.hidden=true;
+  img.onload=()=>img.hidden=false;img.onerror=()=>img.hidden=true;
+  el('open').hidden=!p.url;
+  if(p.url){img.src=p.url;el('open').href=p.url}
+  el('note').textContent=p.x==null?p.status:'Hipótesis para revisar. La flecha ↗ indica que el rumbo geográfico cruza la parcela. Las distancias son aproximadas.';
+  for(const v of p.candidates||[]){
+    const b=document.createElement('button');
+    b.textContent=(v.onRay?'↗ ':'')+v.ref+' · '+v.metres+' m'+(v.inside?' · cámara dentro':'');
+    b.onclick=()=>{for(const t of el('options').children)t.className='';b.className='active';draw(p,v)};
+    el('options').append(b);
+  }
+  el('options').firstChild?.click();
+}
+list.onchange=show;filter();
+</script></html>

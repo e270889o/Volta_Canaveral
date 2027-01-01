@@ -2,6 +2,8 @@
 
 [Proyecto](../../PROJECT.md) · [Proceso heredado](../EXPAND.md) · [Terreno](../LAND.md)
 
+Véase el [atlas del barrio](ATLAS.md) para el inventario por sector, la comparación de vuelos y los límites de uso del relieve.
+
 ## Fuentes candidatas
 
 | Capa | Fuente | Comprobación previa |
@@ -17,7 +19,7 @@ El [piloto 01](PILOT.md) ya usa Catastro y OSM en local. Falta revisar la redist
 
 ## Coordenadas y alturas
 
-[city.js](../../src/city.js) aproxima metros mediante diferencias de longitud y latitud con factores KX y KZ. [city.py](../../tools/city.py) extrae constantes numéricas del JS por expresión regular. Cambiar el formato sin revisar este lector rompería la generación. [cadastre.py](../../tools/cadastre.py) fija EPSG:25831 en ambas transformaciones.
+[city.js](../../src/city.js) aproxima metros mediante diferencias de longitud y latitud con factores KX y KZ. [city.py](../../tools/city.py) extrae constantes numéricas del JS por expresión regular. Cambiar el formato sin revisar este lector rompería la generación. [cadastre.py](../../tools/cadastre.py) usa EPSG:25830 con VOLTA_CITY=canaveral y mantiene EPSG:25831 para Barcelona.
 
 Probar ETRS89 / UTM 30N (EPSG:25830) como plano común de Madrid, leyendo primero el CRS declarado por cada fuente. Fijar y versionar un origen local E0, N0 y una referencia vertical. Usar X = E − E0, Z = N0 − N e Y hacia arriba. Verificar ida y vuelta entre Python y JS y puntos de control repartidos por el recorte. No confundir cota absoluta de cubierta con altura sobre terreno.
 
