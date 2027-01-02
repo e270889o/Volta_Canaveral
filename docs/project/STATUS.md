@@ -1,6 +1,10 @@
 # Estado de El Cañaveral
 
-PUB-04 · Entrega conjunta de P3-87 y P3-88 para [Pages de El Cañaveral](https://volta-canaveral.pages.dev/). Verificar en el sitio el recorrido de entrada, giro y salida descrito en [el piloto](PILOT.md).
+P3-90 · Acabados, sombras estáticas, cristalería y surtido en los [14 comercios](INTERIORES.md). En local sobre P3-89. [Vídeo y comparador](PILOT.md). [Pruebas](MEDICION.md) en la Thor y Chrome con perspectiva y salida verificadas. Siguen pendientes la fidelidad al inventario real, las pausas de primera aparición y el detalle exterior. La web sigue en PUB-04.
+
+P3-89 · [Detalle de los 14 locales](PILOT.md) integrado en local. Modelos por actividad, perfiles curvos, acabados y dos niveles de detalle. La distribución y los productos que no tienen referencia siguen siendo aproximaciones. Entrada y salida verificadas en Chrome. [Medición en la Thor](MEDICION.md) de Delibes y Ferrokey. La versión pública sigue en PUB-04.
+
+PUB-04 · P3-87 y P3-88 publicados en [Pages de El Cañaveral](https://volta-canaveral.pages.dev/?v=dc874e5b) con `dc874e5b`. Verificados en Chrome acceso, perspectiva desde tres posiciones interiores y salida de Ferrokey. [Controles del piloto](PILOT.md).
 
 P3-88 · [Delibes 25](ROADMAP.md) integrado. Nueva fachada residencial, carpintería comercial, iluminación interior de Ferrokey y descarte de geometría fuera de vista. Perspectiva exterior corregida en los 14 locales. [Comparación en escritorio y Thor](MEDICION.md) y [cómo probarlo](PILOT.md). Sigue pendiente el coste de arranque.
 

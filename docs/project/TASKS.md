@@ -42,7 +42,10 @@ Las [dos líneas del plan](ROADMAP.md) trabajan en copias distintas. Esta tabla 
 | NA6 | Descarte de fachada por grupos y conservación de sombras | Hecha | Codex A | — | [Serie de visibilidad y prueba de giro](MEDICION.md) |
 | NB5 | Reconstrucción del alzado sobre Ferrokey y Loterías | Hecha | Codex B y coordinación | — | [Aparejo, terrazas, carpinterías y extensión a las esquinas](BUILDINGS.md) |
 | N02 | Validación integrada y perspectiva desde las tiendas | Hecha | Coordinación | — | [112 pares de las tiendas, 56 de Delibes y Thor](MEDICION.md) |
-| PUB-04 | Publicar P3-87 y P3-88 y verificar la perspectiva en Pages | En curso | Coordinación | 2027-01-02T17:15:09+01:00 | GitHub y sitio público de El Cañaveral |
+| PUB-05 | Publicar P3-89 y P3-90 y verificar los interiores en Pages | En curso | Coordinación | 2027-01-02T19:36:16+01:00 | Compilación, GitHub y visita pública |
+| P3-90 | Acabado de los interiores tras P3-89, materiales, sombras y producto de cerca | Hecha | Coordinación | — | [Vídeo y 17 encuadres](PILOT.md), [14 salidas y pruebas en la Thor](MEDICION.md). Pendientes contraste fotográfico, arranque y exteriores |
+| P3-89 | Sustituir objetos de bloques por modelos detallados en los interiores, con Ferrokey y Galerna como referencia | Hecha | Coordinación | — | [14 locales y comparador local](PILOT.md), [prueba en escritorio y Thor](MEDICION.md). Pendientes contraste fotográfico y pausas de carga |
+| PUB-04 | Publicar P3-87 y P3-88 y verificar la perspectiva en Pages | Hecha | Coordinación | — | [dc874e5b en Pages](https://volta-canaveral.pages.dev/?v=dc874e5b), perspectiva y entrada de Ferrokey verificadas |
 | P3-88 | Delibes 25 · reconstrucción de fachada, visibilidad y perspectiva de calle desde los 14 locales | Hecha | Coordinación | — | [Fachada, escaparates, pruebas de escritorio y Android](MEDICION.md) integrados en local |
 | P3-86 | Garaje del vial y cámara del mamut. Publicación de El Cañaveral | Hecha | Codex | — | [Mamut en Pages](https://volta-canaveral.pages.dev/#mamut) · 57a1c827 · recorrido público verificado |
 | P3-85 | Documentación individual de las fotos de Escobar | Hecha | Codex | — | [29 fichas](REFERENCES.md) verificadas y enlazadas, sin duplicados |

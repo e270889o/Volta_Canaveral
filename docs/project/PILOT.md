@@ -1,5 +1,17 @@
 # El Cañaveral · barrio completo
 
+## P3-90 · Visita nocturna y comparación
+
+Para repetir el paseo, ejecutar `npm run build:canaveral` y `node tools/canaveral/local.mjs --pages --gzip`. Abrir la dirección local indicada en la consola. En Ultra, con cielo despejado y a las 02:39, elegir **Inicio · Ferrokey**. Mirar primero el escaparate y avanzar por el centro. A la izquierda se ven el panel de herramientas, las etiquetas y la pintura. En **Galerna**, mirar hacia el lateral, bajar la cámara hasta las patas de las sillas y girar hacia el café y las botellas. En **CAPRICHOS**, mirar la vitrina a la derecha y girar hacia la calle. Las puertas se cruzan caminando.
+
+En esta copia, `work/results/p90/paseo.mp4` reúne tres tomas directas del lienzo del juego. En `work/results/p90/index.html`, elegir cualquiera de los 17 encuadres de los 14 locales y arrastrar el corte. A la izquierda se puede elegir la base pública dc874e5b o P3-89 y a la derecha aparece P3-90. El comparador usa salas aisladas a la misma altura y posición. El vídeo y el comparador permanecen fuera del paquete de entrega.
+
+## P3-89 · Detalle desde el interior
+
+En **Mapa → Ir a… → Inicio · Ferrokey**, entra, gira a la izquierda tras el primer expositor y mira los paneles de herramientas. Avanza hasta los juegos de llaves y las cintas métricas. Regresa por la misma puerta y comprueba la separación de Loterías. En Galerna avanza entre las mesas, mira hacia un lateral y acércate a la barra. En Caprichos mira la vitrina a la derecha. En Nine Fitness mira a la izquierda. Los cambios se ven también a través de los escaparates.
+
+En esta copia, abre `work/results/p89/index.html` para alternar las 17 parejas de capturas a 1,65 m de altura. Son escenas aisladas del generador con la misma cámara para P3-88 y P3-89. El comparador privado no se distribuye con el juego. [Cómo repetir y límites de la prueba](MEDICION.md).
+
 ## P3-88 · Fachada y perspectiva desde las tiendas
 
 En **Mapa → Ir a… → Inicio · Ferrokey**, retrocede para mirar los pisos sobre los tres locales. Comprueba los cierres de las primeras plantas y el giro de las barandillas sobre la farmacia. Vuelve a la ferretería, entra andando y da media vuelta. Acércate al cristal, retrocede y da un paso lateral. El tronco y el banco deben desplazarse respecto al bloque de enfrente. Comprueba también un giro en Loterías y Casa Elías. El suelo del local mantiene la altura del umbral. Las mejoras están activas por defecto.

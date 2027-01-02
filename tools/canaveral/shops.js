@@ -1,4 +1,5 @@
 import { hardwareDisplay } from './hardware-display.js';
+import {barRoom} from './shop-layout.js';
 import * as T from 'three';
 
 // Fronts in street metres. Canvas and joinery share the opening axes.
@@ -311,7 +312,7 @@ export function storefronts(group,parts,paint,entrance=null){
   group.userData.shops=shops.map(({kind,x,door,label,w,trim})=>({kind,door,w,trim,
     name:kind==='vet'?'Veterinario':kind==='lottery'?'Loterías':label,point:new T.Vector3(x+door,0,.03)
   }));
-  group.userData.shops.unshift({name:'Galerna',w:14.85,door:8.04,point:new T.Vector3(-20.52,0,.05)});
+  group.userData.shops.unshift({...barRoom,point:new T.Vector3(-20.52,0,.05)});
   const material=paint(4096,512,atlas);
   const hardware=shops.find(s=>s.label==='Ferrokey');
   if(!entrance)hardwareDisplay(material,hardware);

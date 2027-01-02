@@ -1,6 +1,24 @@
 # Registro de decisiones
 
-## PUB-04 · Publicación conjunta de P3-87 y P3-88
+## PUB-05 · Referencias para la calidad visual
+
+Volta y Noosa son las referencias principales elegidas para el aspecto del proyecto. Volta aporta técnicas reutilizables para la calle y Noosa sirve para evaluar el acabado de cerca. Para decidir qué hay en cada lugar prevalecen las [referencias de El Cañaveral](REFERENCES.md). La entrega de P3-89 y P3-90 cubre los interiores y su visibilidad desde la acera.
+
+## P3-90 · Iluminación de interiores y materiales
+
+Calcular fuera del visor las sombras del mobiliario fijo sobre el suelo, las paredes laterales y el fondo de cada local. Compartir dimensiones y generador de objetos entre el cálculo y el paseo. Conservar en el repositorio el WebP de luz para que una compilación normal no necesite repetir el trazado. Regenerarlo al cambiar las salas siguiendo [Interiores](INTERIORES.md). Las personas y las hojas móviles quedan fuera del cálculo de luz estática.
+
+Compartir una textura de acabados y una de impresos originales. Seleccionar la variante por instancia sin crear un material por envase. Carteles, rótulos interiores, etiquetas y objetos ilustrativos se sustituyen cuando existan datos propios. Las fotos del móvil tienen prioridad, incluida la separación de Loterías respecto de Ferrokey.
+
+En el arranque a pie, aprovechar la compilación asíncrona de la calle para preparar los escaparates visibles en el punto de partida. La caché existente se invalida con el movimiento de la cámara o de los clientes. Se acepta el pequeño coste de carga observado a cambio de reducir el pico del primer dibujo. [Comparación en el dispositivo](MEDICION.md).
+
+## P3-89 · Silueta de los objetos de primer plano
+
+Dar prioridad a los objetos identificables por su contorno al acercarse. Compartir mallas e instanciar componentes por perfil dentro de cada sala. Conservar en la proyección del escaparate el mismo modelo que se recorre a pie. Eliminar piezas pequeñas y simplificar la geometría lejana con histéresis. Los comedores aproximan el efecto de las lámparas y los apoyos sin una luz dinámica ni un mapa de sombra por mesa. No se incorpora la prueba previa de focos en tiempo real.
+
+Los objetos de catálogo son muestras sustituibles. No deducir marcas, productos reales, decoración ni una distribución distinta por analogía con las capturas de Noosa. Mantener la separación actual de Ferrokey y Loterías y el criterio de fuentes de [Edificios](BUILDINGS.md).
+
+## PUB-04 · Publicación conjunta de P3-87 y P3-88 · dc874e5b
 
 La solicitud de publicación cubre el piloto de Delibes y la corrección de perspectiva con la configuración validada. Mantener la sombra cercana opcional en Ultra y conservar fuera de Git las referencias fotográficas y las pruebas privadas. Usar la integración existente de `origin/develop` con el Pages de El Cañaveral.
 

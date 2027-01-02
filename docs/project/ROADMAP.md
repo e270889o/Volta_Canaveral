@@ -1,8 +1,24 @@
 # Plan de desarrollo
 
+## Referencias visuales · Volta y Noosa
+
+Conservar la arquitectura real del barrio según las fotos del móvil. Para el exterior, adaptar primero las técnicas de relieve, objetos urbanos y detalles sobre el pavimento de Volta. Comparar a pie en Miguel Delibes con la misma cámara y el mismo perfil gráfico antes de extenderlas a otros bloques. Para materiales, luz nocturna, vehículos y escaparates usar las capturas de Noosa como referencia de acabado. Mantener la [medición en la Thor](MEDICION.md) en cada paso. La integración exterior sigue pendiente tras P3-90.
+
+## P3-90 · Materiales, luz y objetos de cerca integrados en local
+
+NB2 incorpora [sombras estáticas, acabados e impresos](INTERIORES.md) en las 14 salas. NA2 adelanta los escaparates del arranque a pie mientras se compila la calle. Ver [visita y comparación con dos versiones](PILOT.md) y [mediciones en la Thor](MEDICION.md).
+
+1. NB2 · Sustituir repeticiones por módulos contrastados con las fotos del móvil, desde la entrada y el mostrador de Ferrokey a la barra de Galerna y la vitrina de Caprichos. Mantener el límite actual de Loterías. Revisar el vidrio a contraluz y el contacto entre objetos y estantes.
+2. NA2 · Separar el coste de generar la sala del de subir sus texturas y compilar materiales. Queda una pausa en la primera vista del pasaje. Comparar arranque total y fluidez en una sesión prolongada.
+3. NB3 y NB4 · Revisar al mismo tamaño de imagen el tramo de acera, el mobiliario urbano, las copas de árboles y los vehículos cercanos. Las capturas nocturnas de referencia también incluyen exteriores. Esta entrega se concentra en los comercios.
+
+## P3-89 · Detalle de primer plano integrado en local
+
+Primera entrega de NB2 sobre objetos visibles de cerca. [Prueba de los 14 comercios](PILOT.md) y [mediciones](MEDICION.md). Avanzar con el contraste fotográfico por establecimiento, empezando por Ferrokey y Galerna. Prioridad de las fotografías propias sobre imágenes antiguas, especialmente junto a Loterías. Pendientes los modelos exclusivos de cada negocio, las texturas de producto y la iluminación de contacto más precisa. En paralelo, aislar en NA2 las pausas de primera aparición de escaparates, medir una visita prolongada y revisar el cambio de detalle en cada perfil. Quedan fuera de esta entrega los coches, peatones, vegetación y pavimento.
+
 ## P3-88 · Delibes 25 integrado y prioridades
 
-La entrega PUB-04 reúne el primer tramo de mejora sobre P3-87. Están activos NA6, NB5, el primer trabajo de NB2 y la perspectiva exterior corregida en los 14 locales. Se conserva la separación actual de Ferrokey y Loterías. [N02 y resultados en la Thor](MEDICION.md) · [Prueba a pie](PILOT.md) · [Método de reconstrucción](BUILDINGS.md).
+La [entrega PUB-04 publicada](https://volta-canaveral.pages.dev/?v=dc874e5b) reúne el primer tramo de mejora sobre P3-87. Están activos NA6, NB5, el primer trabajo de NB2 y la perspectiva exterior corregida en los 14 locales. Se conserva la separación actual de Ferrokey y Loterías. [N02 y resultados en la Thor](MEDICION.md) · [Prueba a pie](PILOT.md) · [Método de reconstrucción](BUILDINGS.md).
 
 | Prioridad | Tecnología | Arquitectura |
 |---|---|---|

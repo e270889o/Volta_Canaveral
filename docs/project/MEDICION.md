@@ -1,5 +1,75 @@
 # R01 · Delibes 25 y pasaje
 
+## P3-90 · Comparación del acabado de los interiores · 02/01/2027
+
+Compilaciones de medición 6ee099c00bc51c7f (P3-89) y 6861e5b852f51647 (P3-90). Chrome en AYN Thor por USB, Adreno 740, Ultra, 1 921 × 897, hora de Madrid 13:30, despejado. Misma ruta, resolución y hora. FPS calculados como 1 000 dividido por el intervalo medio. Se descartan las dos muestras iniciales y se informa aparte del arranque. En el recorrido corto se promedian las dos pasadas de cada versión, en orden P3-90, P3-89, P3-89 y P3-90.
+
+| Recorrido | Versión | Pasadas × muestras | FPS | p95 | CPU media | Dibujos medios | Triángulos medios |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Delibes y Ferrokey | P3-89 | 2 × 280 | 56,46 | 17,1 ms | 6,07 ms | 132,8 | 761 167 |
+| Delibes y Ferrokey | P3-90 | 2 × 280 | 56,48 | 17,0–17,1 ms | 6,14 ms | 133,4 | 767 271 |
+| 14 escaparates | P3-89 | 1 × 1 609 | 58,08 | 23,7 ms | 6,71 ms | 275,8 | 1 352 627 |
+| 14 escaparates | P3-90 | 1 × 1 609 | 57,94 | 23,8 ms | 6,64 ms | 276,4 | 1 356 181 |
+
+En la serie corta el peor intervalo tras el arranque en el pasaje fue 208,8 ms frente a 212,4. En los 14 locales se midieron 96,8 frente a 123,3 ms. El primer intervalo de esta ruta fue de 227,3 frente a 243,7 ms. La marca de visor listo pasó de 3,40 a 3,60 s en esta pasada y de 3,44 a 3,62 s en la serie corta. Estas pruebas locales no miden descarga en red móvil ni estabilidad térmica. Falta repetir con sesiones largas y aislar las pausas de los primeros giros.
+
+En un ensayo inicial del acabado sin adelantar los escaparates, el primer intervalo en Ferrokey alcanzó 319,2 ms. Para aislar la preparación se repitió Delibes con y sin ella dentro de P3-90. Dos pasadas por variante. El coste medio de CPU del primer fotograma se redujo de 369,5 a 210,5 ms y la marca de listo pasó de 3,47 a 3,52 s. Se conserva la preparación al arrancar a pie. El mapa en escritorio sigue su ruta habitual.
+
+El mapa estático pesa 97 268 bytes y se incluye en el HTML. La entrega pasa de 8 762 043 a 8 910 986 bytes, de 5 668 816 a 5 775 115 con gzip de Node. Sin nuevas peticiones de red. En las salas aisladas el pasillo de Ferrokey da 17 llamadas y 150 068 triángulos, el comedor de Galerna 18 y 81 846. Los perfiles de alambre de los cubos ahorran 13 200 triángulos frente al primer intento de P3-90.
+
+Chrome de escritorio en Radeon 8060S, serie de 14 escaparates, entre 116,89 y 119,64 FPS de día y noche, en frío y en caliente. La serie comprueba la posición del ojo tras el umbral, al fondo, al desplazarse lateralmente y en un giro. El cruce a pie de los 14 accesos y la variante de pantalla táctil para Ferrokey y Loterías terminaron sin errores. Barrio y ventanas pasan 10 de 10. Se revisó de noche la fachada de frente y en ángulo. El [comparador privado](PILOT.md) carga 34 parejas en cada ancho probado, 320 y 1 024 px.
+
+### Repetición de P3-90 en PowerShell
+
+```powershell
+node tools/canaveral/bake-shops.mjs
+npm.cmd run build:canaveral -- --bench
+$env:QUALITY='3'
+$env:RUNS='1'
+$env:SERIES='p90-final'
+node tools/canaveral/bench.mjs --escaparate --gzip
+npm.cmd run build:canaveral
+node tools/canaveral/visit-check.mjs
+node tools/canaveral/visit-check.mjs --touch
+node --test tools/canaveral/neighbourhood.test.js tools/canaveral/windows.test.js
+```
+
+En esta copia se conservan los resultados de Android en `work/results/p90/final` y `final14`, la comparación de arranque en `prueba` y las versiones iniciales en `serie` y `escaparate`. Los auxiliares locales `final.cjs` y `final14.cjs` necesitan la instantánea de medición de P3-89, Chrome y el dispositivo autorizado sin uso. Cierran su pestaña y las conexiones de la prueba.
+
+## P3-89 · Objetos de cerca · 02/01/2027
+
+Mismo recorrido corto `?delibes` en la AYN Thor por USB, Chrome, Adreno 740, Ultra a 1 921 × 897, hora de Madrid 13:30 con sol. Dos pasadas por versión, en orden alternado por pares. Se conservan las 280 muestras tras las dos iniciales de cada serie. Es una ruta exterior y de Ferrokey, no una prueba sostenida de todos los locales.
+
+| Pasada | Versión | FPS | p95 del intervalo | CPU media | Dibujos medios | Triángulos medios |
+|---|---|---:|---:|---:|---:|---:|
+| 1 | P3-89 | 55,13 | 17,1 ms | 6,67 ms | 132,8 | 761 167 |
+| 2 | P3-88 | 56,70 | 17,2 ms | 5,71 ms | 125,2 | 737 173 |
+| 3 | P3-88 | 56,65 | 17,1 ms | 5,76 ms | 125,2 | 737 173 |
+| 4 | P3-89 | 55,86 | 17,2 ms | 6,16 ms | 132,8 | 761 167 |
+
+Media entre pasadas de 56,68 a 55,49 FPS. El p95 se mantiene, pero hay pausas en las primeras vistas. En el pasaje el mayor intervalo fue de 257 ms frente a 213 ms, y en Loterías de 86 ms frente a 33 ms. Falta aislar la preparación de salas, compilación y primera presentación en NA2. Tamaño de index.html de entrega de 8 740 214 a 8 762 043 bytes, de 5 660 420 a 5 668 816 con gzip de Node. No se han añadido descargas de modelos ni imágenes.
+
+El pasillo aislado a 2,31 m del umbral pasa de 97 820 a 140 024 triángulos y de 4 a 16 llamadas. El comedor aislado de Galerna pasa de 9 554 a 66 576 y de 7 a 16 llamadas. El primer pase de detalle del pasillo sin simplificación daba 169 696 triángulos. La diferencia procede de los perfiles, accesorios y patas. [Revisión visual](PILOT.md). Mantener la comprobación en el teléfono antes de ampliar el catálogo.
+
+En Chrome de escritorio se comprobó el cruce a pie de los 14 locales, sin errores ni botón de acceso. La ruta de escaparates pasó en las cuatro combinaciones de día y noche, en frío y en caliente, con verificación de la posición de cámara y regreso a la calle. La serie dio 114,05 a 119,34 FPS en la Radeon 8060S. Pruebas de barrio y ventanas, 10 de 10.
+
+### Repetición en PowerShell
+
+```powershell
+npm.cmd run build:canaveral -- --bench
+$env:QUALITY='3'
+$env:RUNS='1'
+$env:SERIES='p89-serie'
+node tools/canaveral/bench.mjs --escaparate --gzip
+$env:SERIES='p89-delibes'
+node tools/canaveral/bench.mjs --delibes --gzip
+npm.cmd run build:canaveral
+node tools/canaveral/visit-check.mjs
+node --test tools/canaveral/neighbourhood.test.js tools/canaveral/windows.test.js
+```
+
+Cambiar el nombre de la serie en cada repetición. En esta copia los auxiliares locales de la prueba A/B son `node work/results/p89/serie.cjs` para la Thor conectada y en reposo y `node work/results/p89/salas.mjs` para las salas aisladas. Base de medición a241677143ff3a51 y entrega de medición 6ee099c00bc51c7f. La prueba de Android retiró las conexiones y cerró su pestaña. La base del comparador se generó mediante `node work/results/p89/salas.mjs old` con HEAD en dc874e5b. Las capturas y auxiliares privados se mantienen fuera del repositorio.
+
 ## P3-88 · N02 · Delibes 25 y perspectiva desde las tiendas
 
 **Comprobaciones aisladas de las dos líneas** · Antes de unir el modelo, A comparó el descarte de NA6 con la base en 960 encuadres repartidos entre cuatro perfiles. Conservó las 529 320 intersecciones de cajas que superaban el nivel de detalle, 572 lecturas del inspector y 114 pases de sombra simulados. B comprobó la primera revisión de NB5 con 219 cristales residenciales, incluidos 77 con habitación, y detectó un mayor coste de arranque. La integración prolongó el vidrio de las terrazas contiguas y se volvió a probar en el visor.

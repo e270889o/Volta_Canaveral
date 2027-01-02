@@ -1,8 +1,20 @@
 # Blender, ventanas y comercios de El Cañaveral
 
+## P3-90 · Acabados e iluminación de los 14 locales
+
+Al modificar mobiliario fijo, distribución o luces, ejecutar desde la raíz `node tools/canaveral/bake-shops.mjs`, revisar las salas y guardar [el mapa de luz](../../tools/canaveral/data/runtime/room-light.webp) junto con el cambio. El [generador](../../tools/canaveral/bake-shops.mjs) usa la geometría opaca próxima y un índice espacial de triángulos. Combina 16 direcciones de oclusión ambiental y 16 muestras hacia la luminaria aproximada más próxima. En cada celda hay un plano de suelo de 512 × 256, un fondo de 512 × 80 y dos laterales de 256 × 80. La primera fila corresponde al umbral. El orden de [las salas](../../tools/canaveral/shop-layout.js) debe coincidir con el visor.
+
+[Los materiales](../../tools/canaveral/room-surfaces.js) aplican el mapa en una sola lectura sobre esas superficies. La respuesta del metal, la madera, el tejido y el esmalte se aproxima en el sombreador. [La gráfica](../../tools/canaveral/shop-print.js) usa cuatro columnas y un máximo de doce filas. Reservar 0–15 para acabados, 16–63 para impresos planos y 64–111 para etiquetas envolventes. No introducir fotografías de terceros ni atribuir las muestras a la tienda real. [Prueba visual](PILOT.md) y [mediciones](MEDICION.md).
+
+## P3-89 · Modelos de proximidad
+
+[Piezas compartidas](../../tools/canaveral/shop-props.js) para muebles y objetos de los 14 locales. Las formas de revolución, cantos redondeados y apoyos se agrupan por perfil y nivel de detalle. [Herramientas](../../tools/canaveral/hand-tools.js), [restauración](../../tools/canaveral/dining.js), [productos de comercio](../../tools/canaveral/retail-props.js) y [equipamiento](../../tools/canaveral/equipment.js) separan los modelos del [recorrido](../../tools/canaveral/shop-visit.js). [Ferrokey](../../tools/canaveral/hardware-room.js) mantiene su sala y calcula la ocupación de los nuevos maletines y envases.
+
+Se conservan los anchos y ejes de paso. El detalle de las piezas y la distribución interior sin documentación siguen siendo muestras. La perspectiva de calle se corrigió en P3-88. [Prueba actual](PILOT.md) y [coste](MEDICION.md).
+
 ## P3-76 local · 14 accesos de Miguel Delibes
 
-El [paseo](PILOT.md) crea cada sala al acercarse. shop-glass.js proyecta su mobiliario en los cristales con perspectiva según la cámara. Muestra hasta tres o cuatro locales visibles según el perfil y desvanece la proyección entre 17 y 24 m. La cámara local avanza al cruzar el hueco, con colisiones en los límites y en los muebles principales. Se entra y se sale por el hueco sin botones. La proyección del exterior se calcula desde la puerta, por lo que al desplazarse dentro cambia el punto de vista de la sala pero la calle no presenta el paralaje completo. El archivo ficticio se activa desde el fondo de Megafruta.
+El [paseo](PILOT.md) crea cada sala al acercarse. shop-glass.js proyecta su mobiliario en los cristales con perspectiva según la cámara. Muestra hasta tres o cuatro locales visibles según el perfil y desvanece la proyección entre 17 y 24 m. La cámara local avanza al cruzar el hueco, con colisiones en los límites y en los muebles principales. Se entra y se sale por el hueco sin botones. En P3-76 la proyección de la calle quedaba anclada a la puerta. El archivo ficticio se activa desde el fondo de Megafruta.
 
 Ferrokey conserva la distribución de prueba de hardware-room.js. Las otras trece salas se generan en shop-visit.js según actividad y anchura de fachada. Los fondos y muebles son interpretaciones provisionales. Mantener el límite de Loterías al sustituirlos por datos propios y comprobar especialmente locales estrechos, esquinas y accesos con el teléfono.
 

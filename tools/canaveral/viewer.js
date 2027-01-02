@@ -42,6 +42,7 @@ import { boulevard } from './boulevard.js';
 import { avenue } from './avenue.js';
 import { imperio } from './imperio.js';
 import { delibesFront } from './delibes.js';
+import {surfaceReady} from './room-surfaces.js';
 
 async function show() {
 const loading=window.pilotLoading;
@@ -948,6 +949,7 @@ canvas.addEventListener('click', e => {
   destinations.select(ray,e,[...blocks.children.filter(m=>m.visible),...houses.meshes(),plane,terrain]);
 });
 await loading.stage(6,'Dibujando la primera vista…');
+await surfaceReady;
 resize();
 let clockFrame;
 const schedule=__TRANSIT__?timetable(data.transit):null;
@@ -994,7 +996,16 @@ if(firstWalk||__PREWARM__){
       street.textContent=locationLabel(eye.position,Math.sin(yaw),Math.cos(yaw),false);
       loading.paint();
     }
-    await film.prepare?.(scene,eye,graphics.index);
+    // Aprovechar la compilación asíncrona de la calle para preparar solo
+    // los escaparates visibles en el punto de partida. La proyección se
+    // reutiliza hasta que se mueva el observador o aparezca un cliente.
+    const ready=film.prepare?.(scene,eye,graphics.index);
+    if(firstWalk){
+      eye.rotation.set(pitch,-yaw,0,'YXZ');
+      visits.project(renderer,eye,graphics.index);
+      bench?.mark('shopfronts');
+    }
+    await ready;
     bench?.mark('compiled');
     last=performance.now();
     if(firstWalk)frame=requestAnimationFrame(step);

@@ -92,6 +92,7 @@ const walls=process.argv.includes('--walls');
 const wetReflections=process.argv.includes('--wet-reflections');
 const weather=process.argv.includes('--weather')||wetReflections;
 const define={__BENCH__:String(bench),__STREAM__:String(process.argv.includes('--stream')),
+  __ROOM_LIGHT__:JSON.stringify('data:image/webp;base64,'+readFileSync('tools/canaveral/data/runtime/room-light.webp','base64')),
   __PREWARM__:String(process.argv.includes('--prewarm')),
   __MAP_WARM__:String(process.argv.includes('--map-warm')),
   __FIELD__:String(field),

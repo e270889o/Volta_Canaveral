@@ -1,5 +1,39 @@
 # Último relevo
 
+## PUB-05 · Coordinación · Preparación de la entrega del 02/01/2027
+
+Base dc874e5b en develop. Reunir P3-89 y P3-90 en una entrega, incluido el mapa de luz de las 14 salas. Conservar en local el vídeo, las capturas, el comparador y las fotos privadas. Verificar el JavaScript servido por Pages y la visita a Ferrokey, Galerna y Caprichos tras el envío a GitHub.
+
+## P3-90 · Coordinación · Integrado en local sobre P3-89 · 02/01/2027
+
+Turno libre. Rama develop, base dc874e5b. Sin commit ni publicación. Se conservan el cierre de PUB-04 y los cambios de P3-89. Documentos en docs/project, STATUS, TASKS, HANDOFF, ROADMAP, DECISIONS, INTERIORES, PILOT y MEDICION.
+
+En tools/canaveral se han modificado avenue.js, shops.js, hardware-room.js, shop-visit.js, preview.mjs y viewer.js. Archivos nuevos acumulados de P3-89 y P3-90, shop-props.js, hand-tools.js, dining.js, retail-props.js, equipment.js, shop-layout.js, shop-print.js, room-surfaces.js, bake-shops.mjs y data/runtime/room-light.webp. El mapa definitivo de 97 268 bytes acompaña al código. [Regeneración](INTERIORES.md) al cambiar muebles fijos.
+
+[Medición y comandos](MEDICION.md). Dos compilaciones, 10 pruebas del barrio y las ventanas, cruce de los 14 locales, prueba de pantalla táctil en Ferrokey y Loterías, serie diurna y nocturna con cambios de perspectiva y comparación en la Thor. En Ultra se midieron 56,48 FPS en Delibes y 57,94 en los 14 escaparates. Aumenta el tiempo hasta visor listo. Comprobados HTTP 200 y contenido idéntico a la compilación con `node tools/canaveral/local.mjs --pages --gzip`.
+
+[Visita](PILOT.md), vídeo en `work/results/p90/paseo.mp4` y comparador en `work/results/p90/index.html`, probado en dos anchos. Para retomar, seguir el [plan](ROADMAP.md). Contrastar el surtido y la disposición con fotos propias. En NA2 queda el pico de unos 209 ms del pasaje. Las fachadas, aceras, personas y vehículos no cambian en esta entrega.
+
+## P3-89 · Coordinación · Integrado en local sobre dc874e5b · 02/01/2027
+
+Turno libre. En develop, sin commit ni publicación de esta revisión. Se conservan las cinco modificaciones de cierre de PUB-04. Se han actualizado STATUS, TASKS, HANDOFF, ROADMAP, DECISIONS, INTERIORES, PILOT y MEDICION en docs/project. En tools/canaveral se han modificado hardware-room.js y shop-visit.js. Archivos nuevos que deben acompañarlos en una futura integración, shop-props.js, hand-tools.js, dining.js, retail-props.js y equipment.js.
+
+Los 14 locales incorporan detalle por actividad. Se revisaron las bandas entre lámparas, la geometría de las etiquetas de envases, el coste de las bandejas de pan y los dos lados de las góndolas de Ferrokey. La división con Loterías y el movimiento de las cámaras se mantienen. [Guía de visita](PILOT.md) y comparador privado en `work/results/p89/index.html` con 17 parejas. Para recuperar el visor con la versión compilada ejecutar `node tools/canaveral/local.mjs --pages --gzip`.
+
+[Comprobaciones reproducibles y resultados](MEDICION.md). Compilación de medición y entrega, cruce a pie de los 14 comercios en Chrome sin errores, serie de escaparates de día y de noche, 10 pruebas del barrio y de las ventanas, 17 parejas verificadas en dos anchos y prueba A/B en la Thor. El visor local respondió HTTP 200 idéntico a la compilación. En el recorrido corto de Delibes se midieron 55,49 frente a 56,68 FPS. Hay picos en la primera presentación. En work quedan las capturas y los auxiliares locales de la prueba.
+
+Retomar según el [plan](ROADMAP.md). Contrastar el interior de cada local con las fotografías propias, aislar en NA2 el coste de primera vista y recorrer las salas más pesadas en Android durante más tiempo. No se ha certificado el mobiliario como reproducción del establecimiento real.
+
+## PUB-04 · Publicado y comprobado · 02/01/2027 · Coordinación
+
+Turno libre. `develop` y `origin/develop` coinciden en [dc874e5b](https://github.com/e270889o/Volta_Canaveral/commit/dc874e5b9182e640bd049c258671ec28188ea98f). [Página pública de El Cañaveral](https://volta-canaveral.pages.dev/?v=dc874e5b) con P3-87 y P3-88. Se publicaron los 28 archivos de la integración. Solo queda en local el registro del cierre en HANDOFF, TASKS, STATUS, DECISIONS y ROADMAP para evitar una segunda compilación de Pages.
+
+`git ls-remote --heads origin develop` coincide con HEAD. HTTP 200 con y sin parámetro de versión. Código JavaScript servido idéntico al de `npm.cmd run build:canaveral`. Prueba de Chrome contra el sitio público con el auxiliar privado `node work/pub04.mjs`, sin errores. Se entró en Ferrokey, se giró hacia el exterior, se retrocedió, se hizo un paso lateral y se volvió a la acera. Confirmado el desplazamiento del árbol y del banco respecto a las viviendas. El recorrido de los 14 locales se verificó en la compilación local. Siguiente paso según [prioridades](ROADMAP.md), medir el arranque en frío y contrastar el interior actual de Ferrokey sin ampliar la planta a costa de Loterías.
+
+## PUB-04 · envío confirmado
+
+`git push origin develop` completado. `git ls-remote --heads origin develop` devuelve `dc874e5b9182e640bd049c258671ec28188ea98f`. Se usó la identidad de Codex del commit anterior solo para este commit. Pendiente comprobar actualización efectiva del sitio y recorrido público de Ferrokey.
+
 ## PUB-04 · preparación de la publicación de P3-87 y P3-88
 
 Coordinación en `develop` sobre 57a1c827. Petición expresa de publicación. Comprobados repositorio de El Cañaveral y rama `origin/develop` con `git ls-remote --heads origin develop`. La entrega se limita al código y la documentación enumerados en P3-88. Se conserva la integración de Git de [Pages de El Cañaveral](https://volta-canaveral.pages.dev/). Las fotos, capturas y comparadores privados quedan fuera. Compilación de distribución correcta, pruebas de ventanas 5/5, distrito 41/41 y generales 86/86. Tras el envío verificar el código que sirve Pages y probar el acceso desde la calle.
