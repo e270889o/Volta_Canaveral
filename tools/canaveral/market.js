@@ -143,5 +143,6 @@ export function groundFloor(box,market){
   const sign=new T.Mesh(new T.PlaneGeometry(width,height),storefront());
   sign.position.set(x-2.2,bottom+height/2,54.83);
   sign.rotation.y=Math.PI;
+  sign.userData.entrance=new T.Vector3(local(1.68)-2.2,0,54.83);
   return sign;
 }

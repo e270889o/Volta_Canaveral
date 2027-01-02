@@ -8,7 +8,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "build:canaveral": "node tools/canaveral/preview.mjs --pages",
+    "build:canaveral": "node tools/canaveral/preview.mjs --pages --release --stream --volume --prewarm --map-warm --small-webp --leaf-light --rim --wet-reflections --transit --horizon --probes",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

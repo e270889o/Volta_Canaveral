@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {salesArea,counterLength,stations} from './hardware-layout.js';
 
-function signs(group,items){
+export function signs(group,items){
   const canvas=document.createElement('canvas');
   canvas.width=1024;canvas.height=items.length*144;
   const ctx=canvas.getContext('2d');
@@ -179,6 +179,11 @@ export function hardwareRoom(group,shop){
     });
     group.add(batch);
   }
+  return slidingDoor(group,shop,solids,day=>{lamp.value=.18+.51*(1-day);});
+}
+
+export function slidingDoor(group,{x,w,door},solids,light=()=>{}){
+  const axis=x+door;
   const glass=new T.MeshPhongMaterial({color:0x9cadb1,transparent:true,opacity:.18,depthWrite:false,side:T.DoubleSide});
   const aluminium=new T.MeshLambertMaterial({color:0x737779});
   function box(parent,material,u,y,z,a,b,c){
@@ -210,5 +215,5 @@ export function hardwareRoom(group,shop){
     if(Math.abs(v-.135)<radius && Math.abs(u-axis)+radius>aperture-.045)return true;
     return solids.some(([a,b,c,d])=>u>a-radius && u<b+radius && v>c-radius && v<d+radius);
   }
-  return {update,blocked,light:day=>{lamp.value=.18+.51*(1-day);}};
+  return {update,blocked,light};
 }

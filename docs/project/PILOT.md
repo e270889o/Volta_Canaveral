@@ -1,5 +1,13 @@
 # El Cañaveral · barrio completo
 
+## Visitas y tráfico · P3-75
+
+En [Pages](https://volta-canaveral.pages.dev/) abre **Mapa → Ir a…** y elige una tienda. Desde Inicio, avanza con W hacia Ferrokey. Alinea el paso con la puerta o pulsa **Entrar** (E, A del mando o botón táctil). Aléjate por la puerta o usa **Salir a la calle**. El archivo ficticio sigue disponible al fondo de Megafruta. Los [14 locales](REFERENCES.md) tienen interiores recreados, con distribución provisional. El paseo conserva la orientación al cruzar andando. El botón centra la vista en la puerta.
+
+El destino **Tráfico · Miguel Delibes** permite observar la calzada. Los coches aparcados permanecen quietos. La simulación de 12 coches, dos peatones y autobuses se ejecuta a pie en la avenida. Mapa la pausa. En el reloj, elige tiempo, lluvia y sonido ambiente opcional. Los autobuses dependen del día de servicio de los [datos de EMT y CRTM](MEDICION.md) y no representan posiciones en tiempo real. Para reproducir la prueba elige el 02/01/2027 a las 09:39.
+
+Ejecutar `npm run build:canaveral` para reproducir Pages. La orden abreviada `node tools/canaveral/preview.mjs --pages` genera solo la variante base y sobrescribe el mismo archivo.
+
 ## Mandos · P3-63
 
 Conecta el mando al dispositivo, vuelve al visor y pulsa un botón. La ayuda cambia cuando el navegador detecta el mando. Si la página pierde el foco o abres un panel, suelta los controles antes de reanudar.
@@ -17,7 +25,7 @@ La asignación completa requiere que el navegador identifique un mando estándar
 
 ## Paseo municipal · P3-61
 
-El [visor local](../../tools/canaveral/preview.mjs) conserva el inicio en Ferrokey y los 20 destinos. En Mapa abre **Bloques y cruces → Ver todo el barrio**. Pulsa una agrupación para acercarte, un distintivo para consultar el bloque, un signo + para seleccionar un cruce o el suelo para encontrar una acera. **Ir a pie** solo aparece si se encuentra un destino dentro del barrio y libre de colisiones. El buscador admite términos sin tildes y combina fragmentos de las calles del cruce.
+El [visor local](../../tools/canaveral/preview.mjs) conserva el inicio en Ferrokey y añade Casa Elías y el punto de observación del tráfico a los 20 destinos. En Mapa abre **Bloques y cruces → Ver todo el barrio**. Pulsa una agrupación para acercarte, un distintivo para consultar el bloque, un signo + para seleccionar un cruce o el suelo para encontrar una acera. **Ir a pie** solo aparece si se encuentra un destino dentro del barrio y libre de colisiones. El buscador admite términos sin tildes y combina fragmentos de las calles del cruce.
 
 Las marcas fotográficas se pueden ocultar o filtrar con independencia de las marcas viales. El panel solar las oculta temporalmente. En el paseo toca una baldosa o un edificio genérico para consultar su ficha. La cámara naranja indica genérico, el círculo azul a medias indica parcial y la marca verde indica fotográfico. Solo se reconoce una cara si consta la recreación en [neighbourhood.js](../../tools/canaveral/neighbourhood.js). El inspector muestra las fuentes registradas. Ningún bloque se considera completamente fotográfico por ahora.
 

@@ -1,5 +1,16 @@
 # R01 · Delibes 25 y pasaje
 
+## P3-75 · 02/01/2027 · Configuración para Pages
+
+Tras `npm run build:canaveral`, ejecutar por separado `node tools/canaveral/visit-check.mjs` y `node tools/canaveral/visit-check.mjs --touch`. Chrome en este equipo. Medias de intervalos de requestAnimationFrame de tres segundos con cámara quieta tras el acceso. Ejecución local sin medir red, uso sostenido ni picos al compilar. Capturas en work/visitas.
+
+| Prueba | Escritorio 1280 × 720 Ultra | Táctil emulado 390 × 844 DPR 2 Medio |
+|---|---:|---:|
+| Primer paso, calle, interior de Ferrokey y avenida | 120 FPS | 120 FPS |
+| Lluvia a las 23 h | 119,7 FPS | 120 FPS |
+
+En ambos casos se comprobó el cruce andando y el regreso en Ferrokey. Acceso asistido y salida en los 14 locales de escritorio y en Ferrokey y Loterías con pulsaciones táctiles emuladas. Sin errores registrados en las dos ejecuciones. Tráfico visible desde la mediana en capturas sucesivas. El perfil automático y el equipo limitan la comparación con otros dispositivos. Repetir con teléfono físico y Safari antes de cerrar R01.
+
 ## Lectura rápida al cierre del 2 de enero de 2027
 
 - **Referencia HTTP con compresión**. Serie hojas-control, 4 158 547 B en frío. De día 157,11 llamadas por fotograma a pie en escritorio frente a 204,60 en la referencia inicial. Cambiaron la compilación, la entrega y los recursos. Para aislar cada mejora, consultar las parejas de cada apartado.

@@ -1,5 +1,11 @@
 # Blender, ventanas y comercios de El Cañaveral
 
+## P3-75 · 14 accesos de Miguel Delibes
+
+El [paseo](PILOT.md) crea cada sala al entrar. La cámara local avanza al cruzar el hueco, con colisiones en los límites y en los muebles principales. El acceso asistido centra la cámara. Salir devuelve a la acera. La proyección del exterior se calcula desde la puerta, por lo que al desplazarse dentro cambia el punto de vista de la sala pero la calle no presenta el paralaje completo. El archivo ficticio se activa desde el fondo de Megafruta.
+
+Ferrokey conserva la distribución de prueba de hardware-room.js. Las otras trece salas se generan en shop-visit.js según actividad y anchura de fachada. Los fondos y muebles son interpretaciones provisionales. Mantener el límite de Loterías al sustituirlos por datos propios y comprobar especialmente locales estrechos, esquinas y accesos con el teléfono.
+
 [Plan a pie de calle](FACHADAS.md) · [Orden de trabajo](ROADMAP.md) · [Criterio fotográfico](BUILDINGS.md)
 
 ## Cuándo compensa Blender

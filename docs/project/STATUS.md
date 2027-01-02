@@ -1,5 +1,9 @@
 # Estado de El Cañaveral
 
+P3-75 · Integrados los [14 accesos, tráfico y meteorología](PILOT.md) en la compilación de Pages del 02/01/2027. Autobuses simulados según horario. Ver [pruebas y alcance](MEDICION.md) y [limitaciones de los interiores](INTERIORES.md). Pendientes el contraste P3-74 y la validación física R01.
+
+PUB-02 · 02/01/2027 · Codex. Publicado 91f8724b desde develop en [Cloudflare Pages](https://volta-canaveral.pages.dev/). HTTP 200 y visor cargado con 1326 bloques.
+
 ## P3-73 · Integrado en develop · 02/01/2027
 
 Visor local conjunto de A y B con [14 negocios](REFERENCES.md) en Delibes 15, 25, 30 y 46. Ferrokey y Loterías conservan puertas y superficies independientes. El [tablero](TASKS.md) recoge los estados de ambas líneas. Pendientes la comprobación fotográfica por local, el teléfono físico, Safari y el acceso continuo en el paseo. Los cierres siguientes documentan el estado anterior.

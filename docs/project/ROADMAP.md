@@ -1,5 +1,9 @@
 # Plan de desarrollo
 
+## P3-75 · Paseo integrado con simulación y visitas
+
+Primera versión de R11 para los 14 comercios del piloto, con entrada a pie y asistida. G-D1 y G-D2 se incorporan a la compilación de Pages junto a las mejoras de carga e iluminación. Ver [controles](PILOT.md). Mantener R01 en teléfono físico y Safari, P3-74 para sustituir mobiliario provisional y revisión de alineación y paralaje desde el interior. El objetivo continúa siendo ampliar las visitas a los edificios reproducibles del barrio.
+
 ## P3-73 · Integración del 2 de enero de 2027
 
 Paseo unificado y [recorrido de comercios](REFERENCES.md). Doce bloques estudiados, once parciales. Los resultados de rendimiento nocturnos corresponden a las copias originales.

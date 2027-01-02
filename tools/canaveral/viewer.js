@@ -28,6 +28,7 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { unpack,packOf } from '../../src/data.js';
 import { Streets } from '../../src/streets.js';
+import {shopVisits} from './shop-visit.js';
 import { archive, doorway } from './room.js';
 import { fronts, shops25 } from './fronts.js';
 import { quality, profiles } from './quality.js';
@@ -268,13 +269,16 @@ bench?.mark('leafStart');
 const plant=planting(leafImage,data.leafTiles);
 bench?.mark('leafEnd');
 const avenueFront=avenue(),commercialFront=shops25();
+const marketFront=delibesFront(shops,streets,roads);
+const marketDoor=marketFront.userData.marketDoor;
+const visits=shopVisits(avenueFront,commercialFront,marketDoor);
 for(const [obj,label] of [
   [plane,'Terreno'],[roads,'Vía'],[blocks,'Edificio'],
   [shopSigns,'Entorno']
 ])sources3D.set(obj,label);
 for(const [group,source] of [
   [imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavement),'imperio.js'],
-  [traffic.group,'signals.js'],[delibesFront(shops,streets,roads),'delibes.js'],
+  [traffic.group,'signals.js'],[marketFront,'delibes.js'],
   [commercialFront,'fronts.js'],[avenueFront,'avenue.js'],
   [boulevard(streets,data.hatch,data.furniture,kerbHeight,plant,tactileSides,paint,roads,pathHeight),'boulevard.js']
 ]){
@@ -402,6 +406,7 @@ const pin = document.querySelector('#pin');
 const locationDot=document.querySelector('#location');
 const go=document.querySelector('#go');
 function jump(point,angle){
+  visits.reset();
   inside=false;
   started=true;
   eye.position.copy(point);
@@ -445,6 +450,8 @@ function sidewalk(name,front,u,v,side,angle){
     return;
   }
 }
+if(marketDoor)sidewalk('Casa Elías',avenueFront,marketDoor.x,marketDoor.z,-1,Math.PI+.601);
+destination('Tráfico · Miguel Delibes',avenueFront.localToWorld(new T.Vector3(20.7,0,21)),.601+1.02);
 sidewalk('Pasaje · Delibes',avenueFront,-41.5,54,-1,Math.PI+.601);
 sidewalk('Edificio en obras',avenueFront,91,0,1,.601);
 sidewalk('Alto del Esparragal',avenueFront,-112,54,-1,Math.PI+.601);
@@ -527,14 +534,33 @@ document.querySelector('#solar').addEventListener('toggle',()=>{
 let room, inside = false, found = false;
 function action() {
   const p = eye.position;
-  if (!inside) return Math.hypot(p.x-door.position.x,p.z-door.position.z) < 2.4 ? 'Entrar' : '';
+  if(visits.archive)return 'Visitar archivo ficticio';
+  if(visits.active)return 'Salir a la calle';
+  if(!inside){
+    const target=visits.near(p);
+    return target?'Entrar · '+target.name:'';
+  }
   if (Math.hypot(p.x,p.z-4.84)<2) return 'Volver a la avenida';
   return !found && Math.hypot(p.x,p.z+4.3)<1.9 ? 'Examinar el destello' : '';
 }
 function interact() {
   if (!walking || opening || !action()) return;
   stopInput();
+  if(!inside&&!visits.archive){
+    if(visits.active){
+      yaw=visits.active.turn+Math.PI;
+      visits.exit(eye.position);
+    }else{
+      const target=visits.near(eye.position);
+      visits.enter(target,eye.position,true);
+      yaw=target.turn;
+    }
+    pitch=0;
+    film.reset();
+    return;
+  }
   if (!inside) {
+    visits.reset();
     room ??= archive();
     opening = performance.now();
   } else if (eye.position.z > 0) {
@@ -550,6 +576,7 @@ function interact() {
 }
 prompt.onclick = interact;
 function locationLabel(p,s,c,passage){
+  if(visits.active)return visits.active.name+' · Interior recreado';
   if(inside)return 'Archivo ficticio · '+(found?'Secreto descubierto: la estrella del barrio':'Busca una luz entre los libros');
   const name=passage?'Pasaje Delibes – Imperio Argentina':streets.where(p.x,p.z,s,-c).street||'El Cañaveral';
   return name+' · '+Math.round(Math.hypot(p.x-start.x,p.z-start.z))+' m del inicio';
@@ -695,7 +722,8 @@ function step(now) {
     p.z = T.MathUtils.clamp(p.z,-3.95,4.25);
     room.star.rotation.y = now*.002;
   } else {
-    if(!bench?.height)streets.resolve(p,.35);
+    const visiting=!bench&&visits.move(p,oldX,oldZ,dt);
+    if(!bench?.height&&!visiting)streets.resolve(p,.35);
     if(!contains(area.edge,p.x,p.z)){p.x=oldX;p.z=oldZ;}
     if(movement)traffic.update(movement.move(p,oldX,oldZ,dt,bench?.trafficTime));
     // Umbral aproximado de 1,7 píxeles para un saliente de 34 cm.
@@ -714,7 +742,7 @@ function step(now) {
   }
   const u=(p.x+92.79)*.825+(p.z+53.374)*.565,v=(p.z+53.374)*.825-(p.x+92.79)*.565;
   const passage=Math.abs(u+41.5)<5.5 && v>55 && v<194;
-  conditions?.sound(!inside,passage,movement,u,v,yaw);
+  conditions?.sound(!inside&&!visits.active,passage,movement,u,v,yaw);
   const location=locationLabel(p,s,c,passage);
   if(street.textContent!==location)street.textContent=location;
   const label=action(),hidden=!label;
@@ -730,6 +758,7 @@ function step(now) {
     conditions?.frame(now,dt,eye,canvas,graphics.index);
     if(bench?.still)film.reset();
     film.draw(scene,eye,graphics.index);
+    if(visits.active)visits.draw(renderer,eye,yaw,pitch);
   }
   inspect.frame(inside?room.scene:scene,eye,renderer.clippingPlanes,inside?'Archivo':'Paseo',profiles[graphics.index].name);
   if(bench)return bench.finish(eye.position,()=>reset(false,true),()=>{frame=requestAnimationFrame(step);},houses.stats);
@@ -843,6 +872,7 @@ function updateMapCamera(){
 controls.addEventListener('change',draw);
 reliefButton.onclick=()=>reset(false,study,!study);
 document.querySelector('#start').onclick = () => {
+  visits.reset();
   started = inside = false;
   reset(false,true);
   if (touch.matches) walkMode(true);

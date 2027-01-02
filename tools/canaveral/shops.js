@@ -5,7 +5,7 @@ import * as T from 'three';
 // Set the archive opening explicitly so the interactive leaf swings freely.
 // Ejes de elevation25.py. Solo la partición de 2026 con Loterías es provisional.
 const atlasStart=-12;
-const shops=[
+export const shops=[
   {kind:'vet',x:-11.36,w:9.24,door:5.61,half:.57,label:'Mascotiti   Hospital Veterinario   24 H',base:'#edece5',ink:'#298560',trim:0xcacbc6},
   // El archivo jugable tiene la bisagra en el hueco centrado en u=0.
   {kind:'fruit',x:-2.12,w:9.26,door:2.12,label:'MEGAFRUTA',base:'#50372a',ink:'#ffeed3',trim:0x432d24,
@@ -28,7 +28,7 @@ export function ferrokeyStart(){
   const shop=shops.find(s=>s.label==='Ferrokey');
   const row=shopRow();
   const {x,z}=row.localToWorld(new T.Vector3(shop.x+shop.door,0,1.8));
-  return {x,z,yaw:Math.PI-row.rotation.y};
+  return {x,z,yaw:-row.rotation.y};
 }
 
 function atlas(ctx,rect){
@@ -212,7 +212,7 @@ function atlas(ctx,rect){
 }
 
 export function storefronts(group,parts,paint,entrance=null){
-  group.userData.shops=shops.map(({kind,x,door,label})=>({
+  group.userData.shops=shops.map(({kind,x,door,label,w,trim})=>({kind,door,w,trim,
     name:kind==='vet'?'Veterinario':kind==='lottery'?'Loterías':label,point:new T.Vector3(x+door,0,.03)
   }));
   group.userData.shops.unshift({name:'Galerna',point:new T.Vector3(-20.52,0,.05)});

@@ -23,6 +23,8 @@ Las [dos líneas del plan](ROADMAP.md) avanzan por turnos. El orden dentro de ca
 | P1-01 | Controles táctiles del piloto | Hecha | Codex | — | Dos sticks y botones verificados en Chrome táctil emulado |
 | P1-02 | Prioridad táctil y reanudación | Hecha | Codex | — | Inicio y reanudación comprobados en Chrome táctil emulado |
 | PUB-01 | Publicar piloto en Cloudflare Pages | Hecha | Codex | — | Pages verificado sin sesión |
+| PUB-02 | Publicar integración P3-73 | Hecha | Codex | — | Pages verificado en 91f8724b |
+| P3-75 | Activar simulación, interiores y publicar | Hecha | Codex | — | [Pruebas de simulación y accesos](MEDICION.md) · ver publicación en el relevo |
 | P3-01 | Fachadas y comercios del piloto | Hecha | Codex | — | Recorrido táctil en Chrome emulado |
 | P2-01 | Primer recorte geográfico de El Cañaveral | Hecha | Codex | — | [Piloto 01](PILOT.md) verificado en Chrome |
 | P2-02 | Inicio en Avenida Miguel Delibes 25 | Hecha | Codex | — | Localizar el portal y marcar el inicio |
@@ -127,7 +129,7 @@ Las [dos líneas del plan](ROADMAP.md) avanzan por turnos. El orden dentro de ca
 | R08 | Optimizar texturas y datos | Pausada | Codex A | — | [Color y peso verificados](MEDICION.md), falta móvil físico |
 | R09 | Cargar celdas en segundo plano | Hecha | Codex A | — | [Workers, viajes, mapa y controles de inicio](MEDICION.md) |
 | R10 | Evaluar oclusión urbana | Hecha | Codex A | — | [54 capturas y 32 recorridos](MEDICION.md) |
-| R11 | Probar entrada y salida continuas | Pausada | Codex B | — | Dos series de 36 y acceso diferido, pendientes visita real e integración tras R01 · Cruce en ambos sentidos y transición breve solo por rendimiento |
+| R11 | Probar entrada y salida continuas | Pausada | Codex B | — | Integración P3-75 en 14 locales, pendiente validar en móvil físico y ajustar fondos y paralaje |
 | R12 | Evaluar sondas de luz | Hecha | Codex A | — | [Rebote verificado, sondas experimentales](MEDICION.md) |
 | R13 | Evaluar ThreeRT por separado | Pausada | Codex A | — | [Banco WebGPU](MEDICION.md), falta ThreeRT nativo |
 

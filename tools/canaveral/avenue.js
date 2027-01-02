@@ -542,7 +542,7 @@ export function avenue() {
     [68,89.8,76.4,"ARTURO’S"],[89.8,98,94,'Seven'],
     [98,106,102,'Sapporo Ramen'],[106,110,108,'Forno Gamberro']
   ];
-  group.userData.shops=shops.map(([,,door,name])=>({name,point:new T.Vector3(-door,0,53.94)}));
+  group.userData.shops=shops.map(([left,right,door,name])=>({name,w:right-left,door:door-left,point:new T.Vector3(-door,0,53.94)}));
   group.userData.shops.push({name:'Nine Fitness',point:new T.Vector3(-56.72,0,-.8)});
   panel(-81,2.09,53.94,58,3.9,Math.PI,paint(4060,273,(ctx,rect)=>{
     ctx.textAlign='center';

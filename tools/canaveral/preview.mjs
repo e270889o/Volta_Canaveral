@@ -10,11 +10,12 @@ const field=process.argv.includes('--field');
 const bench = field||process.argv.includes('--bench');
 const ktx=process.argv.includes('--ktx');
 const small=process.argv.includes('--small-webp');
-const portable=process.argv.includes('--portable');
+const release=process.argv.includes('--release');
+const portable=release||process.argv.includes('--portable');
 const assets=portable||ktx||small||['--assets','--rim','--leaf-strip','--leaf-light'].some(key=>process.argv.includes(key));
 const pages = bench || assets || process.argv.includes('--pages');
 const base = new URL(pages ? './' : '../../work/canaveral/', import.meta.url);
-const folder=field?(portable?'field-portable':'field'):bench?'bench':portable?'portable':assets?'split':'pages';
+const folder=field?(portable?'field-portable':'field'):bench?'bench':release?'pages':portable?'portable':assets?'split':'pages';
 const output=pages?new URL('../../work/'+folder+'/',import.meta.url):base;
 mkdirSync(output, {recursive:true});
 globalThis.self ??= globalThis;
@@ -73,12 +74,12 @@ const paving=JSON.parse(readFileSync('tools/canaveral/data/paving.json','utf8'))
 const payload={...meta,paving:paving.slice(0,11),archiveExit:meta.start,start:ferrokeyStart(),
   district,furniture,leafAtlas,hatch:[carPack(''),carPack('_far')]};
 const transit=process.argv.includes('--transit');
-if(transit)payload.transit=JSON.parse(readFileSync('work/canaveral/transit.json','utf8'));
+if(transit)payload.transit=JSON.parse(readFileSync(release?'tools/canaveral/data/runtime/transit.json':'work/canaveral/transit.json','utf8'));
 if(small||process.argv.includes('--compact'))payload.pavingSize=512;
 let data=payload;
 if(assets){
   const {buildAssets}=await import('./assets.mjs');
-  data=await buildAssets(output,payload,portable);
+  data=await buildAssets(output,payload,portable,release?'tools/canaveral/data/runtime/':'work/canaveral/');
 }
 const json=JSON.stringify(data);
 const license = ['LICENSE','node_modules/three/LICENSE'].map(path=>readFileSync(path,'utf8')).join('\n');

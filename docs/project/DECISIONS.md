@@ -1,5 +1,11 @@
 # Registro de decisiones
 
+## P3-75 · 02/01/2027 · Configuración pública y visitas
+
+La compilación de Pages incluye datos procesados versionados en tools/canaveral/data/runtime para no depender de work ni de las copias nocturnas. El atlas compacto requiere siete celdas tras integrar las especies de B. El fichero de transporte procede del GTFS procesado por transit.py. Se mantiene la atribución en el reloj. Cada coche móvil selecciona una sola carrocería entre las variantes aparcadas.
+
+[Visitas](../../tools/canaveral/shop-visit.js) reutiliza el interior y la puerta del ensayo de Ferrokey. Cada sala se crea al primer acceso. Una cámara local recorre el interior y la exterior se queda en el umbral para mostrar la calle tras el vidrio. Esto aproxima el paralaje hacia fuera. Los límites de Ferrokey y Loterías son independientes. Las salas son recreaciones, con muebles por actividad donde falta evidencia. Se conservan las [prioridades de fuentes](REFERENCES.md). La medición, los formatos alternativos de textura y las pruebas de motor siguen como herramientas separadas.
+
 ## 2027-01-02 · P3-73 · Integración en develop
 
 Se conservan los lotes, la carga y las fases de semáforo de A con el arbolado, los huecos y las cámaras de B. El paseo principal mantiene WebGL2. La entrada continua sigue en el ensayo independiente hasta verificar colisión, coste y giro en dispositivo físico.

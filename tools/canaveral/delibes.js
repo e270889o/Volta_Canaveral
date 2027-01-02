@@ -177,7 +177,10 @@ export function delibesFront(cells,streets,roads) {
   }));
   terrace.position.set(.03,5.02,81.95);
   mesh.add(terrace);
-  if(store)mesh.add(store);
+  if(store){
+    mesh.add(store);
+    mesh.userData.marketDoor=store.userData.entrance;
+  }
   mesh.position.copy(origin);
   mesh.rotation.y=angle;
   return mesh;

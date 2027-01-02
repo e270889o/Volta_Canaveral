@@ -78,7 +78,7 @@ export function mobility(scene,sources,signs,crossings,height){
   const group=new T.Group();
   group.position.set(-92.79,0,-53.374);
   group.rotation.y=-.601;
-  const flow=avenueFlow(crossings),batches=[];
+  const flow=avenueFlow(crossings),batches=[],models=new Map();
   let contacts;
   signs.traverse(mesh=>{
     const lod=mesh.userData.lod;
@@ -91,9 +91,14 @@ export function mobility(scene,sources,signs,crossings,height){
     batch.receiveShadow=true;
     if(mesh.instanceColor)batch.setColorAt(0,new T.Color());
     batch.userData.sourceIndices=new Uint32Array(flow.cars.length);
+    if(!models.has(lod.model))models.set(lod.model,[]);
+    models.get(lod.model).push(batch);
     batches.push(batch);
     group.add(batch);
   });
+  // Cada matrícula virtual usa una sola carrocería y sus propios cristales.
+  const variants=[...models.values()];
+  if(!variants.length)throw Error('Faltan modelos de tráfico');
   const pose=figures(group,flow.walkers,height);
   const vehicles=__TRANSIT__?fleet(group):null;
   scene.add(group);
@@ -146,7 +151,7 @@ export function mobility(scene,sources,signs,crossings,height){
         flow.step(next,(next-time)/1000,observer);
         time=next;
       }
-      let count=0;
+      for(const mesh of batches)mesh.count=0;
       shadows=0;
       for(const [i,car] of flow.cars.entries()){
         const {u,lane:{dir,v}}=car;
@@ -154,15 +159,14 @@ export function mobility(scene,sources,signs,crossings,height){
         const y=road(u,v),angle=slope(u,v,1.4);
         shadow(u,v,y,5.8,2.8,angle);
         matrix.makeRotationY(-dir*Math.PI/2).premultiply(tilt.makeRotationZ(angle)).setPosition(u,y+.033,v);
-        for(const mesh of batches){
+        for(const mesh of variants[i%variants.length]){
+          const count=mesh.count++;
           mesh.setMatrixAt(count,matrix);
           if(mesh.instanceColor)mesh.setColorAt(count,colors[i%4]);
           mesh.userData.sourceIndices[count]=i;
         }
-        count++;
       }
       for(const mesh of batches){
-        mesh.count=count;
         mesh.instanceMatrix.needsUpdate=true;
         if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
         mesh.computeBoundingSphere();

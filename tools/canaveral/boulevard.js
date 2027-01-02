@@ -985,7 +985,7 @@ function parked(group,cars,files) {
       const parts=[shell.body,fittings.trim,fittings.glass];
       parts.forEach((g,slot)=>{
         const mesh=new T.InstancedMesh(g,level===0 && slot===2?windows:materials[slot],row.length);
-        mesh.userData.lod={kind:'car',level};
+        mesh.userData.lod={kind:'car',level,model:name};
         row.forEach(({x,z,color,y=.033,angle},i)=>{
           const m=new T.Matrix4().makeRotationY(angle??(z<27?Math.PI/2:-Math.PI/2));
           mesh.setMatrixAt(i,m.setPosition(x,y,z));

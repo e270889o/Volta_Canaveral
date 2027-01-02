@@ -1,5 +1,13 @@
 # Último relevo
 
+## P3-75 · 02/01/2027 · Codex · base 91f8724b
+
+Integración de visitas y simulación terminada. Publicar en origin/develop por petición expresa y contrastar el HTML de [Pages](https://volta-canaveral.pages.dev/) con work/pages/index.html. Archivos en package.json, tools/canaveral (incluido data/runtime) y docs/project. El cambio incluye el cierre local de PUB-02. Ver [controles](PILOT.md) y [mediciones](MEDICION.md).
+
+`npm.cmd run build:canaveral`, `node tools/canaveral/visit-check.mjs` y su variante --touch correctos. `npm.cmd test` 86/86, `node --test tools/canaveral/*.test.js` 34/34, `node --test tools/canaveral/windows.test.js` 5/5. `node tools/canaveral/compare25.mjs ../MappeoBarrio/captures comercios-publicado frente angulo` produjo cuatro vistas. Revisadas ambas nocturnas. Próximos pasos autorizables R01 y P3-74.
+
+PUB-02 · 02/01/2027 · Codex. Publicado 91f8724b desde develop en [Cloudflare Pages](https://volta-canaveral.pages.dev/). HTTP 200 y visor cargado con 1326 bloques. Tras autorización explícita, git push origin develop completado. HTML idéntico a npm.cmd run build:canaveral al normalizar saltos de línea. Registro local en TASKS.md, STATUS.md y HANDOFF.md. Turno libre. Pendientes P3-74 y R01.
+
 ## P3-73 · 02/01/2027 · Codex · cerrada, turno libre
 
 Integración en develop desde 49b3df20 de las copias cerradas 77b6 y bffc y los cambios previos del piloto. Sin despliegue. Inventario del commit con `git show --stat HEAD`. Aporta AGENTS.md, PROJECT.md, docs/project, src/green/mat.js, tools/zip.mjs y tools/canaveral. Revisados los solapes de preview, viewer, daylight, neighbourhood, planting y signals. Comercios en shops.js, hardware-display.js, avenue.js, fronts.js y market.js. Recorrido en cameras25.mjs y compare25.mjs.

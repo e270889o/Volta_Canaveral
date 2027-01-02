@@ -22,7 +22,7 @@ async function checkedPack(raw){
   return packed;
 }
 
-export async function buildAssets(output,data,portable=false){
+export async function buildAssets(output,data,portable=false,base='work/canaveral/'){
   const dir=new URL('assets/',output);
   if(!portable)mkdirSync(dir,{recursive:true});
   function save(bytes,ext){
@@ -39,9 +39,9 @@ export async function buildAssets(output,data,portable=false){
   let leafAtlas,leafTiles;
   const light=process.argv.includes('--leaf-light');
   if(light||process.argv.includes('--leaf-strip')){
-    const meta=JSON.parse(readFileSync('work/canaveral/leaf-strip.json','utf8'));
+    const meta=JSON.parse(readFileSync(base+'leaf-strip.json','utf8'));
     const variant=light?'light':'strip';
-    const strip=readFileSync('work/canaveral/leaf-'+variant+'.webp');
+    const strip=readFileSync(base+'leaf-'+variant+'.webp');
     const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
     assert.equal(digest(Buffer.from(data.leafAtlas,'base64')),meta.source,'Regenerar con leaf-strip.py');
     assert.equal(digest(strip),meta[variant],'Regenerar con leaf-strip.py');
@@ -60,13 +60,13 @@ export async function buildAssets(output,data,portable=false){
   assert.deepEqual(gunzipSync(compressed),bytes);
   console.log('Distrito gzip anterior / LDN2, bytes',original.length,compressed.length,
     '· paquetes verificados',parts.length);
-  const rim=process.argv.includes('--rim')?save(readFileSync('work/canaveral/rim.gz'),'bin'):undefined;
+  const rim=process.argv.includes('--rim')?save(readFileSync(base+'rim.gz'),'bin'):undefined;
   const small=process.argv.includes('--small-webp');
   if(small||process.argv.includes('--ktx')){
     const size=data.pavingSize||1024;
     const source=readFileSync('tools/canaveral/data/paving.json');
     const digest=createHash('sha256').update(source).digest('hex');
-    assert.equal(readFileSync('work/canaveral/paving-'+size+'.sha256','utf8'),digest,
+    assert.equal(readFileSync(base+'paving-'+size+'.sha256','utf8'),digest,
       'Regenerar con python tools/canaveral/paving-bc1.py '+size);
   }
   const arrays=process.argv.includes('--ktx')?
@@ -77,6 +77,6 @@ export async function buildAssets(output,data,portable=false){
   assert.deepEqual(gunzipSync(packed),models);
   console.log('Coches y mobiliario, bytes',models.length,packed.length);
   return {...rest,models:save(packed,'bin'),rim,arrays,external:true,district:save(compressed,'bin'),
-    paving:data.paving.map((raw,i)=>small?save(readFileSync('work/canaveral/paving-'+i+'.webp'),'webp'):image(raw)),
+    paving:data.paving.map((raw,i)=>small?save(readFileSync(base+'paving-'+i+'.webp'),'webp'):image(raw)),
     leafAtlas,leafTiles};
 }

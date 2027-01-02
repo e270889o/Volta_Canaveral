@@ -1,4 +1,4 @@
-"""Empaquetar las cuatro celdas que usa el piloto sin reducir la resolución."""
+"""Empaquetar las celdas que usa el piloto sin reducir la resolución."""
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -7,11 +7,11 @@ from PIL import Image
 source = Path("public/data/green-leaf.webp")
 output = Path("work/canaveral")
 output.mkdir(exist_ok=True, parents=True)
-tiles = [8, 11, 24, 25]  # box, laurel, holm, holmB en src/green/mat.js
+tiles = [1, 3, 5, 8, 11, 24, 25]  # planeB, lime, cherry, box, laurel, holm, holmB en src/green/mat.js
 sheet = Image.open(source).convert("RGBA")
 size = sheet.width // 4
 assert sheet.size == (4 * size, 7 * size)
-strip = Image.new("RGBA", (4 * size, size))
+strip = Image.new("RGBA", (len(tiles) * size, size))
 for i, tile in enumerate(tiles):
     x, y = tile % 4 * size, tile // 4 * size
     strip.paste(sheet.crop((x, y, x + size, y + size)), (i * size, 0))
