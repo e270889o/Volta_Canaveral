@@ -1,5 +1,23 @@
 # Registro de decisiones
 
+## P3-79 · 02/01/2027
+
+Usar 11391 como única referencia inicial y un reparto estimado a partes iguales entre sentidos. No sumar puntos consecutivos. Conservar los viajes en curso al cambiar el reloj. El XML admite CORS, por lo que el piloto consulta directamente en Worker con opción de desconexión y perfil histórico integrado. Aplazar la caché compartida y la red completa. [Método y límites](MOVILIDAD.md).
+
+## P3-78 · 02/01/2027
+
+Dar a cada desplazamiento un origen, un destino y una razón. Mantener el itinerario fuera de cámara y conectar modos en puertas, aparcamientos y paradas. Separar tasas medidas, perfiles históricos y demanda sintética. Un aforo no identifica una ruta. No usar tráfico en directo cuando el reloj simulado esté en otra fecha. [Evidencia y límites](MOVILIDAD.md).
+
+## P3-77 · 02/01/2027
+
+Reutilizar los modelos y poses del repositorio en los dos cruces y el revelado de Finish en el paseo. Conservar WebGL2 en Pages, comprobar los efectos con perfil fijo y valorar también carga y memoria. No extrapolar cifras de una GPU de portátil ni confundir una pantalla a 60 Hz con margen GPU. [Alternativas y siguientes pruebas](GRAFICOS.md).
+
+## P3-76 · 02/01/2027
+
+Reutilizar la sala para el escaparate y la visita. Compartir proyección entre paños del mismo comercio, actualizarla al desplazarse y limitarla por distancia y perfil. Cruzar andando en ambos sentidos. Conservar la acción especial de Megafruta. Las fotos propias mandan sobre la antigua planta de Ferrokey. Distinguir las propuestas de los elementos documentados en [referencias](REFERENCES.md).
+
+En Chrome de AYN Thor los ejes 2 y 3 gobiernan la cámara. Admitir seis ejes y 17 botones sin mapeo tras detectar centrado, para evitar giro permanente por gatillos en reposo a −1.
+
 ## P3-75 · 02/01/2027 · Configuración pública y visitas
 
 La compilación de Pages incluye datos procesados versionados en tools/canaveral/data/runtime para no depender de work ni de las copias nocturnas. El atlas compacto requiere siete celdas tras integrar las especies de B. El fichero de transporte procede del GTFS procesado por transit.py. Se mantiene la atribución en el reloj. Cada coche móvil selecciona una sola carrocería entre las variantes aparcadas.

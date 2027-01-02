@@ -6,7 +6,7 @@ Una sola tarea **En curso** en toda la carpeta. La columna de inicio se usa solo
 
 Las [dos líneas del plan](ROADMAP.md) avanzan por turnos. El orden dentro de cada línea es independiente. Las dos partes de G-B2 comparten la misma fila de reserva.
 
-- Tecnología y rendimiento · R01 → R07 → R08 → R09 → G-B3 → R10 → R12 → G-D2 y G-D1 → R13 experimental.
+- Tecnología y rendimiento · R01 → R07 → R08 → R09 → G-B3 → R10 → R12 → G-D2 y G-D1 → M01–M05 → R13 experimental.
 - Investigación y arquitectura · G-B2 (ficha) → R02 → R03 → R04 → R05 → R06 → G-B2 (extensión) → R11 → G-C2, G-C1 y G-C3. R11 puede probarse tras R06.
 
 | ID | Tarea | Estado | Responsable | Inicio ISO | Evidencia o condición de cierre |
@@ -25,6 +25,16 @@ Las [dos líneas del plan](ROADMAP.md) avanzan por turnos. El orden dentro de ca
 | PUB-01 | Publicar piloto en Cloudflare Pages | Hecha | Codex | — | Pages verificado sin sesión |
 | PUB-02 | Publicar integración P3-73 | Hecha | Codex | — | Pages verificado en 91f8724b |
 | P3-75 | Activar simulación, interiores y publicar | Hecha | Codex | — | [Pruebas de simulación y accesos](MEDICION.md) · ver publicación en el relevo |
+| PUB-03 | Publicar P3-76 a P3-79 y verificar Pages | En curso | Codex | 2027-01-02T14:18:35+01:00 | Compilación y pruebas correctas |
+| P3-79 | Piloto de viajes M01–M04 y aforos reales | Hecha | Codex | — | [Piloto Delibes, cobertura parcial M01–M05](MOVILIDAD.md) |
+| P3-78 | Investigar fuentes y planificar viajes completos del barrio | Hecha | Codex | — | [Aforos y diseño](MOVILIDAD.md) |
+| M01 | Red de carriles y aceras con cruces, portales y accesos | Pausada | Codex | — | Falta extender los cruces y validar sentidos |
+| M02 | Viajes completos de coches y peatones sin retorno automático | Pausada | Codex | — | Paso sin retorno operativo, pendientes giros y garajes |
+| M03 | Agendas, estancias, aparcamiento y transbordos de EMT | Pausada | Codex | — | Dos itinerarios, faltan agendas y transbordos |
+| M04 | Calibrar por aforos y añadir modo en directo con respaldo histórico | Pausada | Codex | — | 11391 activo, validar sentidos y más puntos |
+| M05 | Validar caudales, trayectos y rendimiento sostenido en Thor | Pausada | Codex | — | Muestra breve en Thor, falta serie larga |
+| P3-77 | Calidad visual, peatones y postprocesado con medición A/B | Hecha | Codex | — | [Modelos y comparativa A/B local](GRAFICOS.md) |
+| P3-76 | Android, mando y fidelidad de los 14 locales | Hecha | Codex | — | [AYN Thor y 14 visitas locales](MEDICION.md) |
 | P3-01 | Fachadas y comercios del piloto | Hecha | Codex | — | Recorrido táctil en Chrome emulado |
 | P2-01 | Primer recorte geográfico de El Cañaveral | Hecha | Codex | — | [Piloto 01](PILOT.md) verificado en Chrome |
 | P2-02 | Inicio en Avenida Miguel Delibes 25 | Hecha | Codex | — | Localizar el portal y marcar el inicio |
@@ -118,8 +128,8 @@ Las [dos líneas del plan](ROADMAP.md) avanzan por turnos. El orden dentro de ca
 | P3-71 | Preparar turno nocturno A y B | Hecha | Codex | — | Turnos cerrados e integrados en P3-73 |
 | P3-72 | Fuentes visuales de comercios y Ferrokey | Hecha | Codex | — | [Prioridad del móvil y búsqueda en Google y Maps](REFERENCES.md) |
 | P3-73 | Integración nocturna y comercios | Hecha | Codex | — | [Paseo y galería de 16 cámaras](HANDOFF.md) |
-| P3-74 | Confirmar los 14 locales por sucursal y medir la separación de Loterías | Pendiente | — | — | [Fotos propias, Google Imágenes, Maps e interiores](REFERENCES.md) |
-| R01 | Medir el paseo en móvil y escritorio | Pausada | Codex A | — | [Estabilidad y repetición instrumentada](MEDICION.md), falta móvil físico y contrastar la caída nocturna |
+| P3-74 | Confirmar los 14 locales por sucursal y medir la separación de Loterías | Pausada | Codex | — | [Fotos propias, Google Imágenes, Maps e interiores](REFERENCES.md) |
+| R01 | Medir el paseo en móvil y escritorio | Pausada | Codex A | — | [Estabilidad y repetición instrumentada](MEDICION.md), muestra breve en Thor, falta serie larga y contrastar la caída nocturna |
 | R02 | Contrastar alturas y materiales | Pausada | Codex B | — | Inventario de Imperio disponible, faltan cotas absolutas · LiDAR y ortofotos validados por parcela |
 | R03 | Comparar Blender y generador | Pausada | Codex B | — | Tres vueltas y nueve vistas, pendiente coste del paseo en R01 · Misma esquina y cámaras, coste de corrección y renderizado |
 | R04 | Profundidad en viviendas | Hecha | Codex B | — | Perspectiva diurna y nocturna, 219 cristales revisados con LOD · Luz y perspectiva estables por hueco |
@@ -129,7 +139,7 @@ Las [dos líneas del plan](ROADMAP.md) avanzan por turnos. El orden dentro de ca
 | R08 | Optimizar texturas y datos | Pausada | Codex A | — | [Color y peso verificados](MEDICION.md), falta móvil físico |
 | R09 | Cargar celdas en segundo plano | Hecha | Codex A | — | [Workers, viajes, mapa y controles de inicio](MEDICION.md) |
 | R10 | Evaluar oclusión urbana | Hecha | Codex A | — | [54 capturas y 32 recorridos](MEDICION.md) |
-| R11 | Probar entrada y salida continuas | Pausada | Codex B | — | Integración P3-75 en 14 locales, pendiente validar en móvil físico y ajustar fondos y paralaje |
+| R11 | Probar entrada y salida continuas | Pausada | Codex B | — | P3-76 en 14 locales, pendientes otros 12 en Thor y ajustar fondos y paralaje |
 | R12 | Evaluar sondas de luz | Hecha | Codex A | — | [Rebote verificado, sondas experimentales](MEDICION.md) |
 | R13 | Evaluar ThreeRT por separado | Pausada | Codex A | — | [Banco WebGPU](MEDICION.md), falta ThreeRT nativo |
 

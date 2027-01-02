@@ -11,12 +11,14 @@ import AmbienceWorker from './ambience-worker.js?worker&inline';
 import DetailWorker from './detail-worker.js?worker&inline';
 import DistrictWorker from './district-worker.js?worker&inline';
 import RoadWorker from './road-worker.js?worker&inline';
+import {trafficClock} from './traffic-clock.js';
 import { clock, trueNorth } from './solar.js';
 import {controller,steerMap} from './gamepad.js';
 import { mapTouch } from './map-touch.js';
 import { grade, drape, roadQueue, settleBlock, settleObjects, bounds, datum } from './terrain.js';
 import {places} from './places.js';
 import { districtTerrain,terrainSectors,outerTerrain } from './district-terrain.js';
+import {pedestrians} from './pedestrians.js';
 import { optics } from './optics.js';
 import { district, contains, housing } from './neighbourhood.js';
 import { FlatPaint } from '../../src/road/flat-paint.js';
@@ -99,7 +101,7 @@ async function loadModels(){
   data.furniture=furniture;
   bench?.mark('models');
 }
-const [area,pavement,rim,leafImage]=await Promise.all([
+const [area,pavement,rim,leafImage,people]=await Promise.all([
   district(data.district,data.external,__STREAM__?()=>new DistrictWorker():null).then(area=>{
     bench?.mark(area.streets.head?'worker':'district');
     return area;
@@ -114,8 +116,10 @@ const [area,pavement,rim,leafImage]=await Promise.all([
     bench?.mark('leafImage');
     return image;
   }),
+  __TRAFFIC__?pedestrians(data.walkers):null,
   loadModels()
 ]);
+delete data.walkers;
 delete data.district;
 delete data.paving;
 delete data.arrays;
@@ -271,7 +275,7 @@ bench?.mark('leafEnd');
 const avenueFront=avenue(),commercialFront=shops25();
 const marketFront=delibesFront(shops,streets,roads);
 const marketDoor=marketFront.userData.marketDoor;
-const visits=shopVisits(avenueFront,commercialFront,marketDoor);
+const visits=shopVisits(avenueFront,commercialFront,marketDoor,scene);
 for(const [obj,label] of [
   [plane,'Terreno'],[roads,'Vía'],[blocks,'Edificio'],
   [shopSigns,'Entorno']
@@ -349,7 +353,8 @@ bench?.mark('groups');
 const setDaylight=daylight(renderer,scene,sun,roads,conditions);
 bench?.mark('sky');
 const graphics=quality(scene,renderer,setDaylight,field?'1':undefined);
-const movement=__TRAFFIC__?mobility(scene,sources3D,shopSigns,crossings.values(),walkHeight):null;
+const movement=__TRAFFIC__?mobility(scene,sources3D,shopSigns,crossings.values(),walkHeight,people,visits.doors):null;
+const setTraffic=__TRAFFIC__?trafficClock(movement.setRate,!!bench):null;
 const roadBounds=roads.children.filter(m=>m.userData.layer).map(m=>{
   m.geometry.computeBoundingBox();
   return [m,m.geometry.boundingBox];
@@ -439,19 +444,21 @@ go.onchange=()=>{
 destination('Inicio · Ferrokey',start,data.start.yaw,pin);
 // Search only within the sidewalk strip alongside each surveyed frontage.
 function sidewalk(name,front,u,v,side,angle){
-  for(const d of [2.4,1.9,2.9,1.4,3.4,1,4])for(const offset of [0,.8,-.8,1.6,-1.6]){
+  for(const offset of [0,.8,-.8,1.6,-1.6])for(const d of [2.4,1.9,2.9,1.4,3.4,1,4]){
     const p=front.localToWorld(new T.Vector3(u+offset,0,v+side*d));
     if(![[0,0],[.4,0],[-.4,0],[0,.4],[0,-.4]].every(([x,z])=>pathHeight.height(p.x+x,p.z+z)>.07))continue;
     const test=p.clone();
     streets.resolve(test,.5);
     if(test.distanceTo(p)>.01)continue;
     p.y=walkHeight(p.x,p.z);
-    destination(name,p,angle);
+    destination(name,p,angle-Math.atan2(offset*side,d));
     return;
   }
 }
 if(marketDoor)sidewalk('Casa Elías',avenueFront,marketDoor.x,marketDoor.z,-1,Math.PI+.601);
 destination('Tráfico · Miguel Delibes',avenueFront.localToWorld(new T.Vector3(20.7,0,21)),.601+1.02);
+if(__TRAFFIC__)destination('Portal · Ruta de compras',avenueFront.localToWorld(new T.Vector3(-12.2,0,51.25)),.601-2.21);
+if(__TRAFFIC__)destination('Peatones · Casa Elías',avenueFront.localToWorld(new T.Vector3(19.2,0,48.2)),Math.PI+.601-.87);
 sidewalk('Pasaje · Delibes',avenueFront,-41.5,54,-1,Math.PI+.601);
 sidewalk('Edificio en obras',avenueFront,91,0,1,.601);
 sidewalk('Alto del Esparragal',avenueFront,-112,54,-1,Math.PI+.601);
@@ -535,30 +542,13 @@ let room, inside = false, found = false;
 function action() {
   const p = eye.position;
   if(visits.archive)return 'Visitar archivo ficticio';
-  if(visits.active)return 'Salir a la calle';
-  if(!inside){
-    const target=visits.near(p);
-    return target?'Entrar · '+target.name:'';
-  }
+  if(!inside)return '';
   if (Math.hypot(p.x,p.z-4.84)<2) return 'Volver a la avenida';
   return !found && Math.hypot(p.x,p.z+4.3)<1.9 ? 'Examinar el destello' : '';
 }
 function interact() {
   if (!walking || opening || !action()) return;
   stopInput();
-  if(!inside&&!visits.archive){
-    if(visits.active){
-      yaw=visits.active.turn+Math.PI;
-      visits.exit(eye.position);
-    }else{
-      const target=visits.near(eye.position);
-      visits.enter(target,eye.position,true);
-      yaw=target.turn;
-    }
-    pitch=0;
-    film.reset();
-    return;
-  }
   if (!inside) {
     visits.reset();
     room ??= archive();
@@ -613,7 +603,8 @@ function walkMode(on,plan=false,relief=false) {
   if (sources.getAttribute('aria-expanded') === 'true') sources.click();
   prompt.hidden = true;
   opening = hinge.rotation.y = 0;
-  door.visible = on;
+  door.visible=false;
+  visits.project(renderer,null);
   for(const surface of roads.children){
     const layer=surface.userData.layer;
     if(layer)surface.material=(on?groundMaterials:mapSurfaces).get(layer);
@@ -756,6 +747,7 @@ function step(now) {
   if(inside){film.reset();renderer.render(room.scene,eye);}
   else {
     conditions?.frame(now,dt,eye,canvas,graphics.index);
+    visits.project(renderer,visits.active?null:eye,graphics.index);
     if(bench?.still)film.reset();
     film.draw(scene,eye,graphics.index);
     if(visits.active)visits.draw(renderer,eye,yaw,pitch);
@@ -923,6 +915,7 @@ if(conditions)document.querySelector('#weather').onchange=()=>{
 // al volver a leer la fecha fija del GTFS.
 const serviceDay=__BENCH__&&new URLSearchParams(location.search).has('service-day');
 clock((state,{ms,live})=>{
+  setTraffic?.(ms,live);
   if(schedule){
     const runs=schedule(document.querySelector('#date').value+'T'+document.querySelector('#time').value);
     movement.schedule(runs,ms,live);

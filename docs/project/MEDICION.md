@@ -1,5 +1,50 @@
 # R01 · Delibes 25 y pasaje
 
+## P3-79 · 02/01/2027 · Movilidad y sensor
+
+Chrome de escritorio recibió HTTP 200 y mostró 640 veh/h con sello de las 12 h 50. Al fijar 18/11/2026 a las 03 h y a las 18 h cambió a 31 y 1 402 veh/h. Al pulsar Ahora recuperó la lectura. Comprobada también la ruta histórica sin DNS. En la Thor por USB, Android 13, Chrome y Alto a 1666 × 778, se midieron tres ventanas de 12 s tras 3 s de estabilización cada una.
+
+| Vista | Referencia | FPS | p95 |
+|---|---|---:|---:|
+| Portal | 800 veh/h · sensor a las 12 h 55 | 60,04 | 16,7 ms |
+| Tráfico | 1 402 veh/h · histórico | 60,04 | 16,7 ms |
+| Casa Elías | 1 402 veh/h · histórico | 60,05 | 16,8 ms |
+
+Cero intervalos de requestAnimationFrame mayores de 25 ms. La muestra histórica mide el cambio de demanda sin esperar a estabilizar toda la cola. La sonda temporal de work/thor79.mjs se cerró. No sustituye a media hora física con control térmico.
+
+En Node, `node --test tools/canaveral/flow.test.js` simula 30 minutos con pasos de 50 ms, sin autobuses en la prueba de caudal. Durante los últimos 25 minutos se contaron los coches que cruzan u=0, ambos sentidos. Para una demanda de 1 402 veh/h se observaron 1 392 veh/h y hasta 40 coches activos. En la exploración adicional con 2 000 veh/h el modelo se saturó cerca de 1 392. No extrapolar por encima ni tomar la referencia como capacidad medida. Los dos itinerarios pasaron por los cinco destinos. Comprobados el cierre de entradas a cero y la salida de los vehículos ya presentes.
+
+## P3-77 · 02/01/2027 · Prueba A/B en AYN Thor
+
+Chrome Android 13 por USB. Perfil Alto fijo, lienzo de 1666 × 778. A es el HTML de P3-76 conservado antes de editar. B incluye los dos peatones y el revelado solar, previo a solapar la carga y añadir el destino de menú. Orden A-B-B-A, sin contar un arranque previo interrumpido. Cada visita dejó 2,4 s de estabilización y contó intervalos de requestAnimationFrame durante 6 s. Fecha simulada 02/01/2027. La cámara de diagnóstico de Casa Elías se situó en coordenadas locales (21, 46), rumbo π + 0,601. El acceso del menú queda más cerca en la acera y en ángulo.
+
+| Escena | FPS A1 / A2 | FPS B1 / B2 | Peor p95 de las cuatro |
+|---|---|---|---|
+| Casa Elías, 13 h 30 | 60,06 / 60,08 | 60,07 / 60,07 | 16,8 ms |
+| Tráfico, 13 h 30 | 60,07 / 60,08 | 60,08 / 60,08 | 16,8 ms |
+| Casa Elías, 23 h con lluvia | 60,07 / 60,07 | 60,08 / 60,08 | 16,8 ms |
+
+Cero intervalos por encima de 25 ms en los 12 tramos. Es cadencia del navegador limitada por refresco, no tiempo GPU ni prueba térmica. Sin incluir cambios de escena, descarga o compilación. HTML final de 7 829 513 a 8 674 259 bytes. Con gzip local de Node de 5 067 502 a 5 632 159 bytes, +564 657. Aún falta medir la entrega real y el arranque en frío.
+
+Reproducción local · npm run build:canaveral y node tools/canaveral/visit-check.mjs. Para el cruce determinista ejecutar node tools/canaveral/preview.mjs --bench --assets --traffic y en PowerShell `$env:SERIES='cruce77'; $env:RUNS='1'; node tools/canaveral/bench.mjs --capture --crossing`. Revisadas vistas de día y noche durante el paso. La comparación física usó una sonda temporal en work/ab77.mjs y las últimas doce filas de work/ab77.log, fuera del repositorio. Antes de repetir conservar ambas compilaciones y reproducir los encuadres descritos. [Investigación y límites](GRAFICOS.md).
+
+## P3-76 · 02/01/2027 · AYN Thor física
+
+Android 13, Chrome, 980 × 457 CSS, DPR 2,306, calidad automática de Medio a Ultra. Compilación local por ADB reverse. Seis intervalos seguidos de seis segundos contando callbacks de requestAnimationFrame con página visible. En cada fachada avanzar con W para el intervalo siguiente.
+
+| Escena | FPS medios |
+|---|---:|
+| Acera de Ferrokey | 60,1 |
+| Entrada y sala de Ferrokey | 58,6 |
+| Acera de Loterías | 59,8 |
+| Entrada y sala de Loterías | 56,6 |
+| Tráfico en Miguel Delibes | 60,1 |
+| Mismo destino con lluvia a las 23 h | 60,0 |
+
+Muestra breve. Falta medir tiempos de cuadro, memoria y temperatura en sesiones largas y contrastar la caída nocturna histórica. Chrome entregó seis ejes sin asignación y 17 botones. El usuario confirmó el giro tras corregir el filtro. Se cerró la instrumentación temporal.
+
+Escritorio · npm run build:canaveral y node tools/canaveral/visit-check.mjs. Entrada y salida andando en 14 de 14, sin errores. Capturas en work/visitas. Comparación de noche frontal y oblicua con node tools/canaveral/compare25.mjs ../MappeoBarrio/captures comercios-vidrio frente angulo farmacia galerna redpiso-caprichos casa-elias.
+
 ## P3-75 · 02/01/2027 · Configuración para Pages
 
 Tras `npm run build:canaveral`, ejecutar por separado `node tools/canaveral/visit-check.mjs` y `node tools/canaveral/visit-check.mjs --touch`. Chrome en este equipo. Medias de intervalos de requestAnimationFrame de tres segundos con cámara quieta tras el acceso. Ejecución local sin medir red, uso sostenido ni picos al compilar. Capturas en work/visitas.
@@ -14,7 +59,7 @@ En ambos casos se comprobó el cruce andando y el regreso en Ferrokey. Acceso as
 ## Lectura rápida al cierre del 2 de enero de 2027
 
 - **Referencia HTTP con compresión**. Serie hojas-control, 4 158 547 B en frío. De día 157,11 llamadas por fotograma a pie en escritorio frente a 204,60 en la referencia inicial. Cambiaron la compilación, la entrega y los recursos. Para aislar cada mejora, consultar las parejas de cada apartado.
-- **Estabilidad**. En cuatro pasadas de media hora, 1 439 de 1 440 ventanas de cinco segundos alcanzaron 30 FPS. Una cayó a 8,8 FPS de noche en escritorio. La repetición instrumentada no la reprodujo. Toda la evidencia procede del mismo ordenador. El móvil físico sigue pendiente.
+- **Estabilidad**. En cuatro pasadas de media hora, 1 439 de 1 440 ventanas de cinco segundos alcanzaron 30 FPS. Una cayó a 8,8 FPS de noche en escritorio. La repetición instrumentada no la reprodujo. Toda la evidencia procede del mismo ordenador. La serie larga en móvil físico sigue pendiente.
 - **Entrega local**. Paseo de 7 181 019 B y medición de 6 553 653 B en los HTML finales. Las cifras de apartados anteriores corresponden a sus revisiones. Los guiones auxiliares bajo `work` y los datos generados permanecen en la copia de trabajo, fuera del control de versiones.
 
 
@@ -84,7 +129,7 @@ Un contexto nuevo por pareja y segunda navegación en otra pestaña del mismo co
 
 Cada JSON separa el inicio de geometría, iluminación y preparación, tiempos de CPU de las llamadas WebGL de compilación, enlace y consulta de programas, llamadas y triángulos por origen y pasada, posición corregida, programas, geometrías, texturas y muestras de heap JS. La compilación asíncrona de GPU puede continuar tras esas llamadas. El máximo muestreado de heap excluye la memoria gráfica y puede preceder a una recolección de basura. No mide la memoria total del proceso.
 
-Equipo de referencia local del 2 de enero de 2027 · Windows, Ryzen AI MAX+ 395, Radeon 8060S D3D11, Chrome 159.0.8154.113. Escritorio 960 × 540 y emulación táctil 390 × 844, ambos DPR 1. **Falta móvil físico identificado** para validar 30 FPS sostenidos, memoria y temperatura.
+Equipo de referencia local del 2 de enero de 2027 · Windows, Ryzen AI MAX+ 395, Radeon 8060S D3D11, Chrome 159.0.8154.113. Escritorio 960 × 540 y emulación táctil 390 × 844, ambos DPR 1. **Falta repetir la serie en móvil físico** para validar 30 FPS sostenidos, memoria y temperatura.
 
 ## Referencia R01
 

@@ -1,5 +1,13 @@
 # Estado de El Cañaveral
 
+P3-79 · 02/01/2027 · [Primer piloto de movilidad](MOVILIDAD.md) local. Sensor 11391 conectado, respaldo histórico y viajes en Delibes. Prueba física breve a 60 FPS. Alcance parcial M01–M05. Sin publicación.
+
+P3-78 · 02/01/2027 · [Movilidad](MOVILIDAD.md) investigada y planificada. Ocho puntos de medida en 500 m. Histórico verificado. Pendientes redes, agendas y conexión en directo. El visor sigue con los recorridos cortos de G-D1.
+
+P3-77 · 02/01/2027 · [Calidad visual](GRAFICOS.md) local. Dos peatones articulados, tres niveles de detalle y revelado según el sol. [Comparación física](MEDICION.md) a 60 FPS en Alto, con mayor peso de descarga. Pages sigue en P3-75.
+
+P3-76 · 02/01/2027 · Local sobre 6cdce20b. Los 14 escaparates muestran sus salas en perspectiva y se atraviesan a pie sin botón. Giro del mando confirmado en AYN Thor. [Resultados y límites](MEDICION.md) · [Referencias y estimaciones](REFERENCES.md). Pages continúa en P3-75.
+
 P3-75 · Integrados los [14 accesos, tráfico y meteorología](PILOT.md) en la compilación de Pages del 02/01/2027. Autobuses simulados según horario. Ver [pruebas y alcance](MEDICION.md) y [limitaciones de los interiores](INTERIORES.md). Pendientes el contraste P3-74 y la validación física R01.
 
 PUB-02 · 02/01/2027 · Codex. Publicado 91f8724b desde develop en [Cloudflare Pages](https://volta-canaveral.pages.dev/). HTTP 200 y visor cargado con 1326 bloques.

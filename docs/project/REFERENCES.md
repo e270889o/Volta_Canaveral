@@ -1,5 +1,17 @@
 # Referencias de campo · El Cañaveral
 
+## P3-76 · Revisión de los 14 locales · 02/01/2027
+
+Se consultaron Google Imágenes y Maps para cada fila de la tabla inferior. Las miniaturas orientan materiales y actividad, sin acreditar fecha, medidas ni siquiera sucursal en todos los resultados. No se incorporaron fotografías al visor. Prioridad de las fotos de móvil y del límite actual de Loterías indicado por el usuario. Sin nuevas tomas propias de interiores identificadas.
+
+- [Ferrokey](https://maps.app.goo.gl/ML9VRWcTS8DhBDAY7) · Usar gris, zócalo lima, luminarias lineales y góndolas claras con etiquetas. [Descripción de apertura](https://canalferretero.com/noticia/11069-nueva-ferreteria-ferrokey-en-el-canaveral-madrid-bajo-el-proyecto-trebol/). Descartar la anchura histórica que invade la [administración 477](https://nuevosureste.es/administracion-loteria-el-canaveral-reparte-900000-euros/). Para esta se recrean ventanilla y paneles azules y blancos.
+- [Farmacia Díaz Nadela](https://todoestaenmadrid.com/es/shops/farmacia-diaz-nadela) · Muebles claros y suelo cálido, excluida Farmacia Central. [Mascotiti](https://www.mascotiti.es/) · Recepción, asientos y zona felina con posición estimada.
+- Megafruta y [Casa Elías](https://www.casa-elias.com/) · Expositores de fruta y secciones como propuesta. Varias coincidencias para Casa Elías. Galerna · Barra de listones, iluminación cálida y taburetes. [Nine Fitness](https://www.9fitness.app/club/canaveral) · Techo oscuro, luz lineal y máquinas.
+- Redpiso · Oficina propuesta, se descartaron anuncios de viviendas. Caprichos · Conductos y lámparas colgantes. Arturo’s · Mesas cuadradas y pantalla. Seven · Ambiente de cafetería provisional, Maps mezclaba negocios vecinos.
+- [Sapporo](https://ramensapporo.com/restaurantes-madrid/el-canaveral) · Referencia exterior propia 034, paneles y faroles interpretados. Forno Gamberro · Propuesta de recogida con mostrador y cajas.
+
+P3-74 conserva la verificación por toma, fecha y ángulo, las medidas de la separación y la sustitución progresiva de fondos genéricos.
+
 ## P3-73 · Miguel Delibes · 02/01/2027
 
 [Referencias del móvil](BUILDINGS.md) y series locales de [25](DELIBES25.md), [15](DELIBES15.md), [30](DELIBES30.md) y [46](DELIBES46.md). Los números indican el bloque modelado. Las fichas web sirven para identificar negocios o actividad. Las consultas son accesos para continuar la revisión, no evidencia fotográfica verificada. Se contrastó Maps de Ferrokey y se descartaron resultados de otra farmacia en Imágenes. Queda completar la doble revisión individual y registrar fecha y ángulo de cada toma útil. Ninguna foto se empaqueta.

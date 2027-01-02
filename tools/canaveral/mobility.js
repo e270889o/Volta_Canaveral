@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {avenueFlow} from './flow.js';
+import {avenueFlow,capacity} from './flow.js';
 import {grade} from './terrain.js';
 import {fleet} from './fleet.js';
 
@@ -19,78 +19,28 @@ function slope(u,v,half){
   return Math.atan2(road(u+half,v)-road(u-half,v),2*half);
 }
 
-function figures(group,walkers,height){
-  const mesh=new T.InstancedMesh(new T.CapsuleGeometry(.5,.25,3,8),
-    new T.MeshLambertMaterial(),walkers.length*20);
-  group.add(mesh);
-  const matrix=new T.Matrix4(),axis=new T.Vector3(0,1,0),q=new T.Quaternion();
-  const color=new T.Color(),scale=new T.Vector3(),along=new T.Vector3(),center=new T.Vector3();
-  return ()=>{
-    let count=0;
-    for(const [index,p] of walkers.entries()){
-      const {x,z}=world(p.u,p.v),y=height(x,z);
-      const shirt=index?0x47677e:0xaf5635,pants=index?0x393d50:0x273644;
-      const skin=index?0xa36951:0xc4916c;
-      const phase=p.distance*Math.PI/.68,walk=p.striding?1:0;
-      const hip=.88+walk*.024*Math.cos(phase*2);
-      const point=(side,h,forward=0)=>new T.Vector3(p.u+side,y+h,p.v+p.dir*forward);
-      function part(a,b,width,depth,paint){
-        along.subVectors(b,a);
-        scale.set(width,along.length()/1.25,depth);
-        q.setFromUnitVectors(axis,along.normalize());
-        center.lerpVectors(a,b,.5);
-        mesh.setMatrixAt(count,matrix.compose(center,q,scale));
-        mesh.setColorAt(count++,color.setHex(paint));
-      }
-      part(point(0,hip-.06),point(0,hip+.56,.035),.395,.235,shirt);
-      part(point(0,hip+.45,.025),point(0,hip+.63,.04),.125,.125,skin);
-      part(point(0,hip+.57,.05),point(0,hip+.83,.055),.185,.21,skin);
-      part(point(0,hip+.74,.035),point(0,hip+.85,.035),.195,.22,0x382a23);
-      for(const sign of [-1,1]){
-        const a=phase+(sign<0?Math.PI:0);
-        const foot=walk*.34*(1-2*Math.acos(Math.cos(a))/Math.PI);
-        const lift=.12*walk*Math.max(0,-Math.sin(a));
-        const pelvis=point(sign*.1,hip),ankle=point(sign*.115,.095+lift,foot);
-        const knee=pelvis.clone().lerp(ankle,.5);
-        const bend=Math.sqrt(Math.max(0,.429**2-.25*pelvis.distanceToSquared(ankle)));
-        knee.z+=p.dir*bend*(hip-.095-lift)/pelvis.distanceTo(ankle);
-        knee.y+=bend*foot/pelvis.distanceTo(ankle);
-        part(pelvis,knee,.17,.17,pants);
-        part(knee,ankle,.119,.13,pants);
-        part(point(sign*.115,.056+lift,foot-.075),point(sign*.115,.056+lift,foot+.185),.12,.105,0x343032);
-        const swing=walk*sign*Math.cos(phase);
-        const shoulder=point(sign*.2,hip+.465,.03);
-        const elbow=point(sign*.235,hip+.17,-.05-.115*swing);
-        const wrist=point(sign*.225,hip-.075,.06-.22*swing);
-        part(shoulder,elbow,.127,.13,shirt);
-        part(elbow,wrist,.105,.1,shirt);
-        part(wrist,point(sign*.225,hip-.19,.092-.22*swing),.085,.075,skin);
-      }
-    }
-    mesh.count=count;
-    mesh.instanceMatrix.needsUpdate=true;
-    if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
-    mesh.computeBoundingSphere();
-  };
-}
-
-export function mobility(scene,sources,signs,crossings,height){
+export function mobility(scene,sources,signs,crossings,height,people,doors){
   const group=new T.Group();
   group.position.set(-92.79,0,-53.374);
   group.rotation.y=-.601;
-  const flow=avenueFlow(crossings),batches=[],models=new Map();
+  const access={};
+  for(const {origin,name,kind} of doors){
+    const key=name==='Casa Elías'?'market':kind;
+    if(key)access[key]={...local(origin),name};
+  }
+  const flow=avenueFlow(crossings,access),batches=[],models=new Map();
   let contacts;
   signs.traverse(mesh=>{
     const lod=mesh.userData.lod;
     if(lod?.kind==='contact'&&mesh.geometry.parameters?.width===5.8){
-      contacts=new T.InstancedMesh(mesh.geometry,mesh.material,flow.cars.length+flow.walkers.length+64);
+      contacts=new T.InstancedMesh(mesh.geometry,mesh.material,capacity+flow.walkers.length+64);
       group.add(contacts);
     }
     if(lod?.kind!=='car'||lod.level!==2)return;
-    const batch=new T.InstancedMesh(mesh.geometry,mesh.material,flow.cars.length);
+    const batch=new T.InstancedMesh(mesh.geometry,mesh.material,capacity);
     batch.receiveShadow=true;
     if(mesh.instanceColor)batch.setColorAt(0,new T.Color());
-    batch.userData.sourceIndices=new Uint32Array(flow.cars.length);
+    batch.userData.sourceIndices=new Uint32Array(capacity);
     if(!models.has(lod.model))models.set(lod.model,[]);
     models.get(lod.model).push(batch);
     batches.push(batch);
@@ -99,7 +49,7 @@ export function mobility(scene,sources,signs,crossings,height){
   // Cada matrícula virtual usa una sola carrocería y sus propios cristales.
   const variants=[...models.values()];
   if(!variants.length)throw Error('Faltan modelos de tráfico');
-  const pose=figures(group,flow.walkers,height);
+  for(const {mesh} of people){mesh.visible=false;group.add(mesh);}
   const vehicles=__TRANSIT__?fleet(group):null;
   scene.add(group);
   sources.set(group,'mobility.js');
@@ -114,7 +64,7 @@ export function mobility(scene,sources,signs,crossings,height){
   const colors=[0x4c6986,0xc0c0bc,0x864432,0x383e42].map(hex=>new T.Color(hex));
   let time=0,liveStart,liveOrigin=0;
   return {
-    group,
+    group,setRate:flow.setRate,
     listener:{cars:flow.cars,buses:flow.buses},
     schedule(runs,ms,live){
       if(live&&liveStart!==undefined&&Math.abs(ms-time-liveStart)<3000&&time-liveOrigin<3600000)return;
@@ -139,6 +89,7 @@ export function mobility(scene,sources,signs,crossings,height){
         }
       }
       for(const walker of flow.walkers){
+        if(walker.hidden)continue;
         if(Math.hypot(player.u-walker.u,player.v-walker.v)<.65&&
            Math.hypot(old.u-walker.u,old.v-walker.v)>=.65){
           p.x=oldX;p.z=oldZ;
@@ -153,7 +104,8 @@ export function mobility(scene,sources,signs,crossings,height){
       }
       for(const mesh of batches)mesh.count=0;
       shadows=0;
-      for(const [i,car] of flow.cars.entries()){
+      for(const car of flow.cars){
+        const i=car.id;
         const {u,lane:{dir,v}}=car;
         if(Math.hypot(u-player.u,v-player.v)>155)continue;
         const y=road(u,v),angle=slope(u,v,1.4);
@@ -171,14 +123,16 @@ export function mobility(scene,sources,signs,crossings,height){
         if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
         mesh.computeBoundingSphere();
       }
-      pose();
       vehicles?.(flow.buses,road,slope);
       for(const {u,v} of flow.buses){
         for(const offset of [-4,0,4])shadow(u+offset,v,road(u+offset,v),7,3.8,slope(u+offset,v,2));
       }
-      for(const {u,v} of flow.walkers){
-        const {x,z}=world(u,v);
-        shadow(u,v,height(x,z)-.028,.77,.94,0);
+      for(const [i,walker] of flow.walkers.entries()){
+        if(walker.hidden){people[i].mesh.visible=false;continue;}
+        const {u,v}=walker,{x,z}=world(u,v),y=height(x,z);
+        people[i].mesh.position.set(u,y,v);
+        people[i].update(walker,time,Math.hypot(u-player.u,v-player.v));
+        shadow(u,v,y-.028,.77,.94,0);
       }
       if(contacts){
         contacts.count=shadows;

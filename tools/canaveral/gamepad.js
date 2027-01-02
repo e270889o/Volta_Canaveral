@@ -29,7 +29,11 @@ export function controller(getPads=()=>navigator.getGamepads?.()){
       const standard=pad.mapping==='standard';
       const [x,y]=stick(pad.axes[0],pad.axes[1]);
       // En mandos sin asignación los ejes extra pueden ser gatillos en reposo a -1.
-      const [turn,tilt]=standard||pad.axes.length===4?stick(pad.axes[2],pad.axes[3]):[0,0];
+      // AYN Thor en Chrome. Z y RZ llegan en 2/3 y hay otros dos ejes.
+      // Esperar al centro una vez para distinguir gatillos en reposo a -1.
+      const centered=pad.axes.length===6&&pad.buttons.length===17&&
+        (old?.centered||Math.hypot(pad.axes[2],pad.axes[3])<=deadZone);
+      const [turn,tilt]=standard||pad.axes.length===4||centered?stick(pad.axes[2],pad.axes[3]):[0,0];
       const trigger=i=>Math.max(0,(pad.buttons[i]?.value??0)-.06)/.94;
       const state={
         x:x||(standard?Number(button(15))-Number(button(14)):0),
@@ -40,7 +44,7 @@ export function controller(getPads=()=>navigator.getGamepads?.()){
       const moving=state.x||state.y||turn||tilt||state.zoom;
       const held=moving||state.action||state.back||state.menu;
       state.blocked=paused||!!(old?.blocked&&held);
-      previous.set(key,state);
+      previous.set(key,{...state,centered});
       const input=state.blocked?{...idle,connected:true}:{...state,
         action:state.action&&!old?.action,back:state.back&&!old?.back,menu:state.menu&&!old?.menu};
       const priority=(input.action||input.back||input.menu?4:moving?2:0)+(active===key?1:0);

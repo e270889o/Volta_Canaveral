@@ -1,8 +1,42 @@
 # Último relevo
 
+## PUB-03 · 02/01/2027 · develop desde 6cdce20b
+
+Se agrupan P3-76 a P3-79 por petición del usuario. Archivos en docs/project y tools/canaveral, incluidos modelos empaquetados en compilación y perfil agregado del sensor 11391. npm run build:canaveral correcto, node --test tools/canaveral/*.test.js 37/37 y npm test 86/86. Tras el push comprobar la versión pública y retomar M01–M05.
+
+## P3-79 · 02/01/2027 · Codex en develop sobre 6cdce20b
+
+Piloto local sin commit ni publicación. Conservados los cambios P3-76 a P3-78. En tools/canaveral se añaden journeys.js, traffic-clock.js, traffic-reading.js, traffic-worker.js y data/runtime/delibes-flow.json. Se modifican mobility-audit.py, flow.js, flow.test.js, mobility.js, pedestrians.js, preview.mjs, shop-visit.js y viewer.js. Actualizados MOVILIDAD, PILOT, MEDICION, ROADMAP, STATUS, DECISIONS, TASKS y HANDOFF.
+
+npm run build:canaveral correcto. node --test tools/canaveral/*.test.js 37/37, npm test 86/86 y node tools/canaveral/visit-check.mjs sin errores en los 14 accesos. [Lecturas y rendimiento](MEDICION.md) en escritorio y Thor. Comprobados el rechazo de datos inválidos y la alternativa sin red. Servidor de prueba cerrado, visor limpio disponible por USB. Herramientas temporales de diagnóstico fuera de Git.
+
+Retomar M01 con validación de los carriles de 11391 y giros. M02–M05 siguen parciales por las limitaciones descritas en [movilidad](MOVILIDAD.md), entre ellas dos itinerarios prefijados, permanencia lógica en locales y saturación del tramo. Sin cambio de infraestructura.
+
+## P3-78 · 02/01/2027 · Codex en develop sobre 6cdce20b
+
+Sin cambios en el visor ni publicación. Se conservan P3-76 y P3-77 locales. Añadidos docs/project/MOVILIDAD.md y tools/canaveral/mobility-audit.py. Actualizados ROADMAP, TASKS, STATUS, DECISIONS y HANDOFF.
+
+Ejecutado `python tools/canaveral/mobility-audit.py work/pm78.xml work/l78.csv work/h78.zip` con los datos del Ayuntamiento. Ocho coincidencias a 500 m, 2 736 muestras completas en 11391. Revisados work/pie78.csv y work/camp78.csv sin contador del tramo identificado. Datos fuera del repositorio. [Fuentes y método](MOVILIDAD.md). Pendiente M01, verificar sentidos, portales y continuidad entre aceras antes de implementar itinerarios. Ninguna conexión periódica activada.
+
+## P3-77 · 02/01/2027 · Codex en develop sobre 6cdce20b
+
+Trabajo local sin commit. Se mantienen los archivos de P3-76 enumerados debajo. En tools/canaveral se añaden pedestrian-assets.mjs y pedestrians.js y se actualizan mobility.js, preview.mjs, optics.js, viewer.js y visit-check.mjs. En docs/project se añade GRAFICOS.md y se actualizan STATUS, ROADMAP, DECISIONS, MEDICION, PILOT, TASKS y HANDOFF.
+
+npm run build:canaveral correcto. node tools/canaveral/visit-check.mjs sin errores en los 14, capturas de peatones y recorrido de cruce diurno y nocturno en work/results/cruce77. node --test tools/canaveral/*.test.js 35/35 y npm test 86/86. [A/B en la Thor y límites](MEDICION.md). Diagnóstico detenido, visor local por USB sin sonda. Sin publicación ni cambio de remotos.
+
+Primero medir arranque y estabilidad R01/R08. El HTML gzip crece unos 565 kB. Antes de aumentar la población revisar el coste por persona. Para la línea de modelado, consultar [prioridades](GRAFICOS.md).
+
+## 02/01/2027 · P3-76 · Codex · Local en develop sobre 6cdce20b
+
+Cambios en tools/canaveral/ · gamepad.js y gamepad.test.js para los ejes de Thor, shop-glass.js nuevo para escaparates, hardware-room.js y shop-visit.js para salas, avenue.js y shops.js para huecos, viewer.js y visit-check.mjs para cruce sin botones. [Uso](PILOT.md), [referencias](REFERENCES.md), [interiores](INTERIORES.md), [mediciones](MEDICION.md), tablero, estado, plan y decisiones actualizados. Se conserva el relevo de publicación previo.
+
+npm run build:canaveral, node tools/canaveral/visit-check.mjs sin errores en los 14, revisión de capturas frontales y oblicuas de noche. node --test tools/canaveral/windows.test.js 5/5, node --test tools/canaveral/*.test.js 35/35, npm test 86/86. Giro confirmado por el usuario en AYN Thor. Visor limpio en el dispositivo durante la conexión USB, adb reverse tcp:5396 tcp:5398 con servidor local temporal en 127.0.0.1. Sin publicación nueva.
+
+Retomar P3-74 con medidas y vistas propias, R11 con el paralaje hacia la calle y los demás recorridos físicos y R01 con prueba sostenida. Las salas son aproximaciones.
+
 ## P3-75 · 02/01/2027 · Codex · base 91f8724b
 
-Integración de visitas y simulación terminada. Publicar en origin/develop por petición expresa y contrastar el HTML de [Pages](https://volta-canaveral.pages.dev/) con work/pages/index.html. Archivos en package.json, tools/canaveral (incluido data/runtime) y docs/project. El cambio incluye el cierre local de PUB-02. Ver [controles](PILOT.md) y [mediciones](MEDICION.md).
+Integración de visitas y simulación terminada. Publicado 6cdce20b en origin/develop. [Pages](https://volta-canaveral.pages.dev/) HTTP 200. Coinciden con work/pages/index.html el código y los datos al normalizar saltos y descomprimir gzip. Verificados en público Tráfico, Casa Elías y acceso a Ferrokey desde A pie. Turno libre. Solo este cierre queda en local para evitar otra compilación. Archivos en package.json, tools/canaveral (incluido data/runtime) y docs/project. El cambio incluye el cierre local de PUB-02. Ver [controles](PILOT.md) y [mediciones](MEDICION.md).
 
 `npm.cmd run build:canaveral`, `node tools/canaveral/visit-check.mjs` y su variante --touch correctos. `npm.cmd test` 86/86, `node --test tools/canaveral/*.test.js` 34/34, `node --test tools/canaveral/windows.test.js` 5/5. `node tools/canaveral/compare25.mjs ../MappeoBarrio/captures comercios-publicado frente angulo` produjo cuatro vistas. Revisadas ambas nocturnas. Próximos pasos autorizables R01 y P3-74.
 

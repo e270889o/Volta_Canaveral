@@ -47,3 +47,18 @@ test('un mando sin asignación no confunde gatillos con cámara',()=>{
   const input=read();
   assert.deepEqual([input.x,input.turn,input.tilt],[-1,0,0]);
 });
+
+test('Thor con seis ejes sin mapa usa Z y RZ simultáneamente con el izquierdo',()=>{
+  const pad=device(),read=controller(()=>[pad]);
+  pad.mapping='';
+  pad.axes=[0,0,0,0,0,0];
+  read();
+  pad.axes=[0,-1,1,0,0,0];
+  assert.equal(read().turn,1);
+  assert.equal(read().y,-1);
+  pad.axes=[0,0,0,-1,0,0];
+  assert.equal(read().tilt,-1);
+  pad.axes=[0,0,0,0,1,-1];
+  assert.equal(read().turn,0);
+  assert.equal(read().tilt,0);
+});

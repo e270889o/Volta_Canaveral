@@ -1,8 +1,8 @@
 # Blender, ventanas y comercios de El Cañaveral
 
-## P3-75 · 14 accesos de Miguel Delibes
+## P3-76 local · 14 accesos de Miguel Delibes
 
-El [paseo](PILOT.md) crea cada sala al entrar. La cámara local avanza al cruzar el hueco, con colisiones en los límites y en los muebles principales. El acceso asistido centra la cámara. Salir devuelve a la acera. La proyección del exterior se calcula desde la puerta, por lo que al desplazarse dentro cambia el punto de vista de la sala pero la calle no presenta el paralaje completo. El archivo ficticio se activa desde el fondo de Megafruta.
+El [paseo](PILOT.md) crea cada sala al acercarse. shop-glass.js proyecta su mobiliario en los cristales con perspectiva según la cámara. Muestra hasta tres o cuatro locales visibles según el perfil y desvanece la proyección entre 17 y 24 m. La cámara local avanza al cruzar el hueco, con colisiones en los límites y en los muebles principales. Se entra y se sale por el hueco sin botones. La proyección del exterior se calcula desde la puerta, por lo que al desplazarse dentro cambia el punto de vista de la sala pero la calle no presenta el paralaje completo. El archivo ficticio se activa desde el fondo de Megafruta.
 
 Ferrokey conserva la distribución de prueba de hardware-room.js. Las otras trece salas se generan en shop-visit.js según actividad y anchura de fachada. Los fondos y muebles son interpretaciones provisionales. Mantener el límite de Loterías al sustituirlos por datos propios y comprobar especialmente locales estrechos, esquinas y accesos con el teléfono.
 
@@ -59,4 +59,4 @@ Mostrar la acción solo desde el lado correcto, sin atravesar vidrio ni paredes.
 
 ## Verificación prevista
 
-Desde la raíz, tras implementar cada cambio de fachada, ejecutar `node --test tools/canaveral/windows.test.js` y `node tools/canaveral/preview.mjs`. Comparar en el visor la misma posición de frente y en ángulo, caminando, de día, al anochecer y de noche. Revisar esquinas, persianas, reflejos, cambios de perfil y distancia. Guardar capturas comparables con fotos y medir con R01. El resultado en móvil físico sigue pendiente.
+Desde la raíz, tras implementar cada cambio de fachada, ejecutar `node --test tools/canaveral/windows.test.js` y `node tools/canaveral/preview.mjs`. Comparar en el visor la misma posición de frente y en ángulo, caminando, de día, al anochecer y de noche. Revisar esquinas, persianas, reflejos, cambios de perfil y distancia. Guardar capturas comparables con fotos y medir con R01. Ver la primera muestra física en [medición](MEDICION.md). Falta recorrer todos los accesos en el dispositivo.

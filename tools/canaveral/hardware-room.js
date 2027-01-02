@@ -33,15 +33,20 @@ export function hardwareRoom(group,shop){
   const {x,w,door}=shop, axis=x+door, far=salesArea/w;
   const add=(...args)=>boxes.push(args);
   const solid=(a,b,c,d)=>solids.push([a,b,c,d]);
-  const metal=0x5c6366;
-  add(x+w/2,-.07,-far/2,w,.14,far,0x877e71);
+  const metal=0xcad0cc;
+  add(x+w/2,-.07,-far/2,w,.14,far,0x939698);
   add(x+w/2,3.21,-far/2,w,.12,far,0xddd8cc);
   for(const u of [x,x+w]){
-    add(u,1.58,-far/2,.12,3.16,far,0xb5ab9a);
+    add(u,1.58,-far/2,.12,3.16,far,0xe6e7dc);
+    add(u,.09,-far/2,.165,.18,far,0xb8ce24);
     solid(u-.06,u+.06,-far,0);
   }
   for(const u of [x+1,x+3,x+5])
-    for(let i=0;i<11;i++)add(u,3.125,-.7-i*1.54,1.16,.045,.112,0xfff9de);
+    for(let i=0;i<11;i++){
+      const v=-.84-i*1.54;
+      add(u,3.125,v,.19,.05,1.52,metal);
+      add(u,3.09,v,.13,.025,1.43,0xfffff5);
+    }
   add(x+w/2,1.58,-far,w,3.16,.1,0x928e84);
   solid(x,x+w,-far-.05,-far+.05);
   // Baldosas y líneas de luz. La solera permanece horizontal detrás del umbral.
@@ -52,6 +57,8 @@ export function hardwareRoom(group,shop){
     const step=(b-a)/n, dy=(height-.14)/rows;
     solid(a,b,z-.3,z+.03);
     add((a+b)/2,height/2,z-.285,b-a,height,.04,metal);
+    add((a+b)/2,.085,z-.14,b-a,.15,.29,0xc0d425);
+    for(const edge of [a,b])add(edge,height/2,z-.15,.032,height,.29,metal);
     for(let i=0;i<rows;i++){
       const y=.14+dy*i;
       add((a+b)/2,y,z-.13,b-a,.032,.31,metal);
@@ -60,6 +67,8 @@ export function hardwareRoom(group,shop){
         const h=dy*(.54+.082*type);
         add(u,y+h/2+.02,z-.12,step*.91,h,.206,paints[type]);
         add(u,y+h*.68,z-.013,step*.62,.041,.012,0xe6e1d7);
+        add(u,y-.004,z+.032,.086,.038,.015,0xffefb5);
+        add(u,y-.004,z+.041,.055,.009,.005,0x413833);
       }
     }
   }
@@ -116,6 +125,7 @@ export function hardwareRoom(group,shop){
   function rack(u,z,length,height,side,section){
     solid(u-.2,u+.2,z-length/2,z+length/2);
     add(u-side*.18,height/2,z,.04,height,length,metal);
+    add(u,.077,z,.422,.14,length,0xb9cc25);
     const rows=height>1.6?5:3;
     for(const end of [-1,1])add(u,height/2,z+end*length/2,.41,height,.04,metal);
     for(let j=0;j<rows;j++){
@@ -150,6 +160,11 @@ export function hardwareRoom(group,shop){
   add(till-.75,1.25,stop,.06,.36,.08,metal);
   add(till-.75,1.42,stop,.49,.32,.073,0x22252a);
   add(till+.71,1.126,stop,.39,.066,.32,0x5d6164);
+  // Teclado, escáner y soporte de pedidos sin información personal.
+  add(till-.7,1.105,stop+.22,.47,.035,.15,0x27282b);
+  add(till+.28,1.18,stop-.1,.1,.18,.1,0x303437);
+  add(till+.28,1.29,stop-.1,.14,.08,.19,0x292c30);
+  for(let i=0;i<4;i++)add(till+1.08,1.13+i*.107,stop,.41,.105,.32,0xc99559);
   labels.push(['Atención al cliente',till,2.57,stop,2.95,0]);
   for(const u of [till-1.28,till+1.28])add(u,2.95,stop,.02,.39,.02,metal);
   const stock=x+w-.74;

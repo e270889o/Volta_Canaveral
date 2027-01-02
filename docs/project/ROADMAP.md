@@ -1,5 +1,22 @@
 # Plan de desarrollo
 
+## P3-79 · 02/01/2027 · Primer tramo operativo
+
+[Delibes](MOVILIDAD.md) ya admite aforo municipal e histórico, tráfico de paso sin retorno modular y dos rutas de compras. Avance parcial en M01–M05. Próximos hitos por orden, validar sentidos y accesos, ampliar el grafo con giros y portales, diversificar las agendas y conectar EMT, contrastar varios puntos sin duplicar flujos y medir la serie larga en Thor.
+
+## P3-78 · 02/01/2027 · Movilidad con origen y destino
+
+[Investigación, sensores y pruebas de aceptación](MOVILIDAD.md). G-D1 cubre el piloto inicial. Su ampliación exige viajes completos de coches y peatones, con motivos y estancias. Ningún agente debe volver automáticamente al terminar un tramo. Antes de aumentar la población, ejecutar M01 → M02 → M03 → M04 → M05. M01 conecta la línea de arquitectura con la de movilidad mediante portales y accesos. Medir con R01 desde el primer prototipo. Mantener el trabajo de calidad visual de P3-77.
+
+## P3-77 · 02/01/2027 · Calidad visual
+
+[Investigación, resultados y prioridades](GRAFICOS.md). Completados dos peatones y tratamiento de color por hora. Próximo orden de pruebas en las dos líneas existentes. Tecnología empieza por coste de arranque y estabilidad R01/R08, después materiales y reflejos. Arquitectura empieza por detalles y oclusión de Ferrokey y Casa Elías, después pavimento y vehículos. Escalar población y comparar ThreeRT tras validar presupuestos.
+
+## P3-76 · 02/01/2027 · Avance local
+
+- Arquitectura · Comprobados 14 recorridos de ida y vuelta y visibilidad desde la calle. P3-74 sigue pendiente de medidas y vistas propias de interiores, primero Ferrokey y la medianera de Loterías. Después ajustar fondos, paralaje de salida y vistas oblicuas de R11.
+- Rendimiento · Primera muestra física R01 en AYN Thor y giro confirmado por el usuario. Repetir con sesiones largas, temperatura y memoria, incluyendo la escena nocturna.
+
 ## P3-75 · Paseo integrado con simulación y visitas
 
 Primera versión de R11 para los 14 comercios del piloto, con entrada a pie y asistida. G-D1 y G-D2 se incorporan a la compilación de Pages junto a las mejoras de carga e iluminación. Ver [controles](PILOT.md). Mantener R01 en teléfono físico y Safari, P3-74 para sustituir mobiliario provisional y revisión de alineación y paralaje desde el interior. El objetivo continúa siendo ampliar las visitas a los edificios reproducibles del barrio.

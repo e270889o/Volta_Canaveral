@@ -81,8 +81,13 @@ if(assets){
   const {buildAssets}=await import('./assets.mjs');
   data=await buildAssets(output,payload,portable,release?'tools/canaveral/data/runtime/':'work/canaveral/');
 }
+const traffic=transit||process.argv.includes('--traffic');
+if(traffic){
+  const {walkers}=await import('./pedestrian-assets.mjs');
+  data.walkers=await walkers();
+}
 const json=JSON.stringify(data);
-const license = ['LICENSE','node_modules/three/LICENSE'].map(path=>readFileSync(path,'utf8')).join('\n');
+const license = ['LICENSE','node_modules/three/LICENSE','node_modules/meshoptimizer/LICENSE.md'].map(path=>readFileSync(path,'utf8')).join('\n');
 const walls=process.argv.includes('--walls');
 const wetReflections=process.argv.includes('--wet-reflections');
 const weather=process.argv.includes('--weather')||wetReflections;
@@ -93,7 +98,7 @@ const define={__BENCH__:String(bench),__STREAM__:String(process.argv.includes('-
   __KTX__:String(ktx),
   __WEATHER__:String(weather),
   __WET_REFLECTIONS__:String(wetReflections),
-  __TRAFFIC__:String(transit||process.argv.includes('--traffic')),
+  __TRAFFIC__:String(traffic),
   __TRANSIT__:String(transit),
   __PROBES__:String(process.argv.includes('--probes')),
   __ROAD_GROUPS__:String(process.argv.includes('--road-groups')),
@@ -200,7 +205,7 @@ body:has(#solar[open]) :is(.landmark,#pin,#legend,#graphics,#sources,#location,f
 #clock label:first-child{display:block}
 #clock .conditions{display:flex;align-items:center;gap:8px;margin:6px 0}
 #bus-stop{display:block;width:100%;margin:6px 0;padding:5px;border-radius:6px}
-#bus-times{display:block;white-space:pre-line;font:600 13px/1.6 system-ui;font-variant-numeric:tabular-nums}
+#traffic-rate,#bus-times{display:block;white-space:pre-line;font:600 13px/1.6 system-ui;font-variant-numeric:tabular-nums}
 #clock a{color:#ffdc99}
 #weather{flex:1;min-width:0;padding:6px;border:0;border-radius:6px;font:16px system-ui}
 .touchHint,#clock small.compactNote{display:none}
@@ -317,6 +322,9 @@ ${blocks.length} bloques · ${buildings} volúmenes<br>
 <label hidden><input id="late" type="checkbox"> Segunda hora de otoño</label>
 <input type="range" min="0" max="1439" id="minutes" aria-label="Minuto del día">
 <output id="angles"></output><button id="now">Ahora</button>
+${traffic?`<hr><label><input id="local-traffic" type="checkbox" checked> Usar aforo en «Ahora»</label>
+<output id="traffic-rate"></output>
+<small>Tráfico simulado · Miguel Delibes · <a href="https://datos.madrid.es/dataset/202087-0-trafico-intensidad" target="_blank" rel="noopener">Ayuntamiento de Madrid, punto 11391</a></small>`:''}
 ${transit?`<hr><label>Autobuses de Miguel Delibes<select id="bus-stop"></select></label>
 <output id="bus-times"></output>
 <small>Simulación de pasos aproximados. Datos procesados de EMT Madrid del <span id="bus-edition"></span> · <a href="https://www.crtm.es/" target="_blank" rel="noopener">Powered by CRTM</a></small>`:''}

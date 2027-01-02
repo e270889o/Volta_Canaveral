@@ -3,7 +3,7 @@ import { TIMES } from '../../src/light/hours.js';
 import { Finish } from '../../src/light/finish.js';
 import { FACE, L } from '../../src/light/chunks.js';
 import { pass, GRAIN, VIEW, v, v4 } from '../../src/light/pass.js';
-import { district, span } from './daylight.js';
+import { district, span, daylightFactor } from './daylight.js';
 
 // Volta's regular light chunks depend on a streamed city. Supply just the
 // view-space normal, roughness, Fresnel share and ambient fraction to Finish.
@@ -149,6 +149,17 @@ export function optics(renderer,sun){
       dir.set(sun.position.x-sun.target.position.x,sun.position.y-sun.target.position.y,
         sun.position.z-sun.target.position.z,0).normalize();
       dir.w=sun.intensity>0?1:0;
+      // Reutilizar el revelado HDR. La altura solar y el crepúsculo se
+      // calculan por separado para no confundir un día cubierto con la noche.
+      const light=daylightFactor.value;
+      const lowSun=light*(1-T.MathUtils.smoothstep(dir.y,.05,.57));
+      const look=finish.look;
+      look.con=1.48+.15*light+.05*lowSun;
+      look.sat=1.06+.05*light;
+      look.key=.43-.025*light+.018*lowSun;
+      look.cool=.76+.54*lowSun;
+      look.warm=.18+.35*light+.60*lowSun;
+      look.bloom=.046-.019*light+.012*lowSun;
       L.lSunC.value.set(sun.color.r,sun.color.g,sun.color.b).multiplyScalar(sun.intensity);
       camera.updateMatrixWorld();
       // Camera reprojection handles walking. A snap turn has little history in common.

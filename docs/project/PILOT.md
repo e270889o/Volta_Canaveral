@@ -1,10 +1,20 @@
 # El Cañaveral · barrio completo
 
-## Visitas y tráfico · P3-75
+## Tráfico y compras · P3-79 local
 
-En [Pages](https://volta-canaveral.pages.dev/) abre **Mapa → Ir a…** y elige una tienda. Desde Inicio, avanza con W hacia Ferrokey. Alinea el paso con la puerta o pulsa **Entrar** (E, A del mando o botón táctil). Aléjate por la puerta o usa **Salir a la calle**. El archivo ficticio sigue disponible al fondo de Megafruta. Los [14 locales](REFERENCES.md) tienen interiores recreados, con distribución provisional. El paseo conserva la orientación al cruzar andando. El botón centra la vista en la puerta.
+Abre el reloj, pulsa **Ahora** y activa **Usar aforo en «Ahora»**. Aparece la fuente y el caudal de referencia en veh/h. El sensor municipal puede llevar varios minutos de retraso. Desactiva la casilla para evitar consultas. Al elegir otra hora se usa el perfil del mes indicado. El cambio modifica las llegadas progresivamente. Para contrastar, compara las 03 h y 18 h de un miércoles.
 
-El destino **Tráfico · Miguel Delibes** permite observar la calzada. Los coches aparcados permanecen quietos. La simulación de 12 coches, dos peatones y autobuses se ejecuta a pie en la avenida. Mapa la pausa. En el reloj, elige tiempo, lluvia y sonido ambiente opcional. Los autobuses dependen del día de servicio de los [datos de EMT y CRTM](MEDICION.md) y no representan posiciones en tiempo real. Para reproducir la prueba elige el 02/01/2027 a las 09:39.
+En **Mapa → Ir a…** elige **Portal · Ruta de compras** al comenzar, **Peatones · Casa Elías** o **Tráfico · Miguel Delibes**. Los dos peatones recorren las aceras, esperan al cruzar y permanecen un rato ocultos en sus destinos. [Cobertura y límites](MOVILIDAD.md).
+
+## Peatones · P3-77 local
+
+En **Mapa → Ir a… → Peatones · Casa Elías** se ve el primer cruce. Espera al semáforo peatonal. Prueba Alto a mediodía y al atardecer para comparar el [tratamiento de imagen](GRAFICOS.md).
+
+## Visitas y tráfico · P3-76 local
+
+Abre **Mapa → Ir a…** y elige una tienda. Desde Inicio, avanza con W o el stick izquierdo hacia Ferrokey. Alinea el paso con la puerta y crúzala andando. Para salir retrocede o vuelve por el mismo hueco. Los [14 locales](REFERENCES.md) conservan la orientación y tienen distribución provisional. El archivo ficticio sigue disponible al fondo de Megafruta. La [versión publicada](https://volta-canaveral.pages.dev/) de P3-75 aún ofrece los botones de acceso.
+
+El destino **Tráfico · Miguel Delibes** permite observar la calzada. Los coches aparcados permanecen quietos. La simulación de coches con demanda variable, dos peatones y autobuses se ejecuta a pie en la avenida. Mapa la pausa. En el reloj, elige tiempo, lluvia y sonido ambiente opcional. Los autobuses dependen del día de servicio de los [datos de EMT y CRTM](MEDICION.md) y no representan posiciones en tiempo real. Para reproducir la prueba elige el 02/01/2027 a las 09:39.
 
 Ejecutar `npm run build:canaveral` para reproducir Pages. La orden abreviada `node tools/canaveral/preview.mjs --pages` genera solo la variante base y sobrescribe el mismo archivo.
 
@@ -21,7 +31,7 @@ Conecta el mando al dispositivo, vuelve al visor y pulsa un botón. La ayuda cam
 | LT y RT | — | Alejar y acercar |
 | Menú | Volver al mapa | Continuar |
 
-La asignación completa requiere que el navegador identifique un mando estándar. Para mandos sin asignación se usan los dos primeros ejes y los botones 0 y 1. Se admite la cámara si hay exactamente cuatro ejes. Los controles táctiles y el teclado siguen disponibles.
+La asignación completa requiere que el navegador identifique un mando estándar. Para mandos sin asignación se usan los dos primeros ejes y los botones 0 y 1. Se admite la cámara con cuatro ejes y también con seis ejes y 17 botones como en AYN Thor. En este último caso deja el stick derecho centrado un instante al conectar. Los controles táctiles y el teclado siguen disponibles.
 
 ## Paseo municipal · P3-61
 

@@ -39,6 +39,8 @@ try{
     time.value='09:39';
     time.dispatchEvent(new Event('input'));
   });
+  await pick('Peatones · Casa Elías');
+  await capture('peatones');
   await pick('Tráfico · Miguel Delibes');
   await capture('paso');
   await sample('primer paso');
@@ -61,14 +63,17 @@ try{
     await pick(name);
     const [street,label]=await read();
     console.log(name,street,label);
-    if(!label.includes('Entrar · '+name.replace('Inicio · ',''))||!await page.isVisible('#action')){errors.push(name);continue;}
-    if(mobile)await page.tap('#action');else await page.keyboard.press('e');
-    await page.waitForTimeout(1050);
+    if(await page.isVisible('#action'))errors.push(name+' botón innecesario');
+    await capture('frente-'+i);
+    await page.keyboard.down('w');
+    await page.waitForTimeout(1250);
+    await page.keyboard.up('w');
     const state=await read();
-    if(!state[0].includes('Interior'))errors.push(name+' entrada');
+    if(!state[0].startsWith(name.replace('Inicio · ','')+' · Interior'))errors.push(name+' entrada');
     await capture('local-'+i);
-    await page.click('#action');
-    await page.waitForTimeout(160);
+    await page.keyboard.down('s');
+    await page.waitForTimeout(1600);
+    await page.keyboard.up('s');
     if((await read())[0].includes('Interior'))errors.push(name+' salida');
   }
   await pick('Tráfico · Miguel Delibes');
