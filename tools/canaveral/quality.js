@@ -20,10 +20,27 @@ function upload(attribute,first,end){
   attribute.needsUpdate=true;
 }
 
+// El centro solo decide el grupo. La caja contiene cada pieza completa,
+// incluidos los vuelos y muros inclinados que cruzan varias celdas de 8 m.
+function facadeCells(mesh,positions,matrices){
+  const cells=new Map(),world=new T.Matrix4(),box=new T.Box3();
+  const geometry=mesh.geometry;
+  if(!geometry.boundingBox)geometry.computeBoundingBox();
+  for(let i=0;i<positions.length;i++){
+    world.fromArray(matrices,16*i).premultiply(mesh.matrixWorld);
+    const {x,z}=positions[i],y=world.elements[13];
+    const key=Math.floor(x/8)+','+Math.floor(y/8)+','+Math.floor(z/8);
+    let cell=cells.get(key);
+    if(!cell)cells.set(key,cell={box:new T.Box3(),visible:true});
+    cell.box.union(box.copy(geometry.boundingBox).applyMatrix4(world));
+    positions[i].cell=cell;
+  }
+  return [...cells.values()];
+}
+
 // Keep a single copy of each mesh on the GPU. Compact only when membership
-// changes. Test the expensive distributed batches per instance, since their
-// combined bounds can span the whole avenue even in a narrow portrait view.
-function prepare(mesh) {
+// changes. Test distributed batches per instance or per facade cell.
+function prepare(mesh,facadeView) {
   const {kind,level}=mesh.userData.lod;
   const cull=['tree','car','furniture','hedge','lamp'].includes(kind);
   const n=mesh.count, matrices=mesh.instanceMatrix.array.slice();
@@ -44,13 +61,30 @@ function prepare(mesh) {
   }
   // La cámara usa el prefijo del mismo búfer que consume el sol. El resto
   // solo se añade al actualizar sombras, incluso con la cámara de espaldas.
-  let visible=n,casters=n;
-  if(cull){
+  const cells=kind==='facade' && facadeCells(mesh,positions,matrices);
+  let visible=n,casters=n,shadowReady=false;
+  if(cull||cells){
     mesh.onBeforeShadow=()=>{mesh.count=casters;};
     mesh.onAfterShadow=()=>{mesh.count=visible;};
   }
   return (eye,p,frustum,moved,shadow)=>{
-    if(!moved && !cull)return;
+    if(cells){
+      let dirty=moved || (shadow&&!shadowReady),any=false;
+      for(const cell of cells){
+        const seen=!frustum || facadeView.intersectsBox(cell.box);
+        if(seen)any=true;
+        if(seen!==cell.visible){cell.visible=seen;dirty=true;}
+      }
+      // Un giro pequeño no obliga a recorrer todas las instancias. Si se
+      // renueva el sol en reposo también necesitamos el sufijo de sombra.
+      if(!dirty)return;
+      shadowReady=shadow;
+      if(!any&&!shadow){
+        if(casters)active.fill(0);
+        visible=casters=mesh.count=0;
+        return;
+      }
+    }else if(!moved && !cull)return;
     let changed=false;
     const near2=p.near*p.near,mid2=p.mid*p.mid,far2=p.far*p.far;
     for(let i=0;i<n;i++){
@@ -70,6 +104,7 @@ function prepare(mesh) {
         keep=i%8 < (d2<mid2?8:d2<far2?4:0);
       } else if(kind==='facade'){
         keep=(!small || d2<mid2) && (!thin || d2<far2);
+        if(keep&&!positions[i].cell.visible)keep=shadow?2:0;
       } else if(kind==='contact'){
         keep=d2<far2;
       } else {
@@ -92,7 +127,7 @@ function prepare(mesh) {
     }
     for(let i=0;i<n;i++)if(active[i]===1)copy(i);
     visible=mesh.count=count;
-    if(shadow&&cull)for(let i=0;i<n;i++)if(active[i]===2)copy(i);
+    if(shadow&&(cull||cells))for(let i=0;i<n;i++)if(active[i]===2)copy(i);
     casters=count;
     if(!end)return;
     upload(mesh.instanceMatrix,first,end);
@@ -104,13 +139,27 @@ function prepare(mesh) {
 export function quality(group,renderer,setDaylight,fixed) {
   const select=document.querySelector('#quality'),status=document.querySelector('#performance');
   const key='canaveral.graphics';
-  const updates=[];
+  const updates=[],facadeView=new T.Frustum();
   group.updateMatrixWorld(true);
-  group.traverse(mesh=>{if(mesh.userData.lod)updates.push(prepare(mesh));});
+  group.traverse(mesh=>{if(mesh.userData.lod)updates.push(prepare(mesh,facadeView));});
   let index=3,walking=false,frames=0,since=0,previous=0,votes=0,lastFPS=0;
-  const origin=new T.Vector3(Infinity,0,Infinity);
+  const origin=new T.Vector3();
   const frustum=new T.Frustum(),current=new T.Matrix4(),previousView=new T.Matrix4();
-  let filtered=false;
+  let filtered=false,preparedShadow=false,refresh=true,width=0,height=0;
+  function restore(){
+    if(!filtered)return;
+    for(const update of updates)update(origin,profiles[index],null,false);
+    filtered=false;
+  }
+  // Durante la apertura del archivo se dibuja la escena sin update().
+  // Si el reloj invalida el sol, restaurar antes de la subida de atributos.
+  if(group.isScene){
+    const before=group.onBeforeRender;
+    group.onBeforeRender=function(...args){
+      before.apply(this,args);
+      if(!preparedShadow && renderer.shadowMap?.enabled && renderer.shadowMap.needsUpdate)restore();
+    };
+  }
   const mobile=globalThis.matchMedia?.('(pointer: coarse)').matches;
   try {select.value=localStorage.getItem(key)||(mobile?'auto':'3');} catch {}
   if(fixed!==undefined){select.value=fixed;select.disabled=true;}
@@ -124,7 +173,7 @@ export function quality(group,renderer,setDaylight,fixed) {
     const ratio=Math.min(devicePixelRatio,profile.ratio);
     if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
     setDaylight(walking,!walking&&select.value==='auto'?Math.max(1024,profile.shadow):profile.shadow);
-    origin.x=Infinity;
+    refresh=true;
     reset();
     show();
   }
@@ -144,12 +193,8 @@ export function quality(group,renderer,setDaylight,fixed) {
     get index(){return index;},
     mode(on){
       walking=on;
-      // Lamps are also visible from the orbit camera. Restore the whole
-      // batch before the first map render, which has no walking update.
-      if(!on && filtered){
-        for(const update of updates)update(origin,profiles[index],null,false);
-        filtered=false;
-      }
+      // La cámara del mapa no pasa por la actualización del paseo.
+      if(!on)restore();
       apply();
     },
     reset,
@@ -170,18 +215,30 @@ export function quality(group,renderer,setDaylight,fixed) {
         }
         show();
       }
-      const moved=origin.distanceToSquared(eye)>=.64;
+      const moved=refresh || origin.distanceToSquared(eye)>=.64;
       const shadow=renderer.shadowMap?.enabled && renderer.shadowMap.needsUpdate;
       const filter=!!camera;
       if(filter){
         camera.updateMatrixWorld();
         current.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-        if(!shadow && !moved && filtered && current.equals(previousView))return;
+        const canvas=renderer.domElement;
+        if(!shadow && !moved && filtered && current.equals(previousView) &&
+          width===canvas?.width && height===canvas?.height)return;
         frustum.setFromProjectionMatrix(current);
         previousView.copy(current);
+        // Mismo margen de dos píxeles que el terreno para el muestreo temporal.
+        width=canvas?.width;
+        height=canvas?.height;
+        if(width && height){
+          current.copy(camera.projectionMatrix);
+          current.elements[0]/=1+4/width;
+          current.elements[5]/=1+4/height;
+          facadeView.setFromProjectionMatrix(current.multiply(camera.matrixWorldInverse));
+        }else facadeView.copy(frustum);
       }else if(!moved && !filtered)return;
       filtered=filter;
-      if(moved)origin.copy(eye);
+      preparedShadow=shadow;
+      if(moved){origin.copy(eye);refresh=false;}
       for(const update of updates)update(origin,profiles[index],filter?frustum:null,moved,shadow);
     }
   };

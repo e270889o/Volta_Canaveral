@@ -1,6 +1,12 @@
 # Estado de El Cañaveral
 
-P3-86 · [Excavación del vial](PILOT.md) integrada en el visor. La compilación incluye también la movilidad y las fachadas de P3-80 a P3-85. El archivo público no incluye fotografías de referencia. Se conserva el distrito con 1 327 bloques.
+PUB-04 · Entrega conjunta de P3-87 y P3-88 para [Pages de El Cañaveral](https://volta-canaveral.pages.dev/). Verificar en el sitio el recorrido de entrada, giro y salida descrito en [el piloto](PILOT.md).
+
+P3-88 · [Delibes 25](ROADMAP.md) integrado. Nueva fachada residencial, carpintería comercial, iluminación interior de Ferrokey y descarte de geometría fuera de vista. Perspectiva exterior corregida en los 14 locales. [Comparación en escritorio y Thor](MEDICION.md) y [cómo probarlo](PILOT.md). Sigue pendiente el coste de arranque.
+
+P3-87 · [Piloto visual de Delibes](ROADMAP.md). Integrados en local sobre 57a1c827 el expositor NB1 y la sombra opcional NA1. [Comparación N01](MEDICION.md) de 12 encuadres. [Cómo probarlo](PILOT.md). Siguen NA1b y NB2. Última versión publicada, P3-86.
+
+P3-86 · [Excavación del vial](PILOT.md) publicada con 57a1c827. [Acceso directo](https://volta-canaveral.pages.dev/#mamut) verificado en Chrome. La compilación incluye también la movilidad y las fachadas de P3-80 a P3-85. El archivo público no incluye fotografías de referencia. Se conserva el distrito con 1 327 bloques.
 
 P3-85 · [Catálogos de Escobar](REFERENCES.md) sincronizados con las 29 fichas ampliadas. La revisión privada enlaza cada toma con su comparación de P3-84. Sin cambios en los modelos ni publicación.
 

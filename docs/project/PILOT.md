@@ -1,5 +1,17 @@
 # El Cañaveral · barrio completo
 
+## P3-88 · Fachada y perspectiva desde las tiendas
+
+En **Mapa → Ir a… → Inicio · Ferrokey**, retrocede para mirar los pisos sobre los tres locales. Comprueba los cierres de las primeras plantas y el giro de las barandillas sobre la farmacia. Vuelve a la ferretería, entra andando y da media vuelta. Acércate al cristal, retrocede y da un paso lateral. El tronco y el banco deben desplazarse respecto al bloque de enfrente. Comprueba también un giro en Loterías y Casa Elías. El suelo del local mantiene la altura del umbral. Las mejoras están activas por defecto.
+
+En esta copia se pueden abrir los comparadores privados `work/results/calle88.html` y `work/results/delibes88.html`. La prueba de calle recorre 14 negocios con cuatro encuadres interiores a dos horas. El comparador del edificio distingue la versión publicada y la integración local precedente. Las vistas elevadas usan el frente comercial ya actualizado en ambos lados. [Reproducción y cifras](MEDICION.md).
+
+## P3-87 · Prototipo local de Delibes
+
+En **Mapa → Ir a… → Inicio · Ferrokey**, mira hacia abajo y a la derecha para ver el expositor de herramientas. Avanza por la puerta, gira a la derecha al cruzar el umbral y vuelve por la misma puerta. Las [herramientas son provisionales](REFERENCES.md).
+
+Para comparar las sombras, compila con `npm.cmd run build:canaveral` y sirve la compilación con `node tools/canaveral/local.mjs --pages --gzip`. Abre la dirección que aparece, elige Ultra y ajusta la fecha al 1 de febrero de 2026 a las 13:30 en Madrid, con sol. Repite añadiendo `?na1` al final de la dirección. Mira los apoyos del banco, la sombra de las ramas sobre el rótulo y el borde de la farola en la acera. Para volver al modo anterior quita el parámetro completo. NA1 no está activa por defecto. [Coste y límites](MEDICION.md).
+
 ## P3-86 · Excavación del vial
 
 En Mapa → Ir a… elegir **Restos arqueológicos · Mamut**, o usar [el acceso directo](https://volta-canaveral.pages.dev/#mamut) al abrir el visor. Se llega frente al portón. Desde Miguel Delibes queda a la izquierda, junto al edificio de bandas blancas del pasaje hacia Imperio Argentina. Caminar entre las antorchas y seguir la rampa. La cinta delimita la zona de visita. Para salir, desandar el camino hasta la calle o elegir otro destino en el mapa.

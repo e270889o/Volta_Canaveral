@@ -1,4 +1,6 @@
+import {aisleLighting} from './aisle-light.js';
 import * as T from 'three';
+import {drillDisplay} from './drill-display.js';
 import {salesArea,counterLength,stations} from './hardware-layout.js';
 
 export function signs(group,items){
@@ -53,9 +55,11 @@ export function hardwareRoom(group,shop){
   for(let i=1;i<12;i++)add(x+i*.5,.001,-far/2,.006,.003,far,0x625e56);
   for(let i=1;i<35;i++)add(x+w/2,.001,-i*.5,w,.003,.006,0x625e56);
   const paints=[0x963b2b,0xcd963b,0x28505b,0xd7d3c3,0x393e41];
-  function shelf(a,b,z,height,rows,n){
-    const step=(b-a)/n, dy=(height-.14)/rows;
+  const finish=new T.MeshLambertMaterial();
+  function shelf(a,b,z,height,rows,n,display){
     solid(a,b,z-.3,z+.03);
+    if(display)return display(group,finish,add,a,b,z);
+    const step=(b-a)/n, dy=(height-.14)/rows;
     add((a+b)/2,height/2,z-.285,b-a,height,.04,metal);
     add((a+b)/2,.085,z-.14,b-a,.15,.29,0xc0d425);
     for(const edge of [a,b])add(edge,height/2,z-.15,.032,height,.29,metal);
@@ -74,8 +78,36 @@ export function hardwareRoom(group,shop){
   }
   shelf(x+.12,x+w-1.42,-far+.39,2.35,6,19);
   for(const [a,b] of [[x+.12,axis-.94],[axis+.94,x+w-.12]]){
-    shelf(a,b,-.39,1.24,4,Math.round((b-a)/.33));
+    shelf(a,b,-.39,1.24,4,Math.round((b-a)/.33),a>axis?drillDisplay:null);
     shelf(a,b,-1.48,1.52,4,Math.round((b-a)/.23));
+  }
+  // Paneles laterales de entrada. Las herramientas no invaden el pasillo.
+  // El surtido y la colocación se podrán sustituir al disponer de fotos propias.
+  for(const s of [-1,1]){
+    const wall=s===1?x:x+w;
+    const peg=(u,...args)=>add(wall+s*u,...args);
+    peg(.088,1.56,-2.315,.05,1.53,1.02,0x44494a);
+    solid(wall-.17,wall+.17,-2.825,-1.805);
+    for(let i=0;i<3;i++){
+      const y=2.21-.49*i;
+      peg(.127,y,-2.315,.036,.048,1.01,metal);
+      for(let j=0;j<5;j++){
+        const v=-1.92-.196*j;
+        const tint=(i+j)%3?0xe38329:0x0d8580;
+        peg(.148,y-.035,v,.023,.064,.125,0x222424);
+        peg(.16,y-.044,v,.01,.034,.081,0xeee7c6);
+        if(i===2){
+          peg(.149,y-.17,v,.045,.171,.053,tint);
+          peg(.149,y-.296,v,.016,.147,.015,metal);
+          peg(.149,y-.143,v,.047,.061,.055,0x292a28);
+        }else{
+          peg(.144,y-.275,v,.031,.298,.032,i?0xc59158:metal);
+          peg(.144,y-.368,v,.044,.138,.047,tint);
+          peg(.144,y-.134,v,.049,.068,.142,i?0x2d3034:0x797e7b);
+          peg(.144,y-.134,v+.068,.062,.074,.032,metal);
+        }
+      }
+    }
   }
   const labels=[];
   // Surtido orientativo, sin asignar marcas o referencias al comercio.
@@ -87,6 +119,19 @@ export function hardwareRoom(group,shop){
       rounds.push([a,b,c,diameter,height,diameter,color,turn]);
     add(front+side*.055,y-.018,v,.008,.038,.083,cream);
     if(section===0){
+      if(j>1 && k<6){
+        // Blísteres, puntas y juegos de llaves en la parte alta del lineal.
+        const tools=front+side*.007;
+        const accent=j===3?0x28616b:0xc5531f;
+        add(front-side*.078,y+h*.54,v,.126,h,d*.84,accent);
+        add(front-side*.012,y+h*.49,v,.009,h*.69,d*.78,0x363739);
+        add(front-side*.012,y+h*.95,v,.009,h*.066,d*.49,cream);
+        for(let l=0;l<4;l++){
+          const size=h*(.26+.098*l);
+          add(tools,y+h*.21+size/2,v+d*(l-1.5)*.168,.021,size,.018,steel);
+        }
+        return;
+      }
       // Estuches con asa sobre el lomo, cierres en la cara del pasillo.
       add(u,y+h*.38,v,.31,h*.76,d,black);
       add(u,y+h*.67,v,.316,.044,d+.004,k%3?0xcb5d28:0xd19a2c);
@@ -175,15 +220,7 @@ export function hardwareRoom(group,shop){
   // El paso útil descuenta los dos montantes y el radio del peatón.
   solid(-20,axis-.77,-.05,.1);
   solid(axis+.77,25,-.05,.1);
-  const finish=new T.MeshLambertMaterial();
-  const lamp={value:0};
-  // Luz ambiental del local, limitada a la estancia y sus expositores.
-  finish.onBeforeCompile=shader=>{
-    shader.uniforms.roomLamp=lamp;
-    shader.fragmentShader='uniform float roomLamp;\n'+shader.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      '#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*roomLamp*(.77+.23*dot(transformDirectionByInverseViewMatrix(normal,viewMatrix),vec3(.39,.84,.37)));');
-  };
+  const updateLight=aisleLighting(finish,x,w,far,boxes,rounds);
   for(const [items,shape] of [[boxes,new T.BoxGeometry()],[rounds,new T.CylinderGeometry(.5,.5,1,12)]]){
     const batch=new T.InstancedMesh(shape,finish,items.length);
     items.forEach(([u,y,z,a,b,c,color,turn],i)=>{
@@ -194,7 +231,7 @@ export function hardwareRoom(group,shop){
     });
     group.add(batch);
   }
-  return slidingDoor(group,shop,solids,day=>{lamp.value=.18+.51*(1-day);});
+  return slidingDoor(group,shop,solids,updateLight);
 }
 
 export function slidingDoor(group,{x,w,door},solids,light=()=>{}){

@@ -19,21 +19,41 @@ export function brickPanels25(put){
     let bottom=4.5;
     for(let i=0;i<5;i++){
       const y=first+i*step;
-      put(a,b,bottom,y-(balcony?.99:half));
+      const sill=y-(balcony?.99:half);
+      // Oclusión del encuentro con el vierteaguas, independiente del sol.
+      put(a,b,bottom,sill-.12);
+      put(a,b,sill-.12,sill,false,1,.58);
       bottom=y+(balcony?1.2:half);
     }
-    put(a,b,bottom,21.12);
+    // Las terrazas extremas de la quinta planta abren hacia la cubierta.
+    if(!balcony||Math.abs(x)<10)put(a,b,bottom,21.12);
     left=b;
   }
   put(left,26.7,4.5,21.12);
 }
 
-// Entre las cuatro carpinterías hay tres zonas de ventilación, la central doble.
+// El mismo aparejo continúa por los cantos de los dos vuelos. Los paños
+// se integran en la malla del frente y tienen el espesor de las cajas de abajo.
+export function facadeSkin25(put){
+  brickPanels25(put);
+  for(let i=0;i<5;i++){
+    const y=first+i*step;
+    for(const s of [-1,1]){
+      const base=i===0?(s<0?4.55:4.97):y-1.57;
+      const left=s<0?-31.84:21.405, right=s<0?-25.405:27.86;
+      put(left,right,base,y-.99,false,.78,1,1.116);
+    }
+    put(21.405,22.915,y-.99,y+1.38,false,.99,.89,1.116);
+  }
+}
+
+// Las dos bandas tienen separadores de ladrillo oscuro. Las lamas metálicas
+// corresponden a los extremos y al encuentro con los locales.
 export function screens25(put){
   for(const [x] of ribbons){
     for(let i=0;i<5;i++){
       const y=first+i*step;
-      for(let j=1;j<pairs.length;j++)put(x+pairs[j-1]+.81,x+pairs[j]-.81,y-.66,y+.66);
+      for(let j=1;j<pairs.length;j++)put(x+pairs[j-1]+.81,x+pairs[j]-.81,y-.64,y+.64);
     }
   }
 }
@@ -58,7 +78,18 @@ export function sidePanels25(side,put){
   put(start,end,bottom,21.12);
 }
 
-export function delibes25(box){
+// Extensión de persiana leída de abajo arriba en 000 y 001, octubre de 2025.
+// Las fracciones son aproximadas. Un cierre completo previo sigue opaco.
+const shutters=[
+  [.84,.91,.53,.78,.86],
+  [.05,.06,.12,.14,.62],
+  [.47,.48,.76,.81,.62],
+  [.10,.13,.61,.77,.82],
+  [.68,.65,.38,.09,.49],
+  [.56,.5,.08,.08]
+];
+
+export function delibes25(box,glaze){
   const brick=0xefdebb, grey=0x595755, frame=0x393a3b, glass=0x73828a;
   // Cota horizontal de la primera banda y paso según elevation25.py.
   const sixth=first+5*step;
@@ -76,26 +107,50 @@ export function delibes25(box){
     const projects=Math.abs(u+2)<4.8 || Math.abs(u-16.56)<2.05;
     box(u,y,-27.55-depth-(projects ? .74 : 0),w,h,d,color,role,0);
   }
-  function opening(add,x,y,w,h,seed){
+  function opening(add,x,y,w,h,seed,shade){
     add(x,y,.083,w+.1,h+.1,.12,frame);
-    const blind=[.22,.92,.07,.45,1,.24,.68,.09][seed%8]*h;
+    const fraction=[.22,.92,.07,.45,1,.24,.68,.09][seed%8];
+    const blind=(fraction===1?1:(shade??fraction))*h;
     if(blind<h){
       add(x,y,.155,w,h,.04,glass,residential(y));
       add(x,y,.194,.047,h,.044,frame);
     }
-    add(x,y+(h-blind)/2,.23,w,blind,.045,0x646563);
+    if(shade!==undefined){
+      // Guías por delante del vidrio. El travesaño sigue el borde de la persiana.
+      for(const s of [-1,1])add(x+s*(w/2-.016),y,.223,.038,h,.067,frame);
+      add(x,y+(h-blind)/2,.228,w-.045,blind,.018,seed%2?0x777878:0x858584);
+      add(x,y+h/2-blind+.012,.239,w-.036,.027,.028,0x44484a);
+    }else add(x,y+(h-blind)/2,.23,w,blind,.045,0x646563);
     add(x,y-h/2-.035,.13,w+.14,.07,.28,grey);
   }
-  function band(add,x,y,width,offsets,seed,pane=1.72){
+  function band(add,x,y,width,offsets,seed,pane=1.72,floor){
     add(x,y,.035,width,1.34,.08,0x494647);
-    offsets.forEach((offset,j)=>opening(add,x+offset,y,pane,1.18,seed+j));
+    offsets.forEach((offset,j)=>opening(add,x+offset,y,pane,1.18,seed+j,shutters[floor]?.[j]));
+    if(floor===undefined)return;
+    for(let j=1;j<offsets.length;j++){
+      const mid=x+(offsets[j-1]+offsets[j])/2;
+      const w=offsets[j]-offsets[j-1]-pane-.08;
+      add(mid,y,.185,w,1.29,.17,0x484749);
+      if(j===2)add(mid,y,.271,.022,1.29,.009,frame);
+    }
+    // Vierteaguas corrido con goterón y dintel oscuro en sombra.
+    const edge=add===front ? .28 : .34;
+    add(x,y-.653,edge,width+.08,.042,.087,0x44484a);
+    add(x,y+.617,.19,width,.072,.15,0x302f2e);
+    if(floor>=1&&floor<=3){
+      for(const offset of floor===3?offsets.slice(0,2):offsets.slice(2)){
+        add(x+offset,y+.641,.368,pane+.11,.088,.13,0x44484a);
+        for(const s of [-1,1])add(x+offset+s*.791,y+.156,.362,.024,.91,.04,0x929290);
+      }
+    }
   }
-  function balcony(add,x,y,w,seed,corner=false){
+  function balcony(add,x,y,w,seed,corner=false,street=false){
     add(x,y+.13,.055,w,2.38,.13,0x514c46);
     add(x,y+.11,.15,w-.36,2.12,.08,glass,residential(y));
     add(x,y+.11,.21,.068,2.12,.06,frame);
     add(x,y-1.11,.52,w+.1,.24,1.17,brick);
     add(x,y+1.29,.52,w+.1,.18,1.17,brick);
+    if(street)return; // La barandilla se prolonga hasta el giro.
     add(x,y-.51,1.04,w,.96,.055,0xa6bcb9);
     add(x,y-.02,1.04,w,.04,.075,grey);
     if(seed%4===1){
@@ -103,6 +158,78 @@ export function delibes25(box){
       for(let j=1;j<4;j++)add(x+w*(j/4-.5),y+.54,1,.022,1.09,.03,grey);
     }
     if(!corner)for(const s of [-1,1]) add(x+s*w/2,y+.1,.5,.18,2.48,1.12,brick);
+  }
+  // Terrazas empotradas de la avenida. Antepecho y cierre
+  // exterior filtran la vista de una sola carpintería de vivienda al fondo.
+  function loggia(x,y,w,i){
+    const clear=w-.15, top=i===4&&Math.abs(x)>10;
+    const pane=(u,h,depth,width,height,enclosure=false)=>{
+      if(glaze)glaze(u,h,frontage+depth,width,height,enclosure);
+      else front(u,h,depth,width,height,.014,0xa6bcb9);
+    };
+    inner(x,y+.13,.055,w,2.38,.13,0x423e38);
+    inner(x,y+.11,.15,w-.36,2.12,.08,glass,residential(y));
+    for(const s of [-1,0,1])inner(x+s*.87,y+.11,.21,.048,2.12,.065,frame);
+    // Sombra de contacto en los encuentros con el fondo. El sol del visor
+    // resuelve el resto, incluidos el vuelo del toldo y las jambas.
+    for(const s of [-1,1]){
+      inner(x+s*(w/2-.037),y+(top ? .66 : .1),.501,.08,top?3.32:2.2,1.14,0xc0ad90);
+      inner(x+s*(w/2-.103),y+.104,.231,.072,2.18,.12,0x62584c);
+    }
+    inner(x,y-1.024,.52,w,.068,1.09,0x978d7e);
+    if(top){
+      inner(x,y+1.52,.04,w,.85,.23,brick);
+      inner(x,y+.74,.264,w-.35,.92,.035,0x696b6b);
+      inner(x,y+.275,.281,w-.35,.033,.062,frame);
+    }else{
+      inner(x,y+1.244,.52,w,.097,1.1,0xb7aa96);
+      inner(x,y+1.095,.256,clear,.181,.22,0x534d46);
+    }
+    // Cofres visibles en 035 y en las dos panorámicas de 001.
+    const awning=x>0||i===3||(x< -1&&i===1)||(x> -1&&i===2)||(x< -10&&i===0);
+    if(!top&&awning){
+      front(x,y+1.13,.027,w+.028,.123,.19,frame);
+      const projection=i===2&&x>0 ? .32 : .114;
+      front(x,y+1.076,projection/2,clear,.043,projection,i===2?0xb7b9b8:0x696b6b);
+      for(const s of [-1,1])
+        front(x+s*(w/2+.03),y+.632,.075,.037,1.05,.044,0x44484a);
+    }
+    const rail=top ? .57 : .95;
+    pane(x,y-.977+rail/2,-.057,clear,rail);
+    front(x,y-.963,-.051,clear,.05,.083,0x44484a);
+    front(x,y-.977+rail,-.055,clear,.032,.054,0x757675);
+    for(const s of [-1,1])
+      front(x+s*clear/6,y-.977+rail/2,-.049,.011,rail,.019,0x929290);
+    // Hojas correderas sin montantes gruesos. En primera queda libre la izquierda.
+    // Las dos crujías centrales tienen cierres y hojas recogidas distintos.
+    const span=x>0?[.79,1][i]:x< -10?Number(i===2):x< -1?[0,1,0,1][i]:[0,0,.24][i];
+    if(span){
+      const n=Math.max(2,Math.round(6*span));
+      const opening=clear*span,start=x>0?x+clear/2-opening:x-clear/2;
+      pane(start+opening/2,y+.516,-.105,opening,1.078,true);
+      for(let j=0;j<=n;j++)
+        front(start+j*opening/n,y+.516,-.09,.014,1.08,.022,0x696b6b);
+      front(x,y-.006,-.092,clear,.039,.096,0x989795);
+    }
+  }
+  // Las dos caras del vuelo se encuentran en la arista, sin duplicar
+  // cristales de vivienda. El cierre superior se documenta sobre la farmacia.
+  function cornerRail(add,x,y,w,side,closed){
+    const sheet=(height,h,cover)=>{
+      if(!glaze)return add(x,h,1.04,w,height,.035,0xa6bcb9);
+      const u=side?(side>0?27.86:-31.84):x;
+      glaze(u,h,side?x:frontage+1.04,w,height,cover,side);
+    };
+    sheet(.96,y-.51,false);
+    add(x,y-.98,1.04,w,.04,.064,frame);
+    add(x,y-.02,1.04,w,.036,.069,grey);
+    const n=Math.ceil(w/1.26);
+    for(let j=1;j<n;j++)add(x+w*(j/n-.5),y-.51,1.04,.012,.96,.023,0x939899);
+    if(closed){
+      sheet(1.09,y+.545,true);
+      add(x,y+1.13,.97,w,.13,.21,frame);
+      for(let j=1;j<n;j++)add(x+w*(j/n-.5),y+.54,1.04,.014,1.09,.026,grey);
+    }
   }
   const eastInner=face(1,26.50),westInner=face(-1,-30.48);
   const four=[-3.72,-1.55,1.55,3.72];
@@ -121,7 +248,7 @@ export function delibes25(box){
     box(27.52,y-1.11,-28.24,.75,.24,.71,brick);
     box(27.52,y-.51,-28.59,.75,.96,.055,0xa6bcb9);
     box(27.86,y-.51,-28.24,.055,.96,.71,0xa6bcb9);
-    for(const [j,[x,w]] of ribbons.entries())band(recessed,x,y,w,pairs,i*3+2*j,1.52);
+    for(const [j,[x,w]] of ribbons.entries())band(recessed,x,y,w,pairs,i*3+2*j,1.52,j?i:undefined);
     for(const [x,w] of [...singles,...ribbons]){
       const h=w<2?1.38:1.34;
       for(const sign of [-1,1]){
@@ -129,11 +256,9 @@ export function delibes25(box){
         recessed(x,y+sign*h/2,.15,w,.04,.32,sign>0?brick:grey);
       }
     }
-    for(const [j,[x,w]] of terraces.entries()){
-      balcony(inner,x,y,w,i+[1,5,9,3][j]);
-    }
+    for(const [x,w] of terraces)loggia(x,y,w,i);
     for(const s of [-1,1]){
-      opening(recessed,singles[Number(s>0)][0],y,1.06,1.28,5*i+(s+1));
+      opening(recessed,singles[Number(s>0)][0],y,1.06,1.28,5*i+(s+1),s>0?shutters[i][4]:undefined);
       const side=s<0?passage:east;
       const sidePanes=s>0?eastPanes:westPanes;
       const back=s>0?eastInner:westInner;
@@ -146,23 +271,24 @@ export function delibes25(box){
       }
       for(const sign of [-1,1])
         back(axis,y+sign*.67,.16,widthBand+.14,.05,.38,frame);
-      balcony(front,-2+s*26.53,y,4.14,i===0?1:i+2,true);
-      balcony(side,-3.06,y,4.06,i===0?1:i+2,true);
+      balcony(front,-2+s*26.53,y,4.14,i+2,true,true);
+      balcony(side,-3.06,y,4.06,i+2,true,true);
       // Continuidad del peto y del forjado en el giro de las dos esquinas.
       const edge=s<0?-31.84:27.86;
       const cornerEnd=-2+s*28.6;
       const mid=(edge+cornerEnd)/2,width=Math.abs(edge-cornerEnd);
-      front(mid,y-.51,1.04,width,.96,.055,0xa6bcb9);
-      front(mid,y-.02,1.04,width,.04,.075,grey);
-      side(-.7,y-.51,1.04,.66,.96,.055,0xa6bcb9);
-      side(-.7,y-.02,1.04,.66,.04,.075,grey);
+      const closed=s>0?i<2:i===0||i===2;
+      const length=4.14+width;
+      cornerRail(front,edge-s*length/2,y,length,0,closed);
+      cornerRail(side,-2.73,y,4.72,s,closed);
       for(const [dy,h] of [[-1.11,.24],[1.29,.18]]){
         front(mid,y+dy,.52,width,h,1.17,brick);
       }
-      if(i===0)box(edge,y+.55,-.37,.028,1.1,.028,grey);
+      if(closed)box(edge,y+.55,-.37,.028,1.1,.028,grey);
       const base=i===0?(s<0?4.55:4.97):y-1.57;
       const top=y-1.23;
-      front(-2+s*26.13,(base+top)/2,1.02,7.53,top-base,.17,brick);
+      const inside=s<0?-25.405:21.405;
+      front((inside+edge)/2,(base+top)/2,1.02,Math.abs(edge-inside),top-base,.17,brick);
       side(-3.52,(base+top)/2,1.02,6.27,top-base,.17,brick);
       balcony(side,-26.12,y,3.63,i+1,true);
       for(const [add,x,w] of [[front,-2+s*24.16,1.51],[side,-5.75,1.66]]){
@@ -191,7 +317,7 @@ export function delibes25(box){
   // Sexta fila parcial y dos coronaciones a distintas profundidades.
   for(const [x,w,axes,span] of [[-15.64,6.17,[-.98,.98],3.72],[8.17,11.76,pairs,9.7]]){
     front(x,sixth+.15,0,w,3.08,.24,brick);
-    band(front,x,sixth,span,axes,4,1.52);
+    band(front,x,sixth,span,axes,4,1.52,x>0?5:undefined);
   }
   const attic=face(0,-4.55);
   for(const [x,w] of [[-15.9,7],[7,18.35]]){
@@ -208,6 +334,7 @@ export function delibes25(box){
     recess(x,sixth+.22,0,w,2.7,.2,brick);
     front(x,sixth+1.41,-.57,w+.32,.31,2.05,brick);
     recess(x,sixth+.19,.12,w-.64,1.17,.08,grey);
+    if(x>0)recess(x-1.19,sixth+.19,.229,.88,1.17,.14,0x484749);
     opening(recess,x,sixth+.18,1.44,1.09,2);
   }
   // Petos y remates observados desde la otra acera, con planta catastral.

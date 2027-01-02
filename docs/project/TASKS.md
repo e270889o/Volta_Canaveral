@@ -4,10 +4,11 @@
 
 Una sola tarea **En curso** en toda la carpeta. La columna de inicio se usa solo durante una reserva. Al cerrar, conservar el responsable y liberar la hora. Estados permitidos: Pendiente, En curso, Pausada, Bloqueada y Hecha.
 
-Las [dos líneas del plan](ROADMAP.md) avanzan por turnos. El orden dentro de cada línea es independiente. Las dos partes de G-B2 comparten la misma fila de reserva.
+Las [dos líneas del plan](ROADMAP.md) trabajan en copias distintas. Esta tabla controla la copia de coordinación. Las entregas NA6 y NB5 se integraron desde sus respectivas copias.
 
-- Tecnología y rendimiento · R01 → R07 → R08 → R09 → G-B3 → R10 → R12 → G-D2 y G-D1 → M01–M05 → R13 experimental.
-- Investigación y arquitectura · G-B2 (ficha) → R02 → R03 → R04 → R05 → R06 → G-B2 (extensión) → R11 → G-C2, G-C1 y G-C3. R11 puede probarse tras R06.
+- Tecnología · R01/R08 en cada cambio → NA2 (arranque) → NA1b → NA2 (resolución y reconstrucción) → NA3 → NA4 → completar M01–M05 → NA5/R13.
+- Arquitectura · G-B2 y R06 en cada cambio → NB2 → NB3 → NB4 → extensión por manzanas.
+- Coordinación · N00, N01 y N02 realizados. Repetir con NA1b y NB2. [Criterios y dependencias](NOOSA.md).
 
 | ID | Tarea | Estado | Responsable | Inicio ISO | Evidencia o condición de cierre |
 | --- | --- | --- | --- | --- | --- |
@@ -25,7 +26,25 @@ Las [dos líneas del plan](ROADMAP.md) avanzan por turnos. El orden dentro de ca
 | PUB-01 | Publicar piloto en Cloudflare Pages | Hecha | Codex | — | Pages verificado sin sesión |
 | PUB-02 | Publicar integración P3-73 | Hecha | Codex | — | Pages verificado en 91f8724b |
 | P3-75 | Activar simulación, interiores y publicar | Hecha | Codex | — | [Pruebas de simulación y accesos](MEDICION.md) · ver publicación en el relevo |
-| P3-86 | Garaje del vial y cámara del mamut. Publicación de El Cañaveral | En curso | Codex | 2027-01-02T15:33:36+01:00 | Recorrido, comprobaciones y Pages |
+| P3-87 | Noosa · prioridades generales y arranque coordinado A/B | Hecha | Codex coordinación | — | [Plan y primeras entregas A/B](ROADMAP.md) integradas y verificadas en local |
+| N00 | Cámaras comunes y medición de referencia | Hecha | Coordinación | — | [12 vistas de Delibes sobre 57a1c827](MEDICION.md) |
+| NA1 | Sombras cercanas de mayor densidad | Hecha | Codex A | — | [Prototipo opcional en Ultra](MEDICION.md) |
+| NA1b | Limitar objetos que proyectan en el mapa cercano | Pendiente | — | — | Conservar detalle e igualar coste de referencia en GPU y Thor antes de activar |
+| NB1 | Expositor y productos de ferretería | Hecha | Codex B | — | [Expositor derecho](REFERENCES.md) con dos niveles de detalle y colisión verificada |
+| N01 | Revisar ambos prototipos en conjunto | Hecha | Coordinación | — | [96 pares y coste del piloto en escritorio](MEDICION.md) · falta validación larga en NA1b y R01 |
+| NA2 | Arranque, reconstrucción temporal y resolución dinámica | Pendiente | — | — | Presupuesto fijo, sin estelas ni caída de nitidez |
+| NB2 | Materiales y biblioteca de interiores | Pendiente | — | — | Primer pase de luz y surtido de Ferrokey en N02. Contrastar con fotos y continuar por estancia |
+| NA3 | Geometría progresiva, oclusión, compresión y precarga | Pendiente | — | — | Medir memoria, descargas y transiciones |
+| NB3 | Vegetación individual, relieve de calle y encuadre inicial | Pendiente | — | — | Siluetas, escala, acabado y sombras por foto |
+| NA4 | Sondas, luces cercanas y reflejos por turnos | Pendiente | — | — | Día, noche, lluvia y pasaje sin fugas |
+| NB4 | Extender a los demás locales, vehículos y personas | Pendiente | — | — | Accesos, detalle por distancia y coste |
+| NA5 | Comparativa de renderizado para R13 | Pendiente | — | — | Misma escena en web y nativo, paridad de contenido |
+| NA6 | Descarte de fachada por grupos y conservación de sombras | Hecha | Codex A | — | [Serie de visibilidad y prueba de giro](MEDICION.md) |
+| NB5 | Reconstrucción del alzado sobre Ferrokey y Loterías | Hecha | Codex B y coordinación | — | [Aparejo, terrazas, carpinterías y extensión a las esquinas](BUILDINGS.md) |
+| N02 | Validación integrada y perspectiva desde las tiendas | Hecha | Coordinación | — | [112 pares de las tiendas, 56 de Delibes y Thor](MEDICION.md) |
+| PUB-04 | Publicar P3-87 y P3-88 y verificar la perspectiva en Pages | En curso | Coordinación | 2027-01-02T17:15:09+01:00 | GitHub y sitio público de El Cañaveral |
+| P3-88 | Delibes 25 · reconstrucción de fachada, visibilidad y perspectiva de calle desde los 14 locales | Hecha | Coordinación | — | [Fachada, escaparates, pruebas de escritorio y Android](MEDICION.md) integrados en local |
+| P3-86 | Garaje del vial y cámara del mamut. Publicación de El Cañaveral | Hecha | Codex | — | [Mamut en Pages](https://volta-canaveral.pages.dev/#mamut) · 57a1c827 · recorrido público verificado |
 | P3-85 | Documentación individual de las fotos de Escobar | Hecha | Codex | — | [29 fichas](REFERENCES.md) verificadas y enlazadas, sin duplicados |
 | P3-84 | Segunda revisión detallada de los edificios de Escobar | Hecha | Codex | — | [29 referencias](REFERENCES.md), 42 comparaciones, 21 vistas nocturnas y 14 visitas comprobadas |
 | P3-83 | Capturas propias y revisión de la esquina de Casa Elías | Hecha | Codex | — | [29 fotos en MappeoBarrio](REFERENCES.md), 16 vistas y 14 visitas comprobadas |
@@ -36,8 +55,8 @@ Las [dos líneas del plan](ROADMAP.md) avanzan por turnos. El orden dentro de ca
 | P3-79 | Piloto de viajes M01–M04 y aforos reales | Hecha | Codex | — | [Piloto Delibes, cobertura parcial M01–M05](MOVILIDAD.md) |
 | P3-78 | Investigar fuentes y planificar viajes completos del barrio | Hecha | Codex | — | [Aforos y diseño](MOVILIDAD.md) |
 | M01 | Red de carriles y aceras con cruces, portales y accesos | Pausada | Codex | — | Falta extender los cruces y validar sentidos |
-| M02 | Viajes completos de coches y peatones sin retorno automático | Pausada | Codex | — | Giro de Escobar en local, pendientes más conexiones y garajes |
-| M03 | Agendas, estancias, aparcamiento y transbordos de EMT | Pausada | Codex | — | Clientes en cuatro salas en local, faltan agendas y transbordos |
+| M02 | Viajes completos de coches y peatones sin retorno automático | Pausada | Codex | — | Giro de Escobar en P3-86, pendientes más conexiones y garajes |
+| M03 | Agendas, estancias, aparcamiento y transbordos de EMT | Pausada | Codex | — | Clientes en cuatro salas en P3-86, faltan agendas y transbordos |
 | M04 | Calibrar por aforos y añadir modo en directo con respaldo histórico | Pausada | Codex | — | 11391 activo, validar sentidos y más puntos |
 | M05 | Validar caudales, trayectos y rendimiento sostenido en Thor | Pausada | Codex | — | Muestra breve en Thor, falta serie larga |
 | P3-77 | Calidad visual, peatones y postprocesado con medición A/B | Hecha | Codex | — | [Modelos y comparativa A/B local](GRAFICOS.md) |
@@ -100,7 +119,7 @@ Las [dos líneas del plan](ROADMAP.md) avanzan por turnos. El orden dentro de ca
 | G-A3 | Materiales procedurales | Hecha | Codex | — | Juntas, relieve, asfalto, granito, hormigón, tierra, adoquín y variación de rugosidad |
 | G-A4 | Acabado y estabilidad temporal | Hecha | Codex | — | Finish, tres vistas con foto, cuatro pares en phase-a.html, cinco perfiles y 86 pruebas |
 | G-B1 | Relieve transitable | Hecha | Codex | — | [MDT05](ATLAS.md), cuatro itinerarios, rampas, muros, cubiertas y colisiones en Chrome |
-| G-B2 | Arquitectura fotográfica por bloque y cara | Pausada | Codex B | — | Doce bloques estudiados, once recreaciones parciales, pendientes patios, cubiertas y vistas ocultas · Inventario de materiales, huecos, miradores, lamas, terrazas, cubiertas, garajes y cierres con LOD y comparativa fotográfica por cara |
+| G-B2 | Arquitectura fotográfica por bloque y cara | Pausada | Codex B | — | 17 fichas parciales en P3-86, pendientes patios, cubiertas y vistas ocultas · Inventario de materiales, huecos, miradores, lamas, terrazas, cubiertas, garajes y cierres con LOD y comparativa fotográfica por cara |
 | G-B3 | Horizonte de todo el barrio | Hecha | Codex A | — | [Sectores y franja exterior](MEDICION.md) |
 | G-C1 | Seis vehículos y aparcamiento | Hecha | Codex B | — | Delibes 25 y corrección de las dos filas en Imperio · Electric, hatch, saloon, small, SUV y furgoneta con LOD, colores y plazas compatibles |
 | G-C2 | Vegetación y mobiliario | Pausada | Codex B | — | 113 posiciones, faltan copas específicas y mobiliario secundario · Especies, estaciones, tutores, cipreses, setos, césped, papeleras, contenedores, bolardos, bicicletas y motos según referencias |

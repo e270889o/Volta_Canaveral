@@ -1,5 +1,9 @@
 # Calidad visual del paseo · P3-77 · 02/01/2027
 
+## P3-88 · Dónde se aplica el detalle
+
+[Residencial](../../tools/canaveral/residential25.js) agrupa vidrio de terraza sin emisión y comparte mapa de ladrillo para color y relieve. [Visibilidad](../../tools/canaveral/quality.js) limita la geometría repetida por encuadre, con margen de dos píxeles. En [Ferrokey](../../tools/canaveral/aisle-light.js) el sombreado de contacto usa ocupación R8 de 96 × 48 × 256 con mipmaps, unos 1,29 MiB de textura. Se calcula al amueblar la sala. El volumen no contiene personas ni puertas móviles. Los brillos del pavimento y la reflexión de cielo de los escaparates son aproximaciones. El paralaje desde el interior sí usa el mundo 3D en movimiento. [Resultados y costes](MEDICION.md).
+
 ## Qué cambia y qué cuesta
 
 En la versión local, seleccionar **Mapa → Ir a… → Peatones · Casa Elías**. Los dos peatones originales se componían de 16 cápsulas por cuerpo en un único lote. La silueta y la falta de ropa, cara y manos limitaban el primer plano. Un filtro sobre la imagen no puede reconstruir esos detalles.
@@ -26,7 +30,9 @@ Los tres índices comparten atributos. El cambio ahorra trabajo de dibujo, manti
 - [Bruno Simon](https://medium.com/@bruno_simon/bruno-simon-portfolio-case-study-960402cc259b) separa sombras estáticas y móviles. [Windland](https://tympanus.net/codrops/2022/04/25/case-study-windland-an-immersive-three-js-experience/) precalcula iluminación del suelo. En Delibes solo conviene precalcular oclusión local y luz difusa estable para no fijar la sombra del sol de una hora.
 - [pmndrs/postprocessing](https://github.com/pmndrs/postprocessing) combina efectos compatibles en una pasada. Aprovechar el revelado propio antes de añadir otro compositor. [Buenas prácticas de WebGL](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices) para evaluar compresión de texturas y coste de memoria por píxel.
 
-## Siguientes pruebas, por orden
+## Propuestas iniciales de P3-77
+
+La [prioridad vigente](ROADMAP.md) y el [estudio de Noosa](NOOSA.md) concretan estas propuestas en Delibes.
 
 1. **R01 y R08**. Medir carga fría, tiempo GPU cuando esté disponible, memoria y estabilidad durante 30 minutos. Contrastar la descarga separada del detalle cercano con el HTML portátil. Comparar a igual calidad y con caché fría y caliente.
 2. **Ferrokey y Casa Elías**. Usar primero fotos del teléfono. Probar relieve real en marcos, retranqueos, cantos biselados y juntas. Preparar en Blender o en el generador un atlas de oclusión de contacto para zócalos, estantes y huecos. Conservar iluminación solar dinámica y el límite de Loterías.

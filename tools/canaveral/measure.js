@@ -1,4 +1,4 @@
-import {route,timedRoute,jumps,limits,sight,crossing,floor,bus} from './route.js';
+import {route,timedRoute,jumps,limits,sight,crossing,floor,bus,delibes} from './route.js';
 import * as T from 'three';
 import {endurance} from './metrics.js';
 
@@ -59,7 +59,9 @@ export function measure(renderer,start,scene,sources,field){
   const halfHour=field?.halfHour||params.has('half-hour');
   const timed=halfHour||field?.long||params.has('sustain')?timedRoute(start,halfHour?15:1):null;
   const aggregate=halfHour?endurance(timed.duration):null;
-  const frames=timed?null:diagnostic?diagnostic():params.has('jumps')?jumps(start):route(start,Number(params.get('steps'))||12);
+  const storefront=params.has('escaparate');
+  const pilot=!timed&&(params.has('delibes')||params.has('alzado')||storefront);
+  let frames=timed||pilot?null:diagnostic?diagnostic():params.has('jumps')?jumps(start):route(start,Number(params.get('steps'))||12);
   const samples=[], stages={}, gl=renderer.getContext();
   const timer=params.has('gpu')?gpuTimer(gl):null;
   const ext=gl.getExtension('WEBGL_debug_renderer_info');
@@ -141,6 +143,7 @@ export function measure(renderer,start,scene,sources,field){
     timer?.end();
     current.cpu=performance.now()-current.at;
     current.heap=performance.memory?.usedJSHeapSize;
+    if(pilot)current.buffer=[gl.drawingBufferWidth,gl.drawingBufferHeight];
     current.calls=info.render.calls;
     current.triangles=info.render.triangles;
     if(!timed)Object.assign(current,info.memory,{programs:info.programs.length});
@@ -159,10 +162,22 @@ export function measure(renderer,start,scene,sources,field){
     fromMap:params.has('from-map'),
     get trafficTime(){return current?.trafficTime;},
     hidden:count=>{current.hidden=count;},
-    next(){
+    next(visits){
+      if(pilot)frames??=delibes(visits.doors,params.has('alzado'),storefront);
       const now=performance.now();
       const pose=timed?timed.next(now):frames.shift();
       begin(pose,now);
+      if(pilot){
+        if(pose.advance!==undefined){
+          // Mismo paso de la visita a pie, con distancia y tiempo fijados.
+          const c=Math.cos(pose.axis),s=Math.sin(pose.axis),side=pose.side??0;
+          const x=pose.x-s*pose.advance-c*side;
+          const z=pose.z+c*pose.advance-s*side;
+          visits.move(pose,x,z,1/60);
+        }
+        current.shop=visits.active?.name??null;
+        if((pose.stop||pose.name==='fuera')&&current.shop!==(pose.expect??null))throw Error('Umbral incorrecto en '+pose.name);
+      }
       if(timed){
         if(pose.done)current.done=true;
         field?.progress(pose.elapsed??0,timed.duration);
@@ -170,6 +185,10 @@ export function measure(renderer,start,scene,sources,field){
       return pose;
     },
     finish(eye,map,resume,details){
+      if(current.stop&&current.streetEye){
+        const {x,z}=current.streetEye;
+        if(Math.hypot(eye.x-x,eye.z-z)>.002)throw Error('Perspectiva exterior incorrecta en '+current.shop+' · '+current.name);
+      }
       if(!timed)Object.assign(current,{actualX:eye.x,actualZ:eye.z,y:eye.y,details:details&&{...details}});
       end();
       const last=samples.at(-1);

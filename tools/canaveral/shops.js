@@ -37,13 +37,21 @@ function atlas(ctx,rect){
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   rect('#363636',0,0,4096,450);
   // Exposed dark brick pier on the left of the hardware shop.
-  for(let i=0;i<64;i++){
-    rect('#bcb7a9',1914,i*7,186,1);
-    for(let j=0;j<8;j++)rect('#bcb7a9',1914+25*j+i%2*12,i*7,1,7);
+  rect('#797874',1914,0,186,450);
+  const bricks=['#393738','#424041','#393a3b','#414142','#483f3f'];
+  for(let i=0;i<65;i++)for(let j=0;j<9;j++){
+    const start=1914+25*j-i%2*12;
+    const a=Math.max(start,1914),b=Math.min(start+24.3,2100);
+    if(b<=a)continue;
+    rect(bricks[(i*3+j*j+7*i*j)%5],a,i*7,b-a,6.3);
+    rect('#18161490',a,i*7,b-a,.94);
   }
-  rect('#cbd824',1968,155,78,130);
-  rect('#494636',1977,172,60,8);
-  for(let i=0;i<8;i++)rect('#626323',1977,197+i*8,54-i%3*6,2);
+  rect('#10101088',1959,151,95,142);
+  rect('#2f312f',1964,150,86,138);
+  rect('#c3cd34',1967,153,80,132);
+  rect('#333632',1975,169,64,16);
+  rect('#c3cd34',1978,173,58,8);
+  for(let i=0;i<9;i++)rect('#52532b',1977,197+i*8,59-i%3*6,1.6);
   for(const shop of shops){
     const {kind,u,w,door,half,base,ink,label,shade,legend}=shop;
     const vet=kind==='vet',fruit=kind==='fruit',hardware=kind==='hardware',lottery=kind==='lottery',pharmacy=kind==='pharmacy';
@@ -211,6 +219,94 @@ function atlas(ctx,rect){
   }
 }
 
+// El frente actual se detiene en el tabique de Loterías. La panorámica
+// anterior solo orienta el tipo de toldo. Las secciones son aproximadas.
+function hardwareSign(group,paint,center,width){
+  // Dos planos del mismo rótulo en una sola llamada, en lugar del faldón
+  // anterior. Margen para que el filtrado no arrastre letras entre bandas.
+  const mat=paint(1536,288,(ctx,rect)=>{
+    const face=ctx.createLinearGradient(0,0,0,218);
+    face.addColorStop(0,'#1c1e23');
+    face.addColorStop(.26,'#383940');
+    face.addColorStop(1,'#202229');
+    rect(face,0,0,1536,224);
+    rect('#c7d52d',160,77,117,86);
+    rect('#c7d52d',193,61,51,17);
+    rect('#31333b',172,89,93,62);
+    ctx.textAlign='left';
+    ctx.fillStyle='#f9faf3';
+    ctx.shadowColor='#080a10';
+    ctx.shadowOffsetY=5;
+    ctx.shadowBlur=4;
+    ctx.font='800 125px system-ui';
+    ctx.fillText('Ferrokey',306,153,627);
+    ctx.font='500 65px system-ui';
+    ctx.fillText('El Cañaveral',956,149,435);
+    ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+    rect('#303336',0,224,1536,64);
+    for(let i=0;i<1536;i+=6)rect('#ffffff0b',i,224,2,64);
+    ctx.font='bold 47px system-ui';
+    ctx.fillStyle='#fffef6';
+    ctx.textAlign='center';
+    ctx.fillText('F E R R E T E R Í A',768,274);
+  });
+  const g=new T.PlaneGeometry(width-.04,1,1,3);
+  const {position,uv}=g.attributes;
+  const rows=[[4.088,.269,3],[3.307,.269,219],[3.084,1.076,227],[2.857,1.076,285]];
+  for(let i=0;i<position.count;i++){
+    const [y,z,v]=rows[i>>1];
+    position.setY(i,y);
+    position.setZ(i,z);
+    uv.setY(i,1-v/288);
+  }
+  g.setIndex([0,2,1,2,3,1,4,6,5,6,7,5]);
+  const sign=new T.Mesh(g,mat);
+  sign.position.x=center;
+  group.add(sign);
+}
+
+// Tapajuntas, gomas y recercados en el lote existente de carpinterías.
+// No cerrar el vano central ni marcar estas piezas como vidrio de vivienda.
+function shopTrim(add,{x,w,door,half,kind,trim},top){
+  const axis=x+door,mid=x+w/2;
+  for(const [a,b] of [[x+.18,axis-half],[axis+half,x+w-.18]]){
+    const c=(a+b)/2;
+    add(c,.234,.071,b-a,.335,.085,kind==='hardware'?0x34363a:trim);
+    add(c,.392,.123,b-a,.026,.153,0x353639);
+    add(c,.468,.182,b-a,.018,.105,0xc0c1ba);
+    add(c,.072,.118,b-a,.076,.044,0x26292a);
+    for(const s of [-1,1]){
+      const u=c+s*((b-a)/2-.046);
+      add(u,(top+.47)/2,.094,.035,top-.47,.04,0x202426);
+      add(u+s*.029,(top+.47)/2,.16,.012,top-.47,.014,0xb5b6b1);
+    }
+    add(c,top-.054,.097,b-a,.062,.054,0x25282c);
+  }
+  add(axis,2.669,.144,2*half,.045,.093,0x292c2c);
+  add(axis,2.746,.191,2*half,.023,.023,0xc5c4ba);
+  for(const side of [-1,1]){
+    const u=axis+side*(half-.048);
+    add(u,1.398,.153,.022,2.54,.063,0x292a2c);
+    add(u+side*.066,1.398,.189,.013,2.54,.013,0xb3b6b4);
+  }
+  if(kind==='pharmacy')return;
+  const edge=kind==='hardware'?0xc5d922:0xced8e2;
+  add(mid,2.844,1.055,w-.028,.026,.053,edge);
+  add(mid,3.094,1.045,w-.02,.018,.075,0x22252c);
+  for(const s of [-1,1]){
+    const u=mid+s*(w/2-.17);
+    add(u,3.071,.535,.05,.046,1.037,0x8e9293,.115);
+    add(u,3.11,.141,.09,.227,.157,0x42484a);
+    add(u,3.044,.96,.092,.084,.085,0x686b6a);
+    add(u+s*.15,2.967,1.04,.022,.26,.073,0x292e31);
+  }
+  if(kind==='hardware'){
+    add(mid,3.7,.214,w-.03,.81,.101,0x1d2123);
+    add(mid,3.311,.273,w-.03,.027,.039,edge);
+    add(mid,4.099,.245,w-.016,.028,.097,0x494a48);
+  }
+}
+
 export function storefronts(group,parts,paint,entrance=null){
   group.userData.shops=shops.map(({kind,x,door,label,w,trim})=>({kind,door,w,trim,
     name:kind==='vet'?'Veterinario':kind==='lottery'?'Loterías':label,point:new T.Vector3(x+door,0,.03)
@@ -246,10 +342,12 @@ export function storefronts(group,parts,paint,entrance=null){
   }
   const add=(...p)=>parts.push(p);
   if(entrance)for(let i=0;i<8;i++)add(6.38,4.13+i*.05,.088,36.76,.027,.145,0xa6a7a4);
+  add(8.07,.712,.066,.927,.69,.066,0x3e4143);
   for(let i=0;i<9;i++)add(8.07,.44+i*.068,.065,.84,.042,.087,0xa7aaa8);
   for(const {kind,x,u,w,trim,door,half,shade} of shops){
     const center=x+w/2,d=x+door;
     const top=kind==='pharmacy'?3.94:3.02;
+    if(['hardware','lottery','pharmacy'].includes(kind))shopTrim(add,{kind,x,w,door,half,trim},top);
     if(kind==='vet'){
       add(d,2.95,.104,1.22,.35,.15,0x646563);
       for(const u of [x+3.99,x+7.13])add(u,1.68,.105,.065,2.6,.118,trim);
@@ -276,7 +374,8 @@ export function storefronts(group,parts,paint,entrance=null){
     if(shade){
       add(center,3.185,.53,w-.03,.077,1.05,shade,.18);
       add(center,2.966,1.04,w-.03,.255,.059,shade);
-      face(center,2.966,1.073,w-.04,.25,u*100,461,w*100,50);
+      if(kind==='hardware')hardwareSign(group,paint,center,w);
+      else face(center,2.966,1.073,w-.04,.25,u*100,461,w*100,50);
       for(const s of [-1,1])add(center+s*(w/2-.17),3.12,.46,.042,.045,.93,0x939597,.22);
     }
   }

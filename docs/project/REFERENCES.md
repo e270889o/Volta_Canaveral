@@ -1,5 +1,19 @@
 # Referencias de campo · El Cañaveral
 
+## P3-88 · Control de las esquinas de Delibes 25
+
+Se contrastó la 035 del móvil con 1-001-000-020, 1-001-030-020 y 2-001-000-020 de octubre de 2025. En las panorámicas se distinguen los paños oscuros entre ventanas, toldos, la transparencia de las barandillas, el retorno sobre la farmacia y los cierres de Galerna. Las alturas de persiana, las hojas recogidas, las secciones de aluminio y el fondo de los huecos son aproximaciones. No se asigna uso ni ocupación a una vivienda en función de las persianas. Las imágenes privadas se mantienen fuera del visor.
+
+## P3-88 · Miguel Delibes 25
+
+La toma propia 035 de la serie Delibes 001 manda en la separación actual de Ferrokey y Loterías, el orden de los comercios, los tonos de los toldos y la lectura del edificio. Las panorámicas históricas de Delibes ayudan con perfilería, machón, rótulo, huecos y voladizo. Descartada la anchura antigua de la ferretería. El espesor de las juntas y las dimensiones de los perfiles se estiman a partir del alzado. No se transcribe información ilegible del panel amarillo. Los paneles colgantes, juegos de llaves y demás surtido de la sala son orientativos.
+
+## P3-87 · Expositor derecho de Ferrokey
+
+- Observado en [la toma 035 del móvil](#ferrokey--miguel-delibes-25-local-5), locales separados. En la panorámica de Street View de octubre de 2025, delibes-dir1-20261230/pos001_h030_p000.png, se lee «Herramientas» en el frente histórico previo a la división.
+- Inferido del interior histórico y la [apertura de la tienda](https://justretail.news/noticias/ferrokey-estrena-ferreteria-en-el-canaveral-con-la-imagen-de-proyecto-trebol/), un lineal bajo y claro con remate lima. La sesión B no pudo abrir de nuevo las galerías de Google Imágenes y Maps.
+- Provisionales los seis taladros inalámbricos en tres tamaños, colores, apoyos, estuches y maletines. No hay marca, precio ni medida acreditados. Se mantiene la huella del expositor entre 0,94 y 3,45 m respecto al eje de la puerta. La medianera de la maqueta queda a 3,57 m. Revisar cuando haya una toma reciente y despejada.
+
 ## P3-86 · Referencias complementarias del vial
 
 En el índice privado, la sección `supplementary` relaciona por SHA-256 los dos JPEG de `work/references/supplementary/vial-mamut`. Carecen de posición EXIF. La foto 2 marca la puerta del lado de la fachada de bandas junto a Delibes. La foto 1 inspira la cámara ficticia con mamut, hielo, máquinas y vallado. Se mantienen separadas de las 29 capturas geolocalizadas. El visor usa geometría y materiales generados por código.
@@ -104,7 +118,7 @@ P3-74 conserva la verificación por toma, fecha y ángulo, las medidas de la sep
 
 ## Ferrokey · Miguel Delibes 25, local 5
 
-El usuario confirma que en sus fotos de calle ya aparece la administración de lotería contigua. Mantener dos negocios, accesos y superficies separados. No prolongar la ferretería por detrás de Loterías. Pendiente identificar la toma manual concreta y contrastar el fondo actual.
+El usuario confirma que en sus fotos de calle ya aparece la administración de lotería contigua. Mantener dos negocios, accesos y superficies separados. No prolongar la ferretería por detrás de Loterías. En la toma del móvil delibes-001/foto-035.jpg, sin fecha acreditada, se distinguen los locales antes de la farmacia. El coche rojo oculta parte del escaparate. Pendiente contrastar el fondo actual.
 
 - [Google Maps, Ferretería El Cañaveral](https://maps.app.goo.gl/ML9VRWcTS8DhBDAY7). Fechas mostradas en la galería. Julio de 2022, fachada con ladrillo oscuro, toldo y rótulo verde. Marzo de 2021, interior con estanterías claras, iluminación lineal, zócalo verde y pavimento gris. Usar estos acabados como referencias históricas si siguen encajando. La distribución y anchura originales no acreditan las actuales.
 - [Google Imágenes](https://www.google.es/search?q=Ferrokey+El+Ca%C3%B1averal+Miguel+Delibes+25+fotos+fachada+interior&udm=2) y [ficha de Todo está en Madrid](https://todoestaenmadrid.com/es/shops/ferrokey). Comprobar la dirección para evitar confundir otras tiendas de la cadena.

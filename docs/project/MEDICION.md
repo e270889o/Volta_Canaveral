@@ -1,5 +1,127 @@
 # R01 · Delibes 25 y pasaje
 
+## P3-88 · N02 · Delibes 25 y perspectiva desde las tiendas
+
+**Comprobaciones aisladas de las dos líneas** · Antes de unir el modelo, A comparó el descarte de NA6 con la base en 960 encuadres repartidos entre cuatro perfiles. Conservó las 529 320 intersecciones de cajas que superaban el nivel de detalle, 572 lecturas del inspector y 114 pases de sombra simulados. B comprobó la primera revisión de NB5 con 219 cristales residenciales, incluidos 77 con habitación, y detectó un mayor coste de arranque. La integración prolongó el vidrio de las terrazas contiguas y se volvió a probar en el visor.
+
+**Escritorio** · Chrome con Radeon 8060S, Ultra, 960 × 540, sin la opción de segunda sombra. P3-87 corresponde a NB1. Una pasada diurna de cada versión con red caliente, 281 dibujos más el mapa. Las medias de geometría incluyen todos los pases salvo el mapa. Los tiempos se toman sin guardar imágenes.
+
+| Medida | P3-87 | P3-88 |
+|---|---:|---:|
+| Triángulos por dibujo, media | 969 419 | 639 909 |
+| Llamadas de dibujo, media | 149,62 | 112,67 |
+| Triángulos de fachada frente a Ferrokey | 160 032 | 16 104 |
+| Llamadas de fachada frente a Ferrokey | 4 | 1 |
+| Triángulos de fachada en el pasaje | 314 772 | 174 888 |
+| Llamadas de todos los pases en el pasillo | 113 | 5 |
+| FPS del recorrido corto | 113,35 | 113,20 |
+| Intervalos p95 y p99 | 8,6 y 21,6 ms | 8,6 y 20,8 ms |
+| Primera imagen con red fría | 4,89 s | 6,90 s |
+| Transferencia con red fría | 5 659 390 B | 5 665 181 B |
+
+La geometría total desciende un 34 % y las llamadas un 24,7 %. En la posición de Ferrokey, 16 104 es solo el lote de fachada que mira la cámara. Toda la imagen pasa de 794 258 a 651 698 triángulos. La media de FPS se mantiene prácticamente igual. El primer dibujo y la compilación en frío merecen otra serie. En la versión final de noche con red caliente se midieron 103,90 llamadas, 631 977 triángulos y p95 de 8,6 ms. En 83 dibujos diurnos se omitió el fondo de calle tras las paredes. La comparación aislada de ese descarte dio seis PNG idénticos en el pasillo y los dos giros, con día y noche.
+
+**AYN Thor por USB** · Chrome, Adreno 740, Ultra, 1 921 × 897, hora de Madrid 13:30, día despejado. Mismo recorrido `?delibes` en la compilación de medición, sin NA1. Se alternaron P3-87, P3-88, P3-88 y P3-87. Se cerró la pestaña de prueba y se retiraron las dos conexiones temporales.
+
+| Orden | Versión local | FPS | p95 de intervalo | Triángulos medios sin mapa | Primer dibujo |
+|---:|---|---:|---:|---:|---:|
+| 1 | P3-87 | 56,91 | 17,0 ms | 1 057 614 | 3,66 s |
+| 2 | P3-88 | 56,67 | 17,0 ms | 739 668 | 4,42 s |
+| 3 | P3-88 | 56,38 | 17,2 ms | 739 668 | 4,08 s |
+| 4 | P3-87 | 51,39 | 17,2 ms | 1 055 216 | 3,85 s |
+
+Antes de omitir la calle, dos rondas intermedias mostraron p95 de 23,3–23,6 ms, especialmente al salir de Ferrokey. Con el cambio, p95 vuelve al rango de referencia. El recorrido distinto `?escaparate` en la Thor terminó con 1 609 intervalos, 58,06 FPS y p95 de 23,7 ms. Ambas pruebas son breves, con cámara automatizada y sin tiempos de GPU. No equivalen a media hora de juego ni miden el mando.
+
+**Comprobación de perspectiva** · Los 14 locales se recorren mirando a la calle. A 0,57 m, a 1,65 m, a 1,65 m con paso lateral de 0,432 m y en giro de 0,67 radianes. Comprobación automática en el visor con tolerancia de 2 mm entre el ojo real y las posiciones previstas. Se exige el local correcto en cada parada y la vuelta a la calle tras la salida. Día y noche en escritorio, 112 pares antes y después en `work/results/calle88.html`, sin errores WebGL. Se revisó el recorte de las fachadas y el bloque catastral para que no reaparezcan muros en el cristal. El comparador `work/results/delibes88.html` ofrece 56 pares, incluidas las cuatro cámaras elevadas. Son archivos privados de esta copia.
+
+**Repetición local en PowerShell** · Usar un nombre de serie nuevo por recorrido. Para las cifras de rendimiento repetir `--delibes` sin `--capture`.
+
+```powershell
+npm.cmd run build:canaveral -- --bench
+$env:QUALITY='3'
+$env:RUNS='1'
+$env:SERIES='n02-calle'
+node tools/canaveral/bench.mjs --escaparate --gzip --capture
+$env:SERIES='n02-alzado'
+node tools/canaveral/bench.mjs --alzado --gzip --capture
+$env:SERIES='n02-paseo'
+node tools/canaveral/bench.mjs --delibes --gzip --capture
+node tools/canaveral/bench.mjs --delibes --gzip
+npm.cmd run build:canaveral
+node tools/canaveral/visit-check.mjs
+```
+
+Para repetir en dispositivo con la compilación instrumentada, servir `work/bench` mediante `localViewer('bench',{gzip:true})` de `tools/canaveral/local.mjs`, reenviar el puerto de pruebas por USB y fijar Ultra, tiempo despejado y 1 de febrero de 2026 a las 12:30 UTC antes de cargar `?delibes` o `?escaparate`. Los datos quedan en `window.result`. Calcular los intervalos desde el tercer elemento de `samples` hasta el mapa, como en `metrics.js`. Los controles automatizados de esta copia se guardan en `work/results/thorRoom88` y `work/results/thorGlass88`. Para comparar con P3-87 hace falta conservar su compilación local con NB1.
+
+## P3-87 · N01 · Comparación integrada local
+
+Serie N00 sobre 57a1c827. Mismas 12 cámaras, orientación, búfer de 960 × 540 y tienda activa en cada parada. 281 dibujos más el mapa por pasada. Chrome 159 y Radeon 8060S en Ultra. Para aislar costes, una repetición por condición y variante en localhost, sin capturas. Datos diurnos con caché de red caliente. El p95 y el p99 son intervalos del bucle de prueba, no tiempos de GPU.
+
+| Variante | Llamadas medias | Triángulos medios | p95 | p99 | Peor intervalo tras arranque |
+|---|---:|---:|---:|---:|---:|
+| Base | 148,71 | 968 546 | 8,7 ms | 21,5 ms | 125 ms |
+| Solo sombra | 150,72 | 989 802 | 8,6 ms | 26,6 ms | 148 ms |
+| Solo expositor | 149,62 | 969 419 | 8,6 ms | 21,6 ms | 120 ms |
+| Conjunto | 151,63 | 990 676 | 8,6 ms | 21,7 ms | 116 ms |
+
+Con red fría, primera imagen enviada a los 4,95 s en la base y 6,49 s con ambas mejoras. En esa misma serie el peor intervalo tras el arranque pasó de 181 a 223 ms. La nueva compilación de medición transfiere 2 099 bytes adicionales con gzip. La variabilidad, la compilación inicial y los saltos impiden concluir que se conserva la fluidez. Contrastar con la prueba de GPU de A y repetir en sesiones largas y sin actividad concurrente.
+
+Pruebas privadas en work/results con SERIES n00, na1, nb1 y n01, más n00lluvia y n01lluvia. Las compilaciones instrumentadas tienen identificadores bb7a3d343d0c41ee (base), b08567140a71cc3d (A) y b23dc48f48539220 (B y conjunto, alternando el parámetro). Para repetir la comparación histórica, partir de la base con las modificaciones de bench.mjs, route.js, measure.js y la llamada a bench.next en viewer.js. Añadir daylight.js y near-shadow.js para A, hardware-room.js y drill-display.js para B. En el visor integrado, al quitar `?na1` se conserva el nuevo expositor.
+
+Comparador privado work/results/delibes87.html, 12 encuadres con tres variantes de día y de noche más el conjunto con lluvia a ambas horas. 96 pares abiertos en Chrome. Las sombras del banco se definen mejor y se distinguen los taladros desde la acera. Siguen planos el interior y la iluminación de los estantes. Mantener el expositor en el piloto local. Pendiente NA1b antes de activar la sombra de forma general.
+
+## P3-87 · Resultado de NB1 en la copia B
+
+Chrome, Ultra a 1 440 × 900. Catorce parejas de imágenes, de frente, en oblicua, llegada, umbral y pasillo. El material se comparte con la sala. El mueble aprovecha el lote de cajas. El nivel cercano añade 2 616 triángulos de detalle y el lejano 288, con umbral de 7 m e histéresis. La parte estática pasa de 136 cajas a 96. Ambos niveles quedan residentes al crear la habitación.
+
+| Primera proyección de Ferrokey a 1 024 × 512 | Llamadas | Triángulos |
+|---|---:|---:|
+| Base 57a1c827 | 20 | 96 356 |
+| Expositor nuevo, cerca | 22 | 98 492 |
+| Expositor nuevo a 11 m | 21 | 96 164 |
+
+Coste de la proyección cuando se regenera, no del fotograma completo. El HTML de B crece 2 662 bytes sin comprimir. Se compararon 120 132 puntos de colisión, con puerta abierta y cerrada, sin diferencias. Paso libre central hasta 13,6 m. Queda por medir la residencia al viajar por varios locales.
+
+## P3-87 · Resultados de NA1 en la copia A
+
+Mapa de 2 048² para 48 m, 2,34 cm por muestra frente a 6,35 cm en los 260 m del original de 4 096². Mezcla de 10 a 15 m, recentrado a 8 m sobre los ejes de sombra. Se limita al sol en Ultra y a equipos con textura máxima de al menos 4 096. Sin segundo pase nocturno, en Bajo o Alto. La ferretería, avenida, lateral, pasaje y mapa nocturnos coincidieron en RGB en el ensayo de A.
+
+| Chrome, Radeon 8060S, Ultra, 1 280 × 720, orden ABBA | Control | NA1 |
+|---|---:|---:|
+| Dibujos con actualización de sombra sobre 241 | 7 | 35 |
+| Llamadas medias por dibujo | 243,96 | 264,15 |
+| Triángulos medios | 1 398 671 | 1 616 853 |
+| Mediana GPU | 3,74 ms | 3,95 ms |
+| p95 GPU | 6,72 ms | 7,89 ms |
+| p95 CPU | 10,1 ms | 12,1 ms |
+
+Prueba independiente de N00. Recorrido acelerado del visor de medición con `?steps=24&gpu` y la misma URL añadiendo `&na1`. La primera versión con umbral de 4 m actualizaba sombras en 95 dibujos. A verificó tres posiciones solares y 3 000 pasos sintéticos en CPU. Pendiente verificar estabilidad subpíxel en movimiento en GPU.
+
+En la AYN Thor física, Ultra a 1 921 × 897, 240 intervalos por variante de día sin primer dibujo ni mapa. La cadencia del bucle pasó de 48,71 a 47,15 FPS y el p95 de 32,0 a 33,5 ms. Una pasada corta por variante. No equivale al conteo del compositor de la comparación externa de Noosa. Sin ensayo térmico. La siguiente prueba NA1b debe medir el descarte de objetos fuera de la sombra cercana sin perder proyectores que estén fuera de cámara.
+
+## P3-87 · N00 · Serie común de Delibes
+
+Usar Node y Chrome [como en el entorno local](ENVIRONMENT.md). Desde la raíz en PowerShell, elegir un nombre distinto por compilación. Se genera work/bench con los mismos datos, opciones de escena y tráfico que la versión de Pages, más instrumentación local. La publicación normal no activa el banco.
+
+```powershell
+npm.cmd run build:canaveral -- --bench
+$env:QUALITY = '3'
+$env:SERIES = 'delibes-control'
+$env:WEATHER = 'clear'
+$env:RUNS = '3'
+node tools/canaveral/bench.mjs --delibes --gzip --capture
+node tools/canaveral/bench.mjs --delibes --gzip
+node tools/canaveral/report.mjs work/results/delibes-control/desktop-3
+```
+
+Para la variante de sombra añadir `--na1` a los dos comandos de bench y cambiar SERIES. Para lluvia repetir en otra carpeta con WEATHER en rain. Añadir `--dusk` para el ocaso y `--touch` para pantalla táctil emulada. Guardar aparte las series con instrumentos de GPU y las físicas. El informe general sirve por carpeta, su auditoría `--r01` corresponde al recorrido anterior de once cámaras.
+
+La serie `--delibes` fija 12 vistas y termina en el mapa. Compara Delibes 25, pasaje, Casa Elías, Loterías, oblicua, sombra de banco y árbol, expositor, frente, pasillo, izquierda, derecha y regreso. Cada vista se conserva 12 dibujos. Para entrar y salir se invoca el movimiento de la tienda a pasos fijos de 0,1 m con la misma corrección de velocidad interior que en el paseo. Se comprueba el identificador de la tienda en cada parada y se guarda el tamaño del búfer por fotograma. El tráfico se fija al primer segundo. La meteorología y la exposición pueden variar. Los saltos entre posiciones sirven para detectar costes de cambio de escena. Esta serie no sustituye al paseo continuo, la prueba de teclado ni la medición de pantalla en el dispositivo.
+
+Comparar los tiempos de las pasadas sin capturas. En cada fichero cold o warm, excluir el primer intervalo y separar el regreso al mapa según walkIntervals de metrics.js. Considerar también el arranque por separado. El tiempo first termina al enviar el primer dibujo, antes de confirmar la presentación física. La caché se refiere a la red del navegador, no garantiza compilación de shaders en frío. Para comparar llamadas y triángulos, tomar las muestras de paseo sin el mapa, incluyendo la preparación de sombras y escaparates.
+
+N00 sobre 57a1c827 con instrumentación. Chrome en Radeon 8060S, Ultra, 960 × 540, una repetición por condición, gzip en localhost. La entrega de día con red fría registró 5 657 291 bytes. El primer dibujo terminó en 4,95 s y el peor intervalo tras el arranque fue 181 ms. En caliente el peor intervalo fue 125 ms. Revisar la primera llegada al pasaje antes de aumentar el coste. No extrapolar a Android ni considerar estos datos una prueba de estabilidad.
+
 ## P3-80 · 02/01/2027 · Pruebas locales posteriores a PUB-03
 
 Chrome Android 13 en la AYN Thor por USB, Alto fijo, lienzo de 1666 × 778. Cuatro intervalos de 12 segundos con 3 de estabilización cada uno. Demanda histórica de 1 402 veh/h, 18/11/2026 a las 18 h. Medición temporal con work/thor80.mjs, cerrada tras la prueba.

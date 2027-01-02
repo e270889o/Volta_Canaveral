@@ -1,8 +1,42 @@
 # Plan de desarrollo
 
+## P3-88 · Delibes 25 integrado y prioridades
+
+La entrega PUB-04 reúne el primer tramo de mejora sobre P3-87. Están activos NA6, NB5, el primer trabajo de NB2 y la perspectiva exterior corregida en los 14 locales. Se conserva la separación actual de Ferrokey y Loterías. [N02 y resultados en la Thor](MEDICION.md) · [Prueba a pie](PILOT.md) · [Método de reconstrucción](BUILDINGS.md).
+
+| Prioridad | Tecnología | Arquitectura |
+|---|---|---|
+| 1 | NA2, aislar el tiempo de compilación y el primer dibujo en móvil y escritorio. Repetir R01 con cámara en movimiento y sesión larga | NB2, contrastar el surtido y la sala de Ferrokey con fotos recientes, mejorar materiales y sustituir mobiliario provisional donde haya evidencia |
+| 2 | NA1b, limitar objetos en el mapa de sombra cercano. Seguir midiendo memoria y transferencias antes de activarlo | Contrastar el zócalo de Casa Elías, rejas y terraza de Delibes 46. Comprobar los retornos de Delibes 25 con nuevos ángulos |
+| 3 | NA2, resolución dinámica y reconstrucción temporal. NA3, descarga y visibilidad | NB3, arbolado y suelo. NB4, demás locales y variantes de personas y vehículos. Revisar fachadas y soportales de Escobar |
+
+Mantener en cada iteración la [prueba de las 14 salidas](MEDICION.md), ventanas de noche, giros, umbral y tráfico. El objetivo sigue siendo mejorar la apariencia de cerca sin perder la escala del barrio. El piloto aún no cubre todos los edificios.
+
+## P3-87 · Plan de partida · Calidad y rendimiento en Miguel Delibes
+
+**Primer objetivo, unos 150 m recorribles** entre Delibes 25, Ferrokey, Loterías, el pasaje, Casa Elías y el cruce con José Escobar. [Noosa Heads](https://noosa.tongesy.com/) sirve de referencia de detalle por fotograma. La apariencia de los edificios y locales se verifica con fotos de El Cañaveral, primero las del móvil. Conservar los 1 327 bloques, los 14 accesos, el tráfico, los peatones, el mando y el mapa. Validar aquí antes de repetir en otras manzanas.
+
+**Punto de partida de P3-87** · Integrados los primeros prototipos. NA1 conserva la sombra lejana y mejora la definición cercana solo al pedir `?na1` en Ultra. El coste subió en la [prueba de A](MEDICION.md). **Siguiente paso de A, NA1b**, limitar los objetos enviados al mapa cercano y repetir la prueba en la Thor antes de activar por defecto. NB1 sustituye las cajas del escaparate derecho por producto tridimensional provisional. **Siguiente paso de B, NB2**, trabajar la luz, el contacto y los materiales del mueble antes de repetirlo.
+
+Esta tabla ordena el trabajo pendiente. Las dos columnas avanzan de forma independiente, con una revisión del conjunto en cada hito. Los códigos 01–18 del [plan de partida](#plan-general-de-el-cañaveral) se conservan para consultar entregas, fuentes y dependencias. [Tablero](TASKS.md) · [Investigación de Noosa y pruebas de aceptación](NOOSA.md) · [Mediciones](MEDICION.md).
+
+| Orden y prioridad | A · Tecnología y rendimiento | B · Arquitectura y fotografía | Revisión de coordinación |
+|---|---|---|---|
+| 0 · Crítica, en paralelo al primer prototipo | R01/R08 · Registrar arranque, primer giro, resolución interna y coste de cada pase | G-B2/R06 · Fijar cámaras y cotejar referencias manuales, fechas y elementos inferidos | N00 · [12 vistas verificadas](MEDICION.md) sobre 57a1c827. Comparar base, A, B y conjunto por separado |
+| 1 · Crítica | NA1 y NA1b · Sombra solar cercana estable y contacto. Conservar cobertura lejana y reducir el coste de actualización | NB1 · Un expositor y productos de Ferrokey a escala. Conservar puerta, medianera y recorrido de compra | N01 · [96 pares disponibles en el comparador](MEDICION.md). Repetir en móvil con ambas mejoras y validar el coste sostenido |
+| 2 · Crítica | NA2 · Repartir cargas, compilar lo imprescindible y medir resolución dinámica, reconstrucción temporal y detalle de texturas | NB2 · Materiales PBR a escala, luz interior y biblioteca de mobiliario. Completar Ferrokey y contrastar Loterías y Casa Elías | Comparar a igual resolución y luego a igual presupuesto. Revisar nitidez al girar, etiquetas, vidrio y arranque |
+| 3 · Muy alta | NA3 · Geometría jerárquica, oclusión conservadora, carga anticipada y compresión según equipo | NB3 · Vegetación por ejemplar, relieve de aceras y fachadas, desgaste, garajes y mobiliario según las tomas | Validar transición cerca/lejos, memoria, contraluz y lluvia. Probar encuadre de llegada sin perder el acceso a Inicio |
+| 4 · Muy alta | NA4 · Rebote local y sondas por altura, luces de tienda, reflejos de escaparates y vehículos por turnos | NB4 · Fachadas y estancias de los otros negocios, variantes de personas y vehículos, sombras interiores | Revisar el pasaje sin fugas de luz, vidrio por ambos lados y los 14 destinos. Ensayo de 30 minutos |
+| 5 · Alta | M01–M05 · Completar conexiones y aforos, viajes, aparcamiento y EMT. Medir antes de aumentar densidad | G-B2/R02–06/R11 · Validar medidas, LiDAR, ortofotos, Blender y accesos. Extender por sectores con fotos | Conservar el tráfico real como caso de carga desde el primer día. Probar 30 FPS sostenidos en móvil físico por sector |
+| 6 · Experimental | NA5/R13 · Comparativa aislada WebGL2, WebGPU/TSL y ThreeRT nativo, con la misma escena | Reutilizar geometría y materiales del piloto con equivalencia comprobada | Decidir por coste, compatibilidad y diferencia visible en cada equipo |
+
+Objetivos para aceptar el conjunto, aún por demostrar. Poder caminar en menos de 10 s en la conexión de referencia documentada, 60 FPS en escritorio, 45–60 en la Thor y al menos 30 sostenidos en el móvil de referencia. Rechazar regresiones repetibles frente a la base del mismo equipo aunque se supere el mínimo. Mantener el modo anterior si aparece una pérdida sin resolver. El piloto conserva las tareas de [movilidad](MOVILIDAD.md) y el criterio de [entrada continua](INTERIORES.md).
+
+## Historial de avances anteriores
+
 ## P3-86 · Restos arqueológicos
 
-Integrados el portón, el descenso, las antorchas y la cámara del mamut. Validado el recorrido local de ida y vuelta. Publicación conjunta de El Cañaveral con los avances de Escobar y movilidad y comprobación del [acceso directo](PILOT.md).
+Integrados el portón, el descenso, las antorchas y la cámara del mamut. Validado el recorrido local de ida y vuelta. Publicados también los avances de Escobar y movilidad. [Acceso directo](PILOT.md) comprobado en el sitio público.
 
 ## P3-85 · Documentación de las tomas de Escobar
 
@@ -54,7 +88,7 @@ Primera versión de R11 para los 14 comercios del piloto, con entrada a pie y as
 Paseo unificado y [recorrido de comercios](REFERENCES.md). Doce bloques estudiados, once parciales. Los resultados de rendimiento nocturnos corresponden a las copias originales.
 
 1. Tecnología · retomar R01 y R08 en el modelo integrado. Medir el primer giro, la carga, las caídas nocturnas y la memoria en móvil físico y Safari.
-2. Arquitectura · P3-74 y G-B2. Identificar la foto manual de la administración, medir la medianera y los fondos, cerrar las búsquedas por local y revisar cada cara. Completar R02, R03 y R06 con las mismas cámaras.
+2. Arquitectura · P3-74 y G-B2. Foto 035 identificada en NB1. Medir la medianera y los fondos, cerrar las búsquedas por local y revisar cada cara. Completar R02, R03 y R06 con las mismas cámaras.
 3. Hito común R11 · contrastar entrada y salida continuas con el presupuesto medido antes de incorporarlas al paseo. R13 sigue experimental.
 
 ## Cierres originales de las dos copias · historial anterior a la integración
@@ -109,7 +143,7 @@ P3-65 · [El Cañaveral a pie de calle](FACHADAS.md) · [Tablero](TASKS.md) · [
 
 El objetivo es reconocer cada inmueble desde la calle. Empezar por una manzana con comercios y viviendas, propuesta en Miguel Delibes 25. Repetir el ciclo por promociones, priorizando referencias disponibles y calles contiguas. Un lateral sin fotos no bloquea la fachada principal. Los datos conocidos prevalecen sobre cualquier plantilla.
 
-Cada línea tiene su propia prioridad, de arriba abajo. Los números 01–18 identifican las actuaciones originales y se conservan para consultar las fuentes. Se puede pasar de una línea a otra sin esperar a que termine la anterior. En la copia compartida se reserva una sola tarea por turno, según el [protocolo](COORDINATION.md).
+La prioridad vigente figura al comienzo de este documento. Estas tablas detallan el alcance original de cada línea. Los números 01–18 identifican las actuaciones originales y se conservan para consultar las fuentes. Se puede pasar de una línea a otra sin esperar a que termine la anterior. En la copia compartida se reserva una sola tarea por turno, según el [protocolo](COORDINATION.md).
 
 ### Tecnología y rendimiento
 

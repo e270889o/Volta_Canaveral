@@ -365,6 +365,7 @@ scene.add(overview);
 bench?.mark('overview');
 const switchBlocks=groupBlocks(blocks,switchFronts,
   __BENCH__ && new URLSearchParams(location.search).has('multi')?multiDraw:undefined);
+visits.clipFronts(renderer,avenueFront,commercialFront,marketFront,blocks);
 if(__BENCH__&&window.benchWeather&&window.benchWeather!=='clear'){
   if(!__WEATHER__)throw Error('Compila con --weather para cambiar la meteorología');
   document.querySelector('#weather').value=window.benchWeather;
@@ -693,7 +694,7 @@ function frameDelta(now){
 function step(now) {
   if (!walking) return;
   if(bench){
-    const pose=bench.next();
+    const pose=bench.next(visits);
     eye.position.set(pose.x,(pose.height??1.65)+walkHeight(pose.x,pose.z),pose.z);
     yaw=pose.yaw;
     pitch=pose.pitch;
@@ -739,7 +740,7 @@ function step(now) {
     p.z = T.MathUtils.clamp(p.z,-3.95,4.25);
     room.star.rotation.y = now*.002;
   } else {
-    const visiting=!bench&&(dig.move(p,oldX,oldZ)||visits.move(p,oldX,oldZ,dt));
+    const visiting=!bench&&((!visits.active&&dig.move(p,oldX,oldZ))||visits.move(p,oldX,oldZ,dt));
     if(!bench?.height&&!visiting)streets.resolve(p,.35);
     if(!contains(area.edge,p.x,p.z)){p.x=oldX;p.z=oldZ;}
     if(movement)traffic.update(movement.move(p,oldX,oldZ,dt,bench?.trafficTime,dig.active||!!visits.active));
@@ -750,7 +751,12 @@ function step(now) {
     for(const [surface,box] of roadBounds)surface.visible=box.distanceToPoint(p)<385;
     nearbyKerbs(p);
     destinations.walk(p);
-    if(!bench?.height)p.y=T.MathUtils.damp(p.y,1.65+walkHeight(p.x,p.z),22,dt);
+    // El suelo del local es plano. No trasladar el desnivel de la parcela
+    // a la imagen exterior al caminar dentro.
+    if(visits.active){
+      const {x,z}=visits.active.origin;
+      p.y=1.65+walkHeight(x,z);
+    }else if(!bench?.height)p.y=T.MathUtils.damp(p.y,1.65+walkHeight(p.x,p.z),22,dt);
   }
   eye.rotation.set(pitch,-yaw,0,'YXZ');
   if(!inside&&filterSectors){
@@ -775,14 +781,16 @@ function step(now) {
     conditions?.frame(now,dt,eye,canvas,graphics.index);
     if(movement)visits.customers(movement.walkers,people,now,dt);
     visits.project(renderer,visits.active||dig.active?null:eye,graphics.index);
-    dig.project(renderer,eye,now);
-    // Al mirar hacia el fondo de la excavación el portal queda a la espalda.
-    // Evitar enviar todo el barrio a la GPU si la salida no entra en el campo.
-    if(dig.active&&dig.covered(yaw,pitch,eye)){
+    // Mantener la simulación. Omitir el fondo solo si la sala opaca cubre
+    // la vista, con el portal y todos los escaparates fuera del encuadre.
+    const covered=dig.active?dig.covered(yaw,pitch,eye):visits.covered(yaw,pitch,eye);
+    dig.project(renderer,covered?null:eye,now);
+    if(covered){
       film.reset();
       renderer.clear();
     }else{
       if(bench?.still)film.reset();
+      visits.streetCut();
       film.draw(scene,eye,graphics.index);
     }
     if(dig.active)dig.draw(renderer,eye,yaw,pitch,now);

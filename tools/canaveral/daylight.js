@@ -5,6 +5,7 @@ import { grade } from './terrain.js';
 import {bounceGrid,bounceHeights} from './bounce.js';
 import {bakeProbes,probeTime,bindProbes,probeLight} from './probes.js';
 import {climate} from './weather.js';
+import {nearShadow} from './near-shadow.js';
 
 const probes=typeof __PROBES__!=='undefined'&&__PROBES__;
 const weatherEnabled=typeof __WEATHER__!=='undefined'&&__WEATHER__;
@@ -303,6 +304,8 @@ export function daylight(renderer,scene,sun,roads,weather) {
   sun.shadow.normalBias=.035;
   sun.shadow.bias=-.00015;
   sun.shadow.radius=1.6;
+  const detail=new URLSearchParams(location.search).has('na1') && renderer.capabilities.maxTextureSize>=4096
+    ? nearShadow(renderer,scene,sun) : null;
   scene.traverse(obj=>{
     if(!obj.isMesh || obj.userData.background || obj.material?.transparent || obj.parent===roads || (obj.geometry.type==='PlaneGeometry' && obj.parent===scene)) return;
     obj.castShadow=obj.userData.lod?.kind!=='contact';
@@ -392,6 +395,7 @@ export function daylight(renderer,scene,sun,roads,weather) {
     for(const level of horizons)level.value=daylightFactor.value;
     for(const lamp of lamps)lamp.emissive.setHex(0xffda92).multiplyScalar(3*(1.-twilight));
     sun.position.copy(sun.target.position).addScaledVector(direction,reach);
+    detail?.configure(walking && sun.castShadow && sun.shadow.mapSize.x===4096 && power>0,direction);
     renderer.shadowMap.needsUpdate=true;
   }
   const apply=(on,size=2048)=>{
@@ -423,6 +427,7 @@ export function daylight(renderer,scene,sun,roads,weather) {
   // Only rebuild the stationary depth map after a substantial walk.
   apply.follow=(eye,radius=0)=>{
     if(!sun.castShadow)return;
+    detail?.follow(eye,direction);
     const extent=walking?130:Math.max(180,Math.ceil(radius/100)*100);
     const changed=sun.shadow.camera.right!==extent;
     if(!changed&&Math.hypot(eye.x-sun.target.position.x,eye.z-sun.target.position.z)<54)return;
@@ -433,6 +438,7 @@ export function daylight(renderer,scene,sun,roads,weather) {
     }
     sun.target.position.set(Math.round(eye.x/24)*24,eye.y,Math.round(eye.z/24)*24);
     sun.position.copy(sun.target.position).addScaledVector(direction,reach);
+    sun.shadow.needsUpdate=true;
     renderer.shadowMap.needsUpdate=true;
   };
   return apply;

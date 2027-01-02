@@ -271,6 +271,14 @@ export function shopVisits(avenue,row,market,scene){
   let active=null;
   const project=shopGlass(scene,doors,furnish);
   const q=new T.Vector3(),cam=new T.PerspectiveCamera();
+  const trimPlane=new T.Plane(new T.Vector3(0,1,0),10000);
+  const view=new T.Frustum(),vp=new T.Matrix4(),opening=new T.Box3();
+  function roomCamera(eye,yaw,pitch){
+    cam.projectionMatrix.copy(eye.projectionMatrix);
+    cam.projectionMatrixInverse.copy(eye.projectionMatrixInverse);
+    cam.position.copy(q);
+    cam.rotation.set(pitch,active.turn-yaw,0,'YXZ');
+  }
   function near(p){
     let best=null,dist=3.55;
     for(const d of doors){
@@ -304,10 +312,10 @@ export function shopVisits(avenue,row,market,scene){
     if(!room.blocked(x,q.z)&&(q.z<0||Math.abs(x)<.42))q.x=x;
     if(!room.blocked(q.x,z))q.z=z;
 
-    // La cámara del exterior se mantiene en la acera. La interior cruza la puerta.
-    const v=Math.max(.65,q.z);
-    p.x=d.origin.x-d.s*v+d.c*(q.z>0?q.x:0);
-    p.z=d.origin.z+d.c*v+d.s*(q.z>0?q.x:0);
+    // Las dos cámaras comparten el mismo ojo. Proyectar también el avance
+    // tras el umbral y el desplazamiento lateral sobre los ejes de la tienda.
+    p.x=d.origin.x+d.c*q.x-d.s*q.z;
+    p.z=d.origin.z+d.s*q.x+d.c*q.z;
     if(q.z>1.5)active=null;
     return true;
   }
@@ -336,14 +344,45 @@ export function shopVisits(avenue,row,market,scene){
       }
     },
     get active(){return active;},
-    reset(){active=null;},
+    reset(){active=null;trimPlane.setComponents(0,1,0,10000);},
     get archive(){return active?.kind==='fruit'&&q.z<-5;},
 
+    // Recortar solo la pasada de la calle. Desde atrás se verían el muro
+    // del edificio y las hojas exteriores fijas sobre la puerta corredera.
+    clipFronts(renderer,...fronts){
+      // Mantener el número de planos desde el precalentamiento. Alternar
+      // el recorte global recompilaría decenas de programas al entrar.
+      renderer.localClippingEnabled=true;
+      const planes=[trimPlane];
+      for(const front of fronts)front.traverse(obj=>{
+        if(!obj.isMesh)return;
+        const materials=Array.isArray(obj.material)?obj.material:[obj.material];
+        for(const material of materials)material.clippingPlanes=planes;
+      });
+    },
+    streetCut(){
+      if(!active){
+        trimPlane.setComponents(0,1,0,10000);
+        return;
+      }
+      const {origin,c,s}=active;
+      trimPlane.normal.set(-s,0,c);
+      trimPlane.constant=-trimPlane.normal.dot(origin)-.23;
+    },
+    // Las salas actuales tienen cinco caras opacas. Solo se puede ver la
+    // calle por el frente. Conservarlo entero con margen, incluso en los
+    // extremos del escaparate y al pasar por el plano de la puerta.
+    covered(yaw,pitch,eye){
+      if(!active||q.z>-.35)return false;
+      roomCamera(eye,yaw,pitch);
+      cam.updateMatrixWorld();
+      view.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+      opening.min.set(active.x-.12,-.12,-.16);
+      opening.max.set(active.x+active.w+.12,3.32,.24);
+      return !view.intersectsBox(opening);
+    },
     draw(renderer,eye,yaw,pitch){
-      cam.projectionMatrix.copy(eye.projectionMatrix);
-      cam.projectionMatrixInverse.copy(eye.projectionMatrixInverse);
-      cam.position.copy(q);
-      cam.rotation.set(pitch,active.turn-yaw,0,'YXZ');
+      roomCamera(eye,yaw,pitch);
       const clear=renderer.autoClear;
       renderer.autoClear=false;
       renderer.clearDepth();

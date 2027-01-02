@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {daylightFactor} from './daylight.js';
 import {grade} from './terrain.js';
 
 // Huecos de vidrio en metros desde el eje de entrada. Respetar pavés,
@@ -39,6 +40,26 @@ function glazing(d){
   const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({
     transparent:true,depthWrite:false,opacity:.87,side:T.FrontSide
   }));
+  // Un único reflejo de cielo y pavimento aproximado por el ángulo de
+  // incidencia, sin volver a dibujar la calle ni ocultar la sala tras el vidrio.
+  mesh.material.onBeforeCompile=shader=>{
+    shader.uniforms.streetDay=daylightFactor;
+    const varying='varying vec3 paneEye;\n';
+    shader.vertexShader=varying+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      paneEye=(cameraPosition-(modelMatrix*vec4(position,1.)).xyz)*mat3(modelMatrix);
+    `);
+    shader.fragmentShader=varying+'uniform float streetDay;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      vec3 dir=normalize(paneEye);
+      float rim=1.-clamp(dir.z,0.,1.);
+      float reflection=.043+.42*rim*rim*rim;
+      vec3 sky=mix(vec3(.085,.103,.119),vec3(.49,.65,.82),smoothstep(-.4,.15,-dir.y));
+      float sunlight=clamp(streetDay,0.,1.);
+      vec3 glass=diffuseColor.rgb*vec3(.87,.916,.935)*(.76+.24*sunlight);
+      diffuseColor.rgb=mix(glass,sky*(.055+.945*sunlight),reflection);
+    `);
+  };
   mesh.position.copy(d.origin).setY(0);
   mesh.rotation.y=-d.turn;
   mesh.updateMatrixWorld();

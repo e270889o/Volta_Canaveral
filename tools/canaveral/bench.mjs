@@ -16,7 +16,7 @@ const serviceDay=process.argv.includes('--service-day');
 if(serviceDay&&process.argv.includes('--dusk'))throw Error('La referencia de transporte solo usa día y noche');
 if(nightOnly&&process.argv.includes('--dusk'))throw Error('Elegir --night-only o --dusk');
 const workers=!process.argv.includes('--no-workers');
-const routes=['--jumps','--limits','--sight','--crossing','--floor','--bus'].filter(k=>process.argv.includes(k));
+const routes=['--jumps','--limits','--sight','--crossing','--floor','--bus','--delibes','--alzado','--escaparate'].filter(k=>process.argv.includes(k));
 if(routes.length>1)throw Error('Elegir un solo recorrido por serie');
 if(sustain&&(capture||collect||routes.length||process.argv.includes('--gpu')||process.argv.includes('--uploads')))
   throw Error('Las pruebas de duración solo miden el recorrido normal y sin trazas por dibujo');
@@ -93,7 +93,7 @@ try{
         await page.addStyleTag({content:'body>*:not(canvas){visibility:hidden!important}'});
         await page.screenshot({path:output+'/'+light+'-'+name+'.png'});
       });
-      const variant=['multi','jumps','limits','sight','crossing','floor','bus','still','gpu','from-map','separate-tiles','uploads','sustain','half-hour','service-day']
+      const variant=['multi','jumps','limits','sight','crossing','floor','bus','delibes','alzado','escaparate','na1','still','gpu','from-map','separate-tiles','uploads','sustain','half-hour','service-day']
         .filter(k=>process.argv.includes('--'+k)).map(k=>'&'+k).join('');
       await Promise.race([crashed,(async()=>{
         await page.goto('http://127.0.0.1:'+server.address().port+'/?steps='+(capture?1:steps)+variant,{timeout:120000});

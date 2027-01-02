@@ -1,4 +1,5 @@
-import { brickPanels25, delibes25, sidePanels25, frontage, screens25 } from './delibes25.js';
+import { facadeSkin25, delibes25, sidePanels25, frontage, screens25 } from './delibes25.js';
+import { frontBrick25, terraceGlass25 } from './residential25.js';
 import { galerna } from './galerna.js';
 import { facadeBatch } from './daylight.js';
 import * as T from 'three';
@@ -34,21 +35,25 @@ export function avenue() {
   // Un único material con juntas continuas en el perímetro de cada hueco.
   function panels(layout,z,material,continuous,side=0){
     const positions=[],coords=[],colors=[];
-    layout((a,b,base,top,dark=false)=>{
+    layout((a,b,base,top,dark=false,lower=1,upper=1,depth=0)=>{
       const corners=[[a,base],[b,base],[b,top],[b,top],[a,top],[a,base]];
       if(side<0)corners.reverse();
       for(const [x,y] of corners){
-        positions.push(side?side*(x-14.5):x+2,y-12.81,0);
+        positions.push(side?side*(x-14.5):x+2,y-12.81,depth);
         if(side)colors.push(...(dark?[.09,.1,.12]:[1,1,1]));
+        else if(continuous){
+          const shade=y===base?lower:upper;
+          colors.push(shade,shade,shade);
+        }
         if(side)coords.push((x-1.5)/26,(y-4.5)/16.62);
         else if(continuous)coords.push((x+30.7)/57.4,(y-4.5)/16.62);
-        else coords.push((x-a)/(b-a),(y-base)/(top-base));
+        else coords.push(x/2,y/1.28);
       }
     });
     const skin=new T.BufferGeometry();
     skin.setAttribute('position',new T.Float32BufferAttribute(positions,3));
     skin.setAttribute('uv',new T.Float32BufferAttribute(coords,2));
-    if(side)skin.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    if(colors.length)skin.setAttribute('color',new T.Float32BufferAttribute(colors,3));
     skin.computeVertexNormals();
     // settleObjects debe aplicar la cota horizontal de la planta, no la acera.
     const surface=new T.Mesh(skin,material);
@@ -58,16 +63,17 @@ export function avenue() {
     }else surface.position.set(-2,12.81,z);
     group.add(surface);
   }
-  panels(brickPanels25,frontage,brick,true);
-  const slats=paint(64,256,(_,rect)=>{
-    rect('#282a2d',0,0,64,256);
-    for(let i=0;i<32;i++){
-      rect('#56585b',0,8*i,64,5);
-      rect('#929290',0,8*i,64,1);
+  panels(facadeSkin25,frontage,frontBrick25(paint),true);
+  const darkBrick=paint(256,160,(_,rect)=>{
+    rect('#999591',0,0,256,160);
+    for(let i=0;i<20;i++)for(let j=-1;j<8;j++){
+      const x=j*32+(i%2)*16;
+      rect((i+2*j)%3?'#3f3d3f':'#474647',x,i*8,30.8,7);
+      rect('#2f2c2d',x,i*8,30.8,1);
     }
-    for(const x of [0,62])rect('#37383a',x,0,2,256);
   });
-  panels(screens25,frontage-.13,slats,false);
+  darkBrick.map.wrapT=T.RepeatWrapping;
+  panels(screens25,frontage-.036,darkBrick,false);
   const sideBrick=brick.clone();
   sideBrick.map=brick.map.clone();
   sideBrick.map.repeat.set(10,6);
@@ -88,7 +94,9 @@ export function avenue() {
     }
   }
   panel(-2,12.81,-27.55,57.4,16.62,Math.PI,brick);
-  delibes25(box);
+  const railing=terraceGlass25(group,15.94,12.81,frontage);
+  delibes25(box,railing.pane);
+  railing.finish();
   // Ojo de buey en el zócalo de Igualdad. Solo pintura, sin rol de ventana.
   const port=paint(128,128,(ctx,rect)=>{
     ctx.beginPath();
@@ -672,7 +680,7 @@ export function avenue() {
     box(x,2.94,52.82,w,.32,.06,0x222328);
     box(x,2.79,52.81,w,.025,.075,cap);
   }
-  const metal=new Set([0x646563,0x696b6b,0xb7b9b8,0x44484a,0x757675,0x929290,0x989795,0x393a3b]);
+  const metal=new Set([0x646563,0x696b6b,0xb7b9b8,0x44484a,0x757675,0x929290,0x989795,0x393a3b,0x777878,0x858584]);
   const trim=facadeBatch(parts.map(p=>p[6]),i=>parts[i][7],color=>metal.has(color)?-1:0);
   parts.forEach(([x,y,z,w,h,d,color,role,turn],i)=>{
     // El shader de habitación mira hacia -Z. Conservar centro y espesor al girar.

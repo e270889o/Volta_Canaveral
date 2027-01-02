@@ -1,5 +1,18 @@
 # Fidelidad arquitectónica
 
+## P3-88 · Primer alzado integrado
+
+[Geometría de Delibes 25](../../tools/canaveral/delibes25.js) y [material residencial](../../tools/canaveral/residential25.js). Las cuatro columnas de terrazas y ambos vuelos de esquina se construyen sobre las cotas comunes de la avenida. Las ventanas son las únicas piezas con rol residencial. Los petos de vidrio, hojas correderas exteriores y perfiles no emiten luz. El aparejo oscuro separa los huecos de los dos paños largos. La geometría reproduce las variaciones de persianas del frente de Ferrokey sin deducir ocupación. El lado de Igualdad y el patio conservan el trabajo anterior. [Referencias y estimaciones](REFERENCES.md).
+
+## P3-88 · Reconstrucción del alzado a pie de calle
+
+[Análisis por subdivisiones de Müller et al.](https://peterwonka.net/Publications/pdfs/2007.SG.Mueller.ImagebasedProceduralModelingOfFacades.print.pdf), [modelado interactivo de fachadas](https://www.cg.tuwien.ac.at/research/publications/2012/musialski-2012-icb/musialski-2012-icb-draft-hires.pdf) y [componentes modulares de City Sample](https://dev.epicgames.com/documentation/unreal-engine/city-sample-pcg-for-unreal-engine?lang=en-US). El procedimiento para cada cara combina corrección de perspectiva, módulos repetidos y excepciones por planta. Mantener el generador y reservar Blender para módulos especiales. No aplicar el mismo acabado a todas las cajas.
+
+- Acreditar por foto el plano de muro, plantas, ejes y vuelos. En tramos sin datos mantener el elemento provisional y anotar qué foto lo sustituiría.
+- Modelar por separado el hueco, sus retornos, marco, vidrio, guías, vierteaguas, resultado de persiana y elementos de terraza. Geometría para perfiles visibles en escorzo, relieve de superficie para juntas finas. Conservar lectura del hueco y su luz a distintas distancias.
+- Delibes 25 primero. La foto 035 conserva el límite de Loterías. En Delibes 46 revisar el zócalo de Casa Elías, rejas y terraza acristalada (4432–4435, 4441). En Escobar cotejar jambas y persianas del testero beige (4437), fondo de terrazas y soportal del bloque arena (4444, 4447), bandas y retranqueos del bicolor (4446, 4448).
+- El diagnóstico de N01 en Ultra 960 × 540 contabilizó 160 032 triángulos del grupo view/facade frente a Ferrokey. Sobre las instancias enviadas, 11 292 intersectaban el encuadre según sus cajas envolventes. Agrupar centros en cubos de 8 m y conservar los límites completos de cada grupo dio 14 928 candidatos. En el pasaje, 314 772 frente a 174 372. Esto excluye calles, edificio base del distrito y sombras. La [medición final de P3-88](MEDICION.md) dio 16 104 frente a Ferrokey con el detalle nuevo y 174 888 en el pasaje.
+
 [Proyecto](../../PROJECT.md) · [Fachadas de Volta](../FACADES.md) · [Fuentes](DATA_SOURCES.md)
 
 ## Criterio por edificio y por cara

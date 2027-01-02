@@ -128,3 +128,77 @@ export function bus(){
   ].map(([t,u,v,yaw])=>({name:'bus'+t,...streetCamera([u,v,yaw,.02]),
     height:1.65,trafficTime:t*1000,stop:true}));
 }
+
+// Serie N00. Saltos entre vistas exteriores y cruce del umbral a pasos
+// fijos. Conservar 12 dibujos por encuadre antes de guardar cada imagen.
+export function delibes(doors,elevation=false,storefront=false){
+  const frames=[];
+  const door=name=>{
+    const d=doors.find(d=>d.name===name);
+    if(!d)throw Error('Falta el destino de prueba '+name);
+    return d;
+  };
+  const shop=door('Ferrokey');
+  const pose=(d,u,v,turn,pitch)=>({
+    x:d.origin.x+d.c*u-d.s*v,z:d.origin.z+d.s*u+d.c*v,yaw:d.turn+turn,pitch
+  });
+  const still=(name,view)=>{
+    for(let i=0;i<12;i++)frames.push({...view,name,stop:i===11});
+  };
+  // Series independientes para no cambiar las doce paradas de N00.
+  const fixed=()=>frames.map(f=>({...f,height:1.65,trafficTime:1000}));
+  if(storefront){
+    const shops=[shop,...doors.filter(d=>d!==shop)];
+    for(const [index,d] of shops.entries()){
+      const frame={...pose(d,0,1.35,Math.PI,-.04),axis:d.turn,expect:d.name};
+      function travel(advance,side,steps){
+        for(let i=0;i<steps;i++)frames.push({...frame,name:'paso',advance,side});
+      }
+      // A 0,48 m por unidad de entrada, dos distancias al cristal y un paso
+      // lateral. Detectar una cámara que vuelva a anclarse en la puerta.
+      const capture=(label,u,v,turn=0)=>still(index+'-'+label,{
+        ...frame,advance:0,yaw:frame.yaw+turn,streetEye:pose(d,u,v,Math.PI+turn,-.04)
+      });
+      travel(.25,0,16);
+      capture('cerca',0,-.57);
+      travel(.25,0,9);
+      capture('fondo',0,-1.65);
+      travel(0,.15,6);
+      capture('lado',.432,-1.65);
+      capture('giro',.432,-1.65,.67);
+      travel(0,-.15,6);
+      travel(-.25,0,29);
+      frames.push({...frame,name:'fuera',expect:null,advance:0});
+    }
+    return fixed();
+  }
+  if(elevation){
+    still('alzado',pose(shop,0,16.5,0,.605));
+    still('huecos',pose(shop,-3.45,7,0,.735));
+    still('terrazas',pose(shop,5,7.5,.38,.72));
+    still('lateral',pose(shop,9,6.6,-1.03,.62));
+    return fixed();
+  }
+  still('delibes',streetCamera([2,15,Math.PI,.29]));
+  still('pasaje',streetCamera([-41.5,60,0,.14]));
+  still('casa-elias',pose(door('Casa Elías'),-2,6,.32,.12));
+  still('loterias',pose(door('Loterías'),0,4,0,.08));
+  still('oblicua',pose(shop,-3.6,3,.83,.03));
+  still('sombra',pose(shop,-3,3.5,1.15,-.48));
+  still('expositor',pose(shop,2.14,1.18,0,-.5));
+  still('frente',pose(shop,0,3.8,0,.06));
+
+  // El movimiento conserva el eje de entrada al girar hacia el expositor.
+  const gate={...pose(shop,0,1.35,0,-.08),axis:shop.turn};
+  const walk=(name,advance,steps)=>{
+    for(let i=0;i<steps;i++)frames.push({...gate,name,advance});
+  };
+  walk('entrada',.1,65);
+  const aisle={...gate,advance:0,expect:shop.name};
+  still('pasillo',aisle);
+  still('izquierda',{...aisle,yaw:shop.turn-1.08,pitch:-.25});
+  still('derecha',{...aisle,yaw:shop.turn+1.08,pitch:-.25});
+  walk('salida',-.1,72);
+  still('regreso',pose(shop,0,3.8,0,.06));
+  return fixed();
+}

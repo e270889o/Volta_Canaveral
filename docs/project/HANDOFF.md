@@ -1,12 +1,90 @@
 # Último relevo
 
-## P3-86 · Codex en develop 5a4441f1
+## PUB-04 · preparación de la publicación de P3-87 y P3-88
+
+Coordinación en `develop` sobre 57a1c827. Petición expresa de publicación. Comprobados repositorio de El Cañaveral y rama `origin/develop` con `git ls-remote --heads origin develop`. La entrega se limita al código y la documentación enumerados en P3-88. Se conserva la integración de Git de [Pages de El Cañaveral](https://volta-canaveral.pages.dev/). Las fotos, capturas y comparadores privados quedan fuera. Compilación de distribución correcta, pruebas de ventanas 5/5, distrito 41/41 y generales 86/86. Tras el envío verificar el código que sirve Pages y probar el acceso desde la calle.
+
+## P3-88 · Cierre local · 02/01/2027 · Coordinación · develop 57a1c827
+
+Turno libre al cierre. Las copias aisladas de A y B han terminado NA6 y NB5. Se comprobaron los cinco archivos de sus entregas contra la instantánea de integración antes de las ampliaciones de coordinación. En esta copia se conservan también los cambios sin commit de P3-87. Sin publicación ni cambios de remoto. Partir de esta copia al reanudar.
+
+- **Perspectiva**. La posición local de cada tienda se transforma al mundo en los dos ejes. Altura de la puerta, recorte de fachadas y bloques al mirar hacia fuera, descarte de la calle al mirar hacia una pared opaca. La prueba `--escaparate` falla si el ojo queda anclado, cambia el negocio esperado o no se sale. [Método y resultados](MEDICION.md).
+- **Cambios locales en tools/canaveral**. Aportaciones de las dos sesiones y coordinación en avenue.js, bench.mjs, daylight.js, delibes25.js, hardware-room.js, measure.js, quality.js, quality.test.js, route.js, shop-glass.js, shop-visit.js, shops.js y viewer.js. Nuevos aisle-light.js, drill-display.js, near-shadow.js y residential25.js. La sombra de NA1 sigue siendo opcional.
+- **Documentación en docs/project**. BUILDINGS, DECISIONS, GRAFICOS, HANDOFF, MEDICION, PILOT, REFERENCES, ROADMAP, STATUS y TASKS, más el nuevo NOOSA, todos en Markdown.
+- **Verificación**. Compilaciones normales e instrumentadas. `node --test tools/canaveral/windows.test.js` 5/5, `node --test tools/canaveral/*.test.js` 41/41 y `npm.cmd test` 86/86. `node tools/canaveral/visit-check.mjs` sin errores en los 14 negocios, tráfico y lluvia nocturna. Vistas de alzado frontales y oblicuas de día y noche. En Ultra, 56 pares del edificio y 112 pares interiores. Pruebas cortas en escritorio y Thor por USB. Visor por HTTP en 127.0.0.1 puerto 5423, comparado con la compilación local y paso de ida y vuelta por Ferrokey. Comprobados enlaces relativos y diferencias de Git.
+- **Reanudación**. [Roadmap](ROADMAP.md), [controles y comparadores](PILOT.md). Aislar el incremento de tiempo hasta la primera imagen. Probar en sesión larga y con los cuatro perfiles antes de extender el detalle. Confirmar surtido, colores, cierres y espesores con nuevas referencias propias. Si se añaden locales con vidrio lateral, ampliar la prueba de visibilidad del frente.
+
+## P3-88 · ampliación solicitada durante la validación
+
+El usuario detectó la perspectiva de calle congelada al moverse dentro de las tiendas. La cámara de paseo se ancla a 65 cm de la puerta. Ajustar la perspectiva horizontal y de profundidad en todos los locales y controlar que no asome la cara posterior del edificio. Ya se descartaba el exterior en 83 dibujos de la serie `--delibes` y los seis PNG de pasillo y giros coincidían byte a byte con la versión anterior al descarte. En escritorio se verificaron los 14 accesos. Repetir tras corregir la proyección.
+
+## P3-88 · segunda revisión y coste del interior
+
+Tras integrar NB5, coordinación extiende el vidrio a los otros tres ejes empotrados y a los vuelos de esquina, corrige el encuentro del canto, los cierres de Galerna y el ladrillo oscuro de ambas bandas en `delibes25.js`, `avenue.js` y `residential25.js`. Referencias 1-001-000/030-020 y 2-001-000-020. Revisados frontal y escorzo diurnos y nocturnos en `n02alto`. Se redujo el filtrado de la ocupación, pero en la segunda ronda el p95 de la Thor se mantuvo en 23,5–23,6 ms frente a 17 ms de P3-87. Se prueba en `shop-visit.js` y `viewer.js` el descarte de calle tras paredes opacas. Comprobar el frente al girar, atravesar las puertas y comparar el resultado con y sin descarte.
+
+## P3-88 · primera integración NA6, NB5 y NB2
+
+Integración selectiva de A (`quality.js`, `quality.test.js`) y B (`avenue.js`, `delibes25.js`, `residential25.js`) contrastada con sus copias. Las primeras cinco pruebas de ventanas, 41 de distrito y 86 generales pasan. En `alto88` el vidrio de las terrazas sobre Loterías contrasta con las placas opacas de las contiguas. Revisar 000 y 030 de 001 para extender el modelo. En Thor 1 921 × 897, Ultra, dos pasadas de la primera integración y dos de P3-87. Mejora la media pero el p95 de intervalo aumenta de 17–18,4 a 23,3–23,5 ms y conviene reducir el coste del material al salir. Próximo paso, ajustar y repetir antes del cierre.
+
+## P3-88 · carpintería y segunda serie de cámaras
+
+`tools/canaveral/shops.js`, `shop-glass.js` y `hardware-room.js`. Perfiles del trío comercial, rótulo, voladizo y paneles interiores de Ferrokey. Revisadas en el visor las tomas de frente y escorzo, el pasillo, Loterías y la luz de noche de la serie local `front88`. La calle usa un reflejo angular aproximado. En `bench.mjs`, `route.js` y `measure.js` se añade `--alzado` para revisar los pisos sin tocar la secuencia base de doce vistas de `--delibes`. Pendiente revisar las cuatro cámaras de altura e integrar los módulos de las otras dos sesiones.
+
+## P3-88 · primer pase de iluminación de Ferrokey
+
+La reserva sigue activa en la copia principal. En `tools/canaveral/aisle-light.js` y `hardware-room.js` la tienda calcula un volumen de ocupación al construirla. Sirve para los contactos y el sombreado de las dos vistas del mismo mobiliario. Compilación instrumentada y capturas día/noche con `QUALITY=3 SERIES=ao88 RUNS=1 node tools/canaveral/bench.mjs --delibes --gzip --capture` tras `npm run build:canaveral -- --bench`. Pendiente ajustar exterior, integrar las dos copias y medir el conjunto.
+
+## P3-88 · Coordinación de fachada sobre P3-87
+
+Turno reservado en la copia principal. Se preservan las entregas locales anteriores. A prueba el descarte de grandes lotes de fachada en su copia y B revisa los pisos de Delibes 25 en la suya. Coordinación trabaja en los bajos y la luz de Ferrokey. Partir de la comparación N01 y mantener acceso e identidad de cada negocio.
+
+## P3-87 · Cierre local · 02/01/2027 · Codex coordinación en develop 57a1c827
+
+Turno libre. Terminadas las sesiones A y B. Trabajo local sin commit ni publicación. Se conservan el cierre documental de P3-86 y las copias anteriores. Se comprobaron contra sus entregas los cuatro archivos de los prototipos y se consolidó la documentación en la principal. Próximo turno, partir de esta integración, no de los árboles de la noche ni de un clon que solo contenga el último commit.
+
+- Código en tools/canaveral. NA1 en daylight.js y near-shadow.js. NB1 en hardware-room.js y drill-display.js. N00 en route.js, measure.js, bench.mjs y viewer.js. Los módulos near-shadow.js y drill-display.js son nuevos.
+- Documentos en docs/project. Nuevo NOOSA.md y cambios en ROADMAP, TASKS, STATUS, HANDOFF, DECISIONS, MEDICION, GRAFICOS, REFERENCES y PILOT. [Orden vigente](ROADMAP.md) y [criterios](NOOSA.md).
+- Compilaciones normales y con `npm.cmd run build:canaveral -- --bench`. `node --test tools/canaveral/*.test.js` 40/40, incluidas las cinco de ventanas. `npm.cmd test` 86/86. `node tools/canaveral/visit-check.mjs` sin errores en los 14 locales, tráfico y lluvia. Tras el ajuste final de los laterales del mueble, recompiladas las dos versiones, repetidas las 40 pruebas, las series B y conjunta y la visita a Ferrokey con la variante de sombra. [Mediciones y comandos](MEDICION.md).
+- Comparador en work/results/delibes87.html y pruebas en work/check-n01.mjs, solo locales. 96 pares cargados. Visor local en 127.0.0.1 puerto 5423, compilación comprobada por HTTP y recorrido de ida y vuelta con `?na1`. [Reinicio y controles](PILOT.md). Enlaces locales y diferencias comprobados.
+- Siguiente paso de A, NA1b, filtrar los objetos del mapa cercano y repetir GPU y Thor. De B, NB2, mejorar materiales y luz en Ferrokey, manteniendo el surtido provisional. Coordinación debe repetir N01, comprobar estabilidad en móvil físico y revisar el arranque y el primer salto al pasaje. Sin promoción automática a producción.
+
+### P3-87 · NB1 recibido
+
+Cotejado el modelo final de B, con dos niveles de detalle y laterales bajos. La comprobación de B conserva 120 132 puntos de colisión. [Procedencia](REFERENCES.md) y [recorrido de prueba](PILOT.md). Compilación normal e instrumentada regeneradas. Siguiente paso, confirmar el recorrido completo en la versión local y el control de enlaces.
+
+### P3-87 · NA1 recibido
+
+Transferidos y contrastados los dos archivos de tecnología. [Resultados de escritorio y de la Thor](MEDICION.md). Se prioriza NA1b por el sobrecoste, sin activación general. Integrados también los laterales bajos del mueble NB1 para verlo al entrar. El comparador privado en work/results/delibes87.html permite examinar 96 pares. Se repiten las capturas con los últimos ajustes.
+
+### P3-87 · Inicio de N01
+
+Leídos los cambios de las dos copias. Prueba selectiva de daylight.js y near-shadow.js de A con el parámetro na1, y de hardware-room.js y drill-display.js de B. Revisar de nuevo posibles cambios antes del cierre de las dos sesiones. Ya se distingue la sombra de los apoyos del banco en la acera de Ferrokey. Conservar la comparación privada en work/results.
+
+### P3-87 · N00 verificado
+
+Doce encuadres con entrada por tienda y comprobación de salida. [Comandos y primera serie](MEDICION.md). Control en work/results/n00/desktop-3. Siguiente paso, comparar las variantes y comprobar que el trabajo adicional de NA1 se limita al alcance acordado.
+
+### P3-87 · Primera prueba N00
+
+Compilación instrumentada de Delibes sobre la base de P3-86. La comprobación de regreso detectó que el trayecto automático retrocedía hasta una posición anterior a la desactivación de la sala. Se corrigió el número de pasos del ensayo y se repitió la entrada y salida de día y noche, en seco y con lluvia, sin tocar las colisiones. Se añaden primeros planos de sombra y expositor para las pruebas definitivas. [Investigación de A y propuestas de B](NOOSA.md).
+
+### P3-87 · Hito de planificación
+
+Prioridades en ROADMAP y TASKS, criterio de aceptación en DECISIONS y alcance en STATUS. R01 y R06 acompañan cada entrega. Se inicia N00 dentro de la reserva de coordinación. Añadir a bench.mjs una serie local repetible con los mismos destinos en las variantes A, B y conjunta.
+
+## P3-87 · 02/01/2027 · Coordinación sobre develop 57a1c827
+
+Reserva en la copia principal. Preservado el cierre documental P3-86. Se han reanudado las sesiones de tecnología y arquitectura en dos copias locales independientes basadas en 57a1c827, verificadas con git rev-parse. Los árboles de la noche anterior en 49b3df20 tienen cambios ajenos y quedan intactos. NA1 prueba sombras y NB1 modela el expositor. No integrar las copias completas. Siguiente paso, fijar los criterios comunes, medir Delibes y revisar los cambios de cada copia contra esa base.
+
+## P3-86 · Codex en develop 57a1c827 desde 5a4441f1
+
+Turno libre. [Pages de El Cañaveral](https://volta-canaveral.pages.dev/#mamut) comprobado. El lote publicado agrupa P3-80 a P3-86. Solo queda en local el registro del cierre en HANDOFF, TASKS, DECISIONS, ROADMAP y STATUS para no iniciar otra publicación.
 
 Petición explícita de publicación del conjunto en el Pages de El Cañaveral. Remoto origin/develop verificado en 5a4441f1. La foto 2 corresponde al acceso del vial junto al extremo Delibes de la fachada de bandas. Portón abierto y cámara 3D navegable. Primera prueba de entrada y regreso correcta en Chrome. Ajustados el volumen del hielo, la iluminación y la curva de los colmillos. Comprobada la primera prueba vertical en emulación táctil. El recorrido táctil de entrada, salida, selección del destino y vista nocturna pasó en la compilación de Pages. La cámara es ficticia y se integra sin recortar el terreno del mapa.
 
 Cambios de este hito en tools/canaveral/{excavation.js,excavation.test.js,mammoth.js,imperio.js,viewer.js} y docs/project/{DECISIONS,HANDOFF,PILOT,REFERENCES,ROADMAP,STATUS,TASKS}. La publicación incluye los cambios pendientes de P3-80 a P3-85 descritos debajo. Dos JPG sin GPS bajo work/references/supplementary y registro en el índice privado, fuera de Git y de la compilación pública.
 
-Pruebas con `node --test tools/canaveral/windows.test.js` (5), `node --test tools/canaveral/*.test.js` (40), `npm test` (86), `npm run build:canaveral` y los auxiliares locales `node work/cam86.mjs --pages`, `node work/check86.cjs` y `node work/route86.cjs --touch`. Falta comprobar la publicación.
+Pruebas con `node --test tools/canaveral/windows.test.js` (5), `node --test tools/canaveral/*.test.js` (40), `npm test` (86), `npm run build:canaveral` y los auxiliares locales `node work/cam86.mjs --pages`, `node work/check86.cjs` y `node work/route86.cjs --touch`. Prueba de los 14 locales, tráfico y lluvia con `node tools/canaveral/visit-check.mjs` sin errores. Commit 57a1c827 en origin/develop mediante `git push origin develop`. HTTP 200 y `node work/route86.cjs --web` en Chrome sin errores. Confirmados portón, rampa, mamut, salida, selector y noche. El código de la página coincide con el local. Datos del distrito y modelos iguales al descomprimir gzip. Redondeo máximo en las paletas de peatones de 1,12 × 10⁻¹⁶. Si se retoma la revisión, probar el recorrido en un teléfono físico. El ensayo táctil fue emulado.
 
 ## P3-85 · Codex en develop 5a4441f1
 

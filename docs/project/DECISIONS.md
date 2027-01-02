@@ -1,8 +1,40 @@
 # Registro de decisiones
 
+## PUB-04 · Publicación conjunta de P3-87 y P3-88
+
+La solicitud de publicación cubre el piloto de Delibes y la corrección de perspectiva con la configuración validada. Mantener la sombra cercana opcional en Ultra y conservar fuera de Git las referencias fotográficas y las pruebas privadas. Usar la integración existente de `origin/develop` con el Pages de El Cañaveral.
+
+## P3-88 · Un punto de vista para las dos cámaras
+
+Usar la misma posición física para la vista de calle y la de la sala. Aplicar los dos ejes locales, incluido el avance negativo tras cruzar el umbral. La altura de referencia es la rasante de la puerta. Al mirar hacia fuera, recortar los volúmenes del edificio y las carpinterías fijas hasta 23 cm delante del origen, conservando el vidrio y las hojas móviles de la sala. No recortar personas, mobiliario ni viales. El plano permanece inactivo bajo el suelo fuera de la visita. Al preparar los materiales se fija el número de planos. El recorte global ensayado al entrar elevaba los programas de 115 a 184 en la serie de escaparates y provocaba una pausa inicial. La versión local usa 124.
+
+Omitir la calle solo si queda fuera del encuadre el frente completo con margen y el ojo ya ha cruzado el umbral. Esto depende de que ambos laterales, fondo, suelo y techo sean opacos. Para locales futuros con más de una salida o ventanales laterales, incluir todos los huecos antes de aplicar esta optimización. Reiniciar el historial temporal al ocultar el exterior. Mantener el avance del mundo.
+
+## P3-88 · Validación de la primera integración
+
+Extender a la misma fachada el tratamiento de barandillas tras detectar en la vista elevada la diferencia entre vidrio y peto opaco contiguos. Conservar un solo lote sin emisión. Para Ferrokey, oclusión precalculada a partir del surtido estático e iluminación compartida entre la proyección y la sala. Evitar el coste de renderizar otra vista de la calle para reflejos. Separar `--alzado` de `--delibes` y contrastar el percentil 95 en el Android además de la tasa media.
+
+## P3-88 · 02/01/2027
+
+Reconstruir por cara manteniendo huellas, ejes, huecos, acceso y material acreditado. Preferir geometría donde cambia la silueta, la sombra o el paralaje. Crear el detalle repetitivo por módulos instanciados y el acabado pequeño por material. El [control de Blender](DELIBES25.md) multiplicó por nueve los triángulos al biselar todas las cajas. Reservar modelado singular para elementos que justifiquen su coste. Las mediciones de descarte por caja son una hipótesis hasta validar los pases y los tiempos.
+
+## P3-87 · Resultados del piloto
+
+NA1 se activa solo bajo petición en Ultra diurno. La densidad teórica cercana mejora 2,7 veces, con sobrecoste en el percentil 95 de GPU y en la prueba de la Thor. Antes de plantear su activación, reducir el trabajo por actualización (NA1b) y repetir el recorrido. La adaptación de ShaderChunk supone Three r188 y una sola pareja de luces direccionales con sombras. Revisarla al cambiar de versión o de luces.
+
+NB1 conserva el soporte de colisiones del expositor y el material de Ferrokey. Una familia de seis herramientas comparte instancias y dos niveles de detalle entre la sala y su proyección. La foto 035 manda sobre la anchura histórica. Los productos son una hipótesis sustituible.
+
+## P3-87 · 02/01/2027 · Calidad a pie de calle
+
+El primer tramo de Miguel Delibes será la referencia visual y de coste antes de extender el nuevo detalle. Noosa orienta las técnicas, las fotografías del barrio deciden qué representar. Mantener Three.js y la web actual operativa. Evaluar WebGPU y TSL de forma incremental y ThreeRT en un ensayo nativo independiente. No trasladar código, modelos ni texturas de Noosa sin acreditar permisos. Reutilizar la escena, los datos geográficos y la simulación del barrio.
+
+La prioridad se decide por mejora visible en las mismas cámaras y coste medido por dispositivo. Separar píxeles calculados, fotogramas presentados y tiempo hasta poder caminar. Registrar un resultado negativo cuando una prueba falle. Las referencias externas con escenas y resoluciones distintas sirven para formular hipótesis.
+
 ## P3-86 · 02/01/2027
 
 El yacimiento es una intervención ficticia para el juego. La foto del garaje fija la ubicación. La referencia del mamut guía la composición, con hielo, maquinaria y barreras. Mantener el subsuelo separado del terreno y las fotos privadas fuera de Pages.
+
+Publicación de 57a1c827 por la integración de origin/develop con Pages de El Cañaveral. El enlace con fragmento `#mamut` llega al portón. El inicio normal se conserva para el resto de visitantes.
 
 ## P3-85 · 02/01/2027
 
