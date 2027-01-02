@@ -14,7 +14,7 @@ export function journeys(lanes,doors){
                [market,hardware,lottery,home,pharmacy,home]];
   return plans.map((plan,i)=>{
     const start=i?home:{u:a+.43,v:50};
-    return {u:start.u,v:start.v,distance:0,heading:0,a,b,lanes,plan,index:0,
+    return {u:start.u,v:start.v,distance:0,heading:0,a,b,lanes,plan,lottery,hardware,index:0,
       moving:false,striding:false,route:[],wait:0,hidden:false,side:i?-.43:.43};
   });
 }
@@ -46,10 +46,32 @@ function itinerary(p){
   add(to.u,to.v+(toSouth?-.3:.3));
 }
 
+// Coordenadas interiores relativas a la puerta. Las paradas se mantienen
+// en el pasillo libre entre estantes, con un giro hacia la mercancía.
+function browse(p){
+  const visit=p.visit;
+  const elapsed=visit.duration-p.wait;
+  const reach=visit.depth;
+  const travel=Math.min(elapsed,p.wait)*1.12;
+  const z=-Math.min(reach,travel);
+  const x=p.side*Math.min(1,-z/1.5);
+  const step=Math.hypot(x-visit.x,z-visit.z);
+  p.distance+=step;
+  p.striding=step>1e-5;
+  visit.x=x;
+  visit.z=z;
+  const face=visit.counter?0:Math.sign(p.side)*-Math.PI/2;
+  const entered=Math.min(1,Math.max(0,elapsed-reach/1.12)*2);
+  const leaving=Math.min(1,Math.max(0,1-(p.wait-reach/1.12)*2));
+  const exit=face<0?-Math.PI:Math.PI;
+  p.heading=face*entered+(exit-face)*leaving;
+}
+
 export function walk(p,now,dt,player,cars,buses){
   p.striding=false;
   if(p.wait>0){
-    p.wait-=dt;
+    p.wait=Math.max(0,p.wait-dt);
+    if(p.visit)browse(p);
     return;
   }
   if(!p.route.length)itinerary(p);
@@ -64,8 +86,9 @@ export function walk(p,now,dt,player,cars,buses){
   }
   const du=target.u-p.u,dv=target.v-p.v,length=Math.hypot(du,dv);
   const step=Math.min(1.42*dt,length),k=length?step/length:0;
-  if(Math.hypot(p.u+du*k-player.u,p.v+dv*k-player.v)<.85)return;
+  if(!player.insideShop&&Math.hypot(p.u+du*k-player.u,p.v+dv*k-player.v)<.85)return;
   p.hidden=false;
+  p.visit=null;
   if(step){
     p.striding=true;
     p.heading=Math.atan2(-du,-dv);
@@ -81,6 +104,12 @@ export function walk(p,now,dt,player,cars,buses){
     p.lastStop=stop.name;
     p.hidden=true;
     p.wait=stop.name==='Portal'?48:18+7*p.index;
+    if(stop.name!=='Portal'){
+      const counter=stop===p.lottery;
+      p.visit={stop,x:0,z:0,depth:counter?3.25:stop===p.hardware?4.7:3.75,
+        duration:p.wait,counter};
+      p.heading=0;
+    }
     p.index=(p.index+1)%p.plan.length;
   }
 }

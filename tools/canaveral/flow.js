@@ -1,3 +1,4 @@
+import {alongTurn,imperio,outer,placeCar,turnEnd} from './escobar-turn.js';
 import {journeys,walk} from './journeys.js';
 import {signalPhase} from './signals.js';
 
@@ -27,13 +28,17 @@ export function avenueFlow(crossings,doors){
     if(Math.abs(w-15)>.1)continue;
     const lane=lanes.find(l=>Math.abs(v-l.v)<2&&l.dir*Math.cos(a)>0);
     if(!lane)continue;
-    if((lane.dir>0?[-168,21]:[-132,21,64]).some(k=>Math.abs(k-u)<1))lane.stops.push(u);
+    if([-168,-132,21,64].some(k=>Math.abs(k-u)<1))lane.stops.push(u);
   }
   const cars=[],walkers=journeys(lanes,doors);
-  let serial=0,rate=720,started=false;
+  let serial=0,east=0,rate=720,started=false;
   function insert(lane,u){
     const id=serial++;
-    cars.push({id,lane,u,speed:6,cruise:7.5+id%3*.55});
+    // Hipótesis inicial de reparto, pendiente de aforo de giros.
+    const turn=lane.dir>0&&u<0&&++east%5===0;
+    const car={id,lane,turn,progress:u,speed:6,cruise:7.5+id%3*.55};
+    placeCar(car);
+    cars.push(car);
   }
   function setRate(value){
     if(!Number.isFinite(value)||value<0)return;
@@ -43,6 +48,7 @@ export function avenueFlow(crossings,doors){
       return;
     }
     cars.length=0;
+    east=0;
     // Aproximar el inventario inicial a un minuto de demanda. Se conserva
     // el orden de cabeza a cola para calcular distancias en tiempo lineal.
     const count=Math.min(capacity/2,Math.round(rate/120));
@@ -64,6 +70,9 @@ export function avenueFlow(crossings,doors){
       const u=lane.dir>0?first:last;
       if(Math.abs(player.u-u)<8&&Math.abs(player.v-lane.v)<3)continue;
       if(cars.some(c=>c.lane===lane&&Math.abs(c.u-u)<9))continue;
+      if(lane.dir>0&&(east+1)%5===0&&
+        (buses.some(bus=>bus.lane===lane&&Math.abs(bus.u-u)<12)||
+         Math.abs(player.u-u)<8&&Math.abs(player.v-outer)<3))continue;
       insert(lane,u);
       lane.credit--;
     }
@@ -93,6 +102,7 @@ export function avenueFlow(crossings,doors){
       const blocked=[];
       if(Math.abs(player.v-v)<2)blocked.push([player.u*dir+7,player.u*dir-7]);
       for(const p of walkers)if(p.lane===lane&&p.moving)blocked.push([p.u*dir+9,p.u*dir-9]);
+      for(const car of cars)if(car.turn&&Math.abs(car.v-v)<3)blocked.push([car.u+11,car.u-11]);
       for(const other of buses)if(other.lane===lane)blocked.push([other.u*dir+15,other.u*dir-15]);
       for(const [front,back] of blocked.sort((a,b)=>b[0]-a[0])){
         if(u*dir<front&&u*dir>back)u=back*dir;
@@ -110,6 +120,7 @@ export function avenueFlow(crossings,doors){
       }
       if(signalPhase(now)!==2)for(const x of lane.stops)if((x-u)*dir>=8)stop(x,8.5);
       for(const p of walkers)if(p.lane===lane&&p.moving)stop(p.u,9);
+      for(const car of cars)if(car.turn&&Math.abs(car.v-v)<3)stop(car.u,10);
       for(const other of buses)if(other!==bus&&other.lane===lane)stop(other.u,15);
       if(Math.abs(player.v-v)<2)stop(player.u,7);
       if(phase===0)stop(bus.start,0);
@@ -135,32 +146,45 @@ export function avenueFlow(crossings,doors){
     arrivals(dt,player);
     for(const p of walkers)walk(p,now,dt,player,cars,buses);
     for(const lane of lanes)lane.ahead=null;
+    let turning=null;
     for(const car of cars){
-      const {lane,u}=car,{dir,v}=lane;
+      const {lane,progress:u,turn,v}=car,{dir}=lane;
       let gap=Infinity;
       function obstacle(x,margin){
         const ahead=(x-u)*dir;
         if(ahead>=0&&ahead<60)gap=Math.min(gap,ahead-margin);
       }
-      if(lane.ahead)obstacle(lane.ahead.u,6.6);
-      lane.ahead=car;
-      if(Math.abs(player.v-v)<2.2&&player.u>=first&&player.u<last)obstacle(player.u,3.8);
+      if(turn){
+        if(turning)obstacle(turning.progress,7);
+        turning=car;
+        obstacle(alongTurn(player),3.8);
+        if(signalPhase(now+18000)!==2&&u<=imperio-4.8)obstacle(imperio,5);
+        for(const bus of buses)if(bus.lane===lane&&Math.abs(bus.v-v)<3)obstacle(bus.u,10);
+      }else{
+        if(lane.ahead)obstacle(lane.ahead.progress,6.6);
+        lane.ahead=car;
+        if(Math.abs(player.v-v)<2.2&&player.u>=first&&player.u<last)obstacle(player.u,3.8);
+      }
       for(const p of walkers)if(p.lane===lane&&p.moving)obstacle(p.u,4.9);
       if(signalPhase(now)!==2){
         for(const x of lane.stops){
+          if(turn&&x>28)continue;
           const distance=(x-u)*dir;
           // Un coche que ya pasó la línea termina de salir del cruce.
           if(distance>=4.8)obstacle(x,5);
         }
       }
-      const target=gap<1e-6?0:Math.min(car.cruise,Math.sqrt(6*gap));
+      const limit=turn&&u<44?Math.min(car.cruise,Math.sqrt(5.2**2+5*Math.max(0,28.2-u))):car.cruise;
+      const target=gap<1e-6?0:Math.min(limit,Math.sqrt(6*gap));
       car.speed=Math.min(target,car.speed+2.2*dt);
       car.next=u+dir*Math.min(car.speed*dt,Math.max(0,gap));
     }
     let kept=0;
     for(const car of cars){
-      car.u=car.next;
-      if(car.u>=first&&car.u<=last)cars[kept++]=car;
+      car.progress=car.next;
+      if(car.progress<first||car.progress>(car.turn?turnEnd:last))continue;
+      placeCar(car);
+      cars[kept++]=car;
     }
     cars.length=kept;
     if(buses.length||queue.length)publicTransport(now,dt,player);

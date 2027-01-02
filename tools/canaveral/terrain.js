@@ -115,6 +115,8 @@ export function gradeBoxes(parent){
 // Keep street furniture and the passage fences independent of the buildings.
 const c=Math.cos(.601),s=Math.sin(.601);
 const wings=[
+  [19.85,125,10,24],[65,125,9,24], // Escobar, IMG_4444–4451.
+  [87.35,181.5,31,14], // Esquina de Escobar e Imperio, una sola cota de forjado.
   ...[-80,-2,86,166,244,322].flatMap(u=>[[u,-14,36,19],[u,68,36,18]]),
   ...[-103,-59,-24].map(u=>[u,124.5,10,26]),
   ...[-81,-2].flatMap(u=>[[u,181,32,16],[u,224.5,32,15]])

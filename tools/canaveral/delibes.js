@@ -141,7 +141,8 @@ export function delibesFront(cells,streets,roads) {
     box(x,5.45,54.71,.065,1.7,.065,frame);
   }
   // Los testeros ya están medidos desde el origen de la avenida.
-  pelabravo46((x,...parts)=>box(x+2.2,...parts));
+  const localBox=(x,...parts)=>box(x+2.2,...parts);
+  pelabravo46(localBox);
   // Low masonry and open railing, kept clear of the pedestrian corridor.
   const railGroup=new T.Group();
   railGroup.position.copy(origin);
@@ -165,7 +166,8 @@ export function delibesFront(cells,streets,roads) {
   rail(-34,65.78,21,true);
   rail(-31.8,76.28,4.4,false);
   rails.finish();
-  const mesh=facadeBatch(parts.map(p=>p.color),i=>parts[i].role);
+  const mesh=facadeBatch(parts.map(p=>p.color),i=>parts[i].role,
+    c=>c===0x454347?-3:c===shutter||c===0x35373b?-1:0);
   const matrix=new T.Matrix4();
   parts.forEach(({x,y,z,w,h,d,color,turn},i)=>{
     mesh.setMatrixAt(i,matrix.makeRotationY(turn).scale(new T.Vector3(w,h,d)).setPosition(x-2.2,y,z));
@@ -177,6 +179,11 @@ export function delibesFront(cells,streets,roads) {
   }));
   terrace.position.set(.03,5.02,81.95);
   mesh.add(terrace);
+  // El cierre de la terraza sobre Casa Elías deja ver la vivienda
+  // y nunca recibe una segunda decisión de encendido.
+  const enclosure=new T.Mesh(new T.BoxGeometry(16.88,2.67,.029),terrace.material);
+  enclosure.position.set(11.57-2.2,6.01,54.45);
+  mesh.add(enclosure);
   if(store){
     mesh.add(store);
     mesh.userData.marketDoor=store.userData.entrance;

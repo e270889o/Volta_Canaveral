@@ -4,7 +4,7 @@ import {grade} from './terrain.js';
 // Huecos de vidrio en metros desde el eje de entrada. Respetar pavés,
 // carteles, jambas, guías, zócalos y la persiana cerrada del mercado.
 function panes({name,kind,x,w}){
-  if(name==='Casa Elías')return [[-1.6,3.3,.25,2.73]];
+  if(name==='Casa Elías')return [[-1.6,1.09,.25,2.66],[1.19,3.3,1.03,2.73]];
   if(name==='Galerna')return [[-7.77,-1.94,.28,2.96],[-.94,1.15,.15,2.95],[2.31,6.54,.28,2.96]];
   if(name==='Nine Fitness')return [[-31.25,-5.84,.32,2.94,-.123],[-1.16,1.16,.19,2.86]];
   if(!kind){
@@ -79,7 +79,7 @@ export function shopGlass(scene,doors,furnish){
         const h=eye.position.y-grade(d.origin.x,d.origin.z);
         const slot=slots[i]??={rt:new T.WebGLRenderTarget(i?512:1024,i?256:512)};
         const tolerance=.004*distance;
-        if(slot.d!==d||Math.abs(u-slot.u)+Math.abs(v-slot.v)+Math.abs(h-slot.h)>tolerance){
+        if(slot.d!==d||slot.frame!==d.customerFrame||Math.abs(u-slot.u)+Math.abs(v-slot.v)+Math.abs(h-slot.h)>tolerance){
           d.room??=furnish(d);
           const n=v+.11,k=n/v;
           camera.position.set(u,h,v);
@@ -87,11 +87,11 @@ export function shopGlass(scene,doors,furnish){
           camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
           renderer.setRenderTarget(slot.rt);
           renderer.render(d.room.scene,camera);
-          Object.assign(slot,{d,u,v,h});
+          Object.assign(slot,{d,u,v,h,frame:d.customerFrame});
         }
         const mat=d.glass.material;
         mat.map=slot.rt.texture;
-        mat.opacity=(d.name==='redpiso'?.66:.9)*(1-T.MathUtils.smoothstep(distance,17,24));
+        mat.opacity=(d.name==='redpiso'?.66:d.name==='Casa Elías'?.42:.9)*(1-T.MathUtils.smoothstep(distance,17,24));
         d.glass.visible=true;
       }
     }finally{

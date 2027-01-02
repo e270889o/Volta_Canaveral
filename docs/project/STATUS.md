@@ -1,5 +1,21 @@
 # Estado de El Cañaveral
 
+P3-86 · [Excavación del vial](PILOT.md) integrada en el visor. La compilación incluye también la movilidad y las fachadas de P3-80 a P3-85. El archivo público no incluye fotografías de referencia. Se conserva el distrito con 1 327 bloques.
+
+P3-85 · [Catálogos de Escobar](REFERENCES.md) sincronizados con las 29 fichas ampliadas. La revisión privada enlaza cada toma con su comparación de P3-84. Sin cambios en los modelos ni publicación.
+
+P3-84 · Segunda revisión de [Escobar](REFERENCES.md) con los 29 originales. El bloque arena y el bicolor disponen de geometría propia en el paseo. También se revisaron las esquinas de Delibes e Imperio Argentina y los frentes al jardín. Se mantienen los 1 327 bloques, 2 076 volúmenes y 17 fichas parciales. Visor y comparativa locales, sin publicación.
+
+P3-83 · [Galería privada de Escobar](REFERENCES.md) con las 29 fotos del teléfono también en MappeoBarrio. Revisión local de Casa Elías y testero opuesto. Sin cambios en los recuentos del distrito ni publicación.
+
+P3-82 · [29 fotos del teléfono](REFERENCES.md). El distrito local tiene 1 327 bloques y 2 076 volúmenes, incluido uno estimado por ortofoto y fotografías. 1 310 genéricos, 17 parciales, ninguno con todas las caras acreditadas. Sin publicación.
+
+P3-81 · 20 tomas del teléfono cotejadas en seis bloques y [catálogo privado](REFERENCES.md). En el visor local, 1 311 bloques genéricos, 15 parciales y ninguno con todas las caras acreditadas. Sin publicación.
+
+P3-80 · Local sobre 5a4441f1. Primer giro hacia José Escobar y Saliente y clientes en los pasillos de cuatro negocios. [Alcance](MOVILIDAD.md). La versión pública corresponde a PUB-03.
+
+PUB-03 · Publicado 5a4441f1 en [Pages](https://volta-canaveral.pages.dev/). Incluye P3-76 a P3-79. Verificado el reloj y el aforo. Continúa P3-80 en local.
+
 P3-79 · 02/01/2027 · [Primer piloto de movilidad](MOVILIDAD.md) local. Sensor 11391 conectado, respaldo histórico y viajes en Delibes. Prueba física breve a 60 FPS. Alcance parcial M01–M05. Sin publicación.
 
 P3-78 · 02/01/2027 · [Movilidad](MOVILIDAD.md) investigada y planificada. Ocho puntos de medida en 500 m. Histórico verificado. Pendientes redes, agendas y conexión en directo. El visor sigue con los recorridos cortos de G-D1.

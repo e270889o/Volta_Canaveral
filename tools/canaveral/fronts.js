@@ -1,7 +1,9 @@
 // Keep the cadastral meshes for the height plan. In both 3D views imperio.js
 // replaces only these wings, leaving the neighbouring parcels untouched.
 function residentialPlot(w,e,n,s) {
-  return (n>99 && s<150 && ((w>-70 && e<-14) || (w>-113 && e<-93))) ||
+  // Los armarios junto a la rampa de Escobar se dibujan en escobar.js.
+  return (w>24 && e<27.7 && n>155 && s<163) ||
+    (n>99 && s<150 && ((w>-70 && e<-14) || (w>-113 && e<-93))) ||
     (n>165 && s<197 && w>-114 && e<30) ||
     (n>209 && s<239 && w>-114 && e<30);
 }
@@ -90,6 +92,7 @@ export function fronts() {
     [-32,27.5,-28.7,-1,delibesBrick,false,wallMaterial({color:0x99968b})],
     [-112,-45,53,86,graphite,true,base,base],market46,
     [-111,-51,-28,-1.5,white],[57,117,55,82,styles[0],true],
+    [10,29,101,149,sand],
     [136,196,-29,-1,white],[136,196,55,82,white],
     [213,279,-28,0,sand],[213,274,55,83,white],
     [292,353,-29,-1,white],[292,353,55,76,sand]
@@ -135,7 +138,12 @@ export function fronts() {
           });
         const court46=parcel===market46 &&
           [k,k+1].every(j=>(position.getZ(j)+53.374)*.825-(position.getX(j)+92.79)*.565>80.3);
-        if((parcel && width<2.5) || behindBays || front25 || lateral46 || court46) {
+        const escobar=[k,k+1].every(j=>{
+          const dx=position.getX(j)+92.79,dz=position.getZ(j)+53.374;
+          const u=dx*.825+dz*.565,v=dz*.825-dx*.565;
+          return u>57&&u<57.6&&v>55&&v<82.1;
+        });
+        if(escobar || (parcel && width<2.5) || behindBays || front25 || lateral46 || court46) {
           for(let j=k;j<k+6;j++) uv.setXY(j,0,position.getY(j)/height*top);
           continue;
         }

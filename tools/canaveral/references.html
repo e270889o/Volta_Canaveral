@@ -20,7 +20,7 @@ button{margin:4px 5px 0 0}button.active{background:#115e54;color:white}a{color:#
 <button id="prev">Anterior</button><button id="next">Siguiente</button> <span id="matches"></span>
 </div>
 <select id="list" aria-label="Fotografía"></select><p id="info"></p>
-<img alt="Vista previa del original" id="photo" hidden><a id="open" hidden>Abrir original</a>
+<img alt="Vista previa del original" id="photo" hidden><a id="open" hidden>Abrir original</a> <a id="comparison" hidden>Comparar con el modelo</a>
 <p id="note"></p><div id="options"></div></section>
 <section><canvas width="1000" height="1000" id="map"></canvas>
 <p>Norte arriba · Cámara en naranja · Parcela candidata en verde</p>
@@ -31,21 +31,25 @@ const el=id=>document.getElementById(id);
 const list=el('list'),c=el('map').getContext('2d');
 const located=photos.filter(p=>p.x!=null);
 el('count').textContent=photos.length+' registros · '+located.length+' dentro del piloto · '+new Set(located.flatMap(p=>p.candidates.map(v=>v.ref))).size+' parcelas candidatas';
-const first=p=>p.candidates?.find(v=>v.onRay)?.ref;
+const first=p=>p.review?.block.split('-')[0]||p.candidates?.find(v=>v.onRay)?.ref;
 const plot=el('plot'),pitch=el('pitch');
-if(photos.some(p=>p.sweep)){
+if(photos.some(p=>p.sweep||p.review)){
   el('filters').hidden=false;
   plot.add(new Option('Todas las tomas',''));
   plot.add(new Option('Cámaras dentro del piloto','local',true,true));
   for(const ref of [...new Set(located.map(first).filter(Boolean))].sort())plot.add(new Option(ref,ref));
-  for(const angle of new Set(photos.map(p=>p.pitch)))pitch.add(new Option(angle+'°',angle));
+  if(!photos.some(p=>p.sweep)){
+    pitch.parentElement.hidden=true;
+    plot.parentElement.firstChild.textContent='Parcela cotejada o candidata';
+  }
+  for(const angle of new Set(photos.map(p=>p.pitch).filter(Number.isFinite)))pitch.add(new Option(angle+'°',angle));
 }
 function filter(){
   const options=[];
   photos.forEach((p,i)=>{
     if(plot.value==='local'?p.x==null:plot.value && first(p)!==plot.value)return;
     if(pitch.value && p.pitch!==Number(pitch.value))return;
-    options.push(new Option(p.files[0]+' · '+p.status,i));
+    options.push(new Option(p.files[0]+' · '+(p.review?.face||p.status),i));
   });
   list.replaceChildren(...options);
   el('matches').textContent=options.length+' tomas';
@@ -68,7 +72,7 @@ function draw(p,candidate){
   c.lineWidth=.25;c.strokeStyle='#78998b';
   for(const [id,rings] of shapes){
     c.fillStyle=candidate?.ref===id?'#13786a':'#bdcfc5';
-    c.beginPath();rings.forEach(line);c.fill('evenodd');c.stroke();
+    c.beginPath();rings.forEach(ring=>{c.moveTo(...ring[0]);line(ring)});c.fill('evenodd');c.stroke();
   }
   for(const v of located){
     c.fillStyle='#546865';c.fillRect(v.x-1,v.z-1,2,2);
@@ -79,7 +83,7 @@ function draw(p,candidate){
     c.beginPath();line([[p.x,p.z],[p.x+120*Math.sin(a),p.z-120*Math.cos(a)]]);
     c.strokeStyle='#287acc';c.lineWidth=.55;c.stroke();
   }
-  if(candidate){
+  if(candidate?.point){
     c.beginPath();line([[p.x,p.z],candidate.point]);c.strokeStyle='#be501a';c.lineWidth=.8;c.stroke();
   }
   c.beginPath();c.arc(p.x,p.z,2.4,0,2*Math.PI);c.fillStyle='#ee681b';c.fill();
@@ -88,16 +92,28 @@ function show(){
   const p=list.selectedIndex<0?null:photos[Number(list.value)];
   el('options').replaceChildren();draw(p);
   list.hidden=!p;
+  const comparison=el('comparison');
+  comparison.hidden=!/^comparativa[0-9]+[.]html#v[0-9]+$/.test(p?.review?.comparison);
+  if(!comparison.hidden)comparison.href=p.review.comparison;
+  else comparison.removeAttribute('href');
   if(!p){el('photo').removeAttribute('src');el('open').hidden=true;el('info').textContent='';el('note').textContent='Sin fotografías para esta selección.';return}
-  el('info').textContent=[p.date,p.nearestRoad&&'Vía próxima · '+p.nearestRoad,p.heading!=null&&p.heading+'° '+p.north,p.pitch!=null&&'Inclinación '+p.pitch+'°',p.reason].filter(Boolean).join(' · ');
+  const r=p.review;
+  el('info').textContent=[p.date,r&&[r.subject,r.block,r.face,r.evidence].filter(Boolean).join(' · '),r?.alsoVisible?.length&&'También visible · '+r.alsoVisible.map((id,i)=>[r.alsoSubjects?.[i],id].filter(Boolean).join(' · ')).join(', '),p.nearestRoad&&'Vía próxima · '+p.nearestRoad,p.heading!=null&&p.heading+'° '+p.north,p.pitch!=null&&'Inclinación '+p.pitch+'°',p.reason].filter(Boolean).join(' · ');
   const img=el('photo');img.hidden=true;
   img.onload=()=>img.hidden=false;img.onerror=()=>img.hidden=true;
   el('open').hidden=!p.url;
-  if(p.url){img.src=p.url;el('open').href=p.url}
+  if(p.url){img.src=p.preview||p.url;el('open').href=p.url}
   el('note').textContent=p.x==null?p.status:'Hipótesis para revisar. La flecha ↗ indica que el rumbo geográfico cruza la parcela. Las distancias son aproximadas.';
-  for(const v of p.candidates||[]){
+  if(r)el('note').textContent='Parcela cotejada en verde. Las flechas muestran el rumbo EXIF, que puede apuntar a otra fachada.';
+  const ref=r?.block.split('-')[0];
+  const options=[...(p.candidates||[])];
+  if(ref){
+    const i=options.findIndex(v=>v.ref===ref);
+    options.unshift(i<0?{ref}:options.splice(i,1)[0]);
+  }
+  for(const v of options){
     const b=document.createElement('button');
-    b.textContent=(v.onRay?'↗ ':'')+v.ref+' · '+v.metres+' m'+(v.inside?' · cámara dentro':'');
+    b.textContent=(v.ref===ref?'✓ ':'')+(v.onRay?'↗ ':'')+v.ref+(v.metres==null?'':' · '+v.metres+' m')+(v.inside?' · cámara dentro':'');
     b.onclick=()=>{for(const t of el('options').children)t.className='';b.className='active';draw(p,v)};
     el('options').append(b);
   }

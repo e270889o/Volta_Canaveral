@@ -8,7 +8,7 @@ import {vehicleMix} from './ambience.js';
 
 function setup(){
   const c=Math.cos(.601),s=Math.sin(.601);
-  const local=[[-168,41,1],[20.59,41.56,1],[-131.75,11.99,-1],[20.71,12.14,-1],[63.89,12.1,-1]];
+  const local=[[-168,41,1],[-132,41.57,1],[20.59,41.56,1],[63.89,41.87,1],[-167.5,12.71,-1],[-131.75,11.99,-1],[20.71,12.14,-1],[63.89,12.1,-1]];
   return avenueFlow(local.map(([u,v,dir])=>[
     -92.79+c*u-s*v,-53.374+s*u+c*v,.601+(dir===1?0:Math.PI),15
   ]),{
@@ -45,8 +45,8 @@ test('el ciclo coordina dos sentidos, cruces libres y distancia entre coches',()
     }
     for(const a of cars)for(const b of cars){
       if(a===b||a.lane!==b.lane)continue;
-      const d=Math.abs(a.u-b.u);
-      assert.ok(d>6.5);
+      const d=Math.hypot(a.u-b.u,a.v-b.v);
+      assert.ok(d>(a.turn===b.turn?6.5:3.1));
     }
   }
   for(const p of walkers)assert.ok(p.distance>80);
@@ -161,4 +161,47 @@ test('la hora punta crea viajes independientes y conserva el flujo al cambiar de
   assert.deepEqual(cars,before);
   for(let t=1800050;t<=2100000;t+=50)step(t,.05,player);
   assert.equal(cars.length,0);
+});
+
+test('el coche gira a Escobar, cede al jugador y sale del tramo sin volver a Delibes',()=>{
+  const flow=setup();
+  flow.setRate(1402);
+  flow.schedule([{direction:0,from:5,until:73},{direction:0,from:41,until:108}]);
+  const player={u:37.2,v:88};
+  let car,stopped=false,turned=false,previous;
+  for(let t=50;t<=240000;t+=50){
+    flow.step(t,.05,player);
+    car??=flow.cars.find(c=>c.turn);
+    if(!car||!flow.cars.includes(car))continue;
+    if(previous)assert.ok(Math.hypot(previous.u-car.u,previous.v-car.v)<.5);
+    previous={u:car.u,v:car.v};
+    if(car.angle>0&&car.angle<Math.PI/2)turned=true;
+    for(const bus of flow.buses){
+      if(Math.abs(car.v-bus.v)<3)assert.ok(Math.abs(car.u-bus.u)>=9.9);
+    }
+    if(car.v>83&&car.speed===0&&!stopped){
+      assert.ok(Math.abs(car.v-84.2)<.01);
+      stopped=true;
+      player.u+=8;
+    }
+  }
+  assert.ok(turned&&stopped&&previous.v>340);
+  assert.ok(!flow.cars.includes(car));
+});
+
+test('dos clientes cruzan la puerta, se detienen en el pasillo y vuelven a salir',()=>{
+  const flow=setup();
+  const player={u:17.2,v:24.5};
+  const starts=new Set(),ends=new Set();
+  for(let t=50;t<300000;t+=50){
+    flow.step(t,.05,player);
+    for(const p of flow.walkers){
+      if(!p.visit)continue;
+      const {x,z,depth,stop}=p.visit;
+      assert.ok(Math.abs(x)<.5&&z>=-depth&&z<=0);
+      if(z===-depth&&!p.striding)starts.add(stop.name);
+      if(starts.has(stop.name)&&z>-.5&&p.wait<1)ends.add(stop.name);
+    }
+  }
+  for(const name of ['Casa Elías','Ferrokey','Farmacia','Loterías'])assert.ok(ends.has(name));
 });

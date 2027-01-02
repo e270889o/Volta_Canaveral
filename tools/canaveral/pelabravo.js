@@ -5,8 +5,7 @@ import { joinery } from './m31.js';
 // Bloque 3. Las partes de Catastro y las fotos se recogen en DELIBES46.md.
 export function pelabravo46(box){
   const {white,frame,dark,glass,black,metal,side,windowAt,bay}=joinery(box);
-  // Los dos pares de miradores no tienen el mismo intereje. Solo el del
-  // pasaje tiene carpintería terminada en las fotos 002, 003 y 007.
+  // Los dos pares de miradores no tienen el mismo intereje.
   for(const s of [-1,1]){
     const west=s<0;
     const wall=side(s,west?-31.77:27.44);
@@ -15,7 +14,15 @@ export function pelabravo46(box){
     const center=(bays[0]+bays[1])/2;
     const sill=4.88;
     wall(center,10.94,.014,13.61,12.95,.075,white);
-    for(const axis of bays)bay(projecting,axis,sill,4,west&&axis===bays[0]?1:-1);
+    for(const axis of bays){
+      bay(projecting,axis,sill,4,west?(axis===bays[0]?1:-1):3);
+      if(!west){
+        for(const sign of [-1,1])projecting(axis+1.414*sign,sill+6.06,.165,.079,12.12,.117,black);
+        for(let i=1;i<=3;i++)projecting(axis,sill+3.03*i,.12,3.1,.155,.61,black);
+        projecting(axis,sill+10.62,.205,2.67,2.11,.061,0x35373b);
+        projecting(axis,sill+12.02,.18,3.18,.108,.83,frame);
+      }
+    }
     for(const v of [center-1.11,center+1.11]){
       for(let i=0;i<4;i++){
         const y=sill+3.03*(i+.5);
@@ -37,12 +44,47 @@ export function pelabravo46(box){
         if(west&&i===2)wall(v,y+.83,.38,1.71,.075,.73,frame);
       }
     }
-    // La coronación acristalada se ve en 002. Escobar conserva solo la
-    // losa de la obra, sin atribuir el mismo cerramiento al otro extremo.
-    if(west){
-      wall(center,17.92,.025,11.02,.92,.07,0x899496);
-      wall(center,18.42,.037,11.12,.068,.084,frame);
-      for(let i=-3;i<=3;i++)wall(center+i*1.82,17.93,.043,.05,1,.09,frame);
+    // Peto acristalado del pasaje y de Escobar, sin emisión.
+    wall(center,17.92,west?.025:.91,11.02,.92,.07,0x899496);
+    wall(center,18.42,west?.037:.93,11.12,.068,.084,frame);
+    for(let i=-3;i<=3;i++)wall(center+i*1.82,17.93,west?.043:.95,.05,1,.09,frame);
+    if(!west){
+      // Pérgola de cubierta detrás del antepecho, lado del portal.
+      for(const v of [70.04,73.64]){
+        projecting(v,18.68,.29,.075,1.9,.075,black);
+        projecting(v,19.64,-.91,.075,.09,2.39,black);
+      }
+      projecting(71.84,19.64,.29,3.68,.083,.086,black);
+      // Ático gris retirado detrás del peto y bajo el remate de las dos torres.
+      projecting(center,19.09,.04,11.02,3.21,.13,dark);
+      projecting(66.3,19.21,.14,3.64,1.16,.11,black);
+      projecting(66.3,19.21,.22,3.48,1.02,.04,glass,'window');
+      for(const z of [65.15,66.3,67.45])projecting(z,19.21,.26,.065,1.06,.08,frame);
+      projecting(center,20.72,.05,11.16,.09,.3,metal);
+      // El bajo queda por delante del saliente de la huella catastral.
+      const portal=side(s,28.19);
+      portal(67.99,2,.17,3.7,4.6,.38,white);
+      portal(72.04,1.81,.062,4.32,3.84,.14,black);
+      portal(72.04,1.72,.15,3.38,3.54,.1,0x34373a);
+      portal(72.04,1.68,.22,.059,3.4,.084,frame);
+      portal(71.82,1.43,.34,.047,.74,.15,metal);
+      for(let j=0;j<3;j++)for(let k=0;k<8;k++)
+        portal(70.37+k*.443,3.18+j*.203,.449,.294,.103,.057,frame);
+      portal(68.74,1.33,.4,1.7,1.46,.11,black);
+      portal(68.74,1.33,.47,1.51,1.28,.05,0x485054);
+      for(const v of [68.32,68.74,69.16])portal(v,1.33,.53,.04,1.32,.08,black);
+      portal(69.95,1.42,.59,.19,.57,.13,metal);
+      portal(69.95,1.58,.67,.14,.14,.045,black);
+      // IMG_4441–4442. Pórtico abierto entre el acceso y el patio.
+      for(const v of [69.87,74.18,78.86])portal(v,2.06,.19,.52,4.46,.64,white);
+      portal(72.62,4.21,-.12,12.92,1.19,1.28,white);
+      portal(76.52,.48,.41,4.67,1.23,.52,white);
+      portal(76.49,2.13,-.07,4.14,3.48,.21,black);
+      for(const v of [75.12,76.49,77.86])portal(v,2.11,.063,1.27,2.83,.061,0x484d4e);
+      portal(76.49,1.39,-.32,4.14,.91,.77,0x465138);
+      for(let j=0;j<=26;j++)portal(74.38+j*.164,1.84,.37,.044,1.54,.08,frame);
+      for(const y of [1.13,2.59])portal(76.53,y,.38,4.41,.062,.095,black);
+      continue;
     }
     wall(center,2.07,.085,13.52,4.78,.24,0x3c3b3d);
     for(const axis of bays)projecting(axis,2.04,.037,2.86,4.85,.13,0x32343a);
@@ -169,21 +211,54 @@ export function pelabravoImperio(box){
       face(x,20.55,-.13,w,.07,.085,frame);
     }
   }
-  // 017, 021, 026 y la obra de Escobar. Cada paño intermedio tiene
+  // 017, 021, 026 y el testero terminado de Escobar. Cada paño intermedio tiene
   // su propia reja y lamas. No iluminar la franja entre dos viviendas.
   for(const s of [-1,1]){
     const west=s<0,plane=west?-31.79:27.42;
     const wall=side(s,plane),projecting=side(s,plane+s*.75);
     const bays=west?[177.48,185.08]:[177.69,184.89];
     const center=(bays[0]+bays[1])/2;
-    for(const axis of bays)bay(projecting,axis,foot,4,west&&axis>center?1:-1);
+    for(const axis of bays)bay(projecting,axis,foot,4,axis>center?1:west?-1:3);
+    if(!west){
+      // IMG_4455. Los vuelos entre plantas no son continuos de torre a torre.
+      for(const a of bays){
+        for(let j=1;j<=4;j++)projecting(a,foot+step*j,.11,3.15,.153,.74,black);
+        for(const k of [-1,1])projecting(a+k*1.41,foot+step*2,.17,.072,step*4,.09,black);
+      }
+      for(const [a,i,drop] of [[177.69,2,.86],[184.89,0,.4],[184.89,3,.18]])
+        projecting(a,foot+step*(i+.5)+1.03-drop/2,.196,2.62,drop,.051,0x35373b);
+      for(const a of [178.53,183.93]){
+        wall(a,1.93,-1.07,4.72,3.87,.14,black);
+        for(let j=-1;j<=1;j++)wall(a+j*1.49,2.01,-.96,1.41,3.42,.09,0x41474b);
+        wall(a,2.82,-.86,4.61,.086,.16,black);
+        wall(a,4.03,-.52,4.88,.18,1.47,white);
+      }
+    }
     screens(wall,center,level);
     for(const v of [172.02,190.51]){
-      const n=west?6:5,top=foot+n*step+.32;
-      wall(v,top/2,-1.62,4.76,top,3.24,white);
-      wall(v,top/2,.037,1.54,top-.9,.078,0x53545b);
-      for(let i=0;i<n;i++)windowAt(wall,v,level(i),1.36,[.25,1.26,.68,.36,1.26,.09][i]);
+      const top=foot+6*step+.32,base=west?0:foot;
+      wall(v,(top+base)/2,-1.62,4.76,top-base,3.24,white);
+      wall(v,(top+base)/2,.037,1.54,top-base-.9,.078,0x53545b);
+      const drops=west?[.25,1.26,.68,.36,1.26,.09]:
+        v<center?[1.26,1.26,1.26,.95,1.26,.54]:[.48,1.26,1.26,.65,.25,.57];
+      drops.forEach((drop,i)=>windowAt(wall,v,level(i),1.36,drop));
       wall(v,top,-1.62,4.88,.09,3.38,metal);
+    }
+    if(!west){
+      // El ático se retira, con un ventanal corrido y una pérgola lateral.
+      const attic=side(1,21.95);
+      attic(178.47,22.94,.04,5.08,1.45,.17,black);
+      attic(178.47,22.94,.16,4.91,1.28,.06,glass,'room');
+      for(let j=-2;j<=2;j++)attic(178.47+j*.82,22.94,.23,.066,1.32,.08,frame);
+      for(const v of [183,186.21]){
+        wall(v,17.86,-.42,.09,2.52,.11,frame);
+        wall(v,19.1,-2.91,.09,.11,5.12,frame);
+      }
+      wall(184.61,19.1,-.42,3.34,.12,.12,frame);
+      for(const v of [171.9,190.45]){
+        wall(v,2.2,-1.32,4.51,3.83,.16,black);
+        for(let j=-1;j<=1;j++)wall(v+j*1.41,2.22,-1.2,1.32,3.45,.061,0x45494b);
+      }
     }
     wall(center,17.04,-.085,12.38,.95,.092,0x899496);
     wall(center,17.56,-.085,12.46,.065,.09,frame);
@@ -257,6 +332,10 @@ export function pelabravoImperio(box){
   const escobar=side(1,28.22);
   for(let i=-6;i<=6;i++){
     escobar(181.3+i*1.97,.59,0,1.97,1.32,.24,white);
-    escobar(181.3+i*1.97,1.85,0,1.9,1.27,.1,frame);
+    const v=181.3+i*1.97;
+    escobar(v,1.85,0,.064,1.32,.085,frame);
+    for(const y of [1.24,2.5])escobar(v,y,0,1.97,.055,.074,frame);
+    for(let j=1;j<=5;j++)escobar(v,1.24+j*.21,0,1.97,.017,.024,black);
+    for(let j=-4;j<=4;j++)if(j)escobar(v+j*.214,1.85,0,.021,1.27,.034,black);
   }
 }

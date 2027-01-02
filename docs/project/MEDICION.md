@@ -1,5 +1,20 @@
 # R01 · Delibes 25 y pasaje
 
+## P3-80 · 02/01/2027 · Pruebas locales posteriores a PUB-03
+
+Chrome Android 13 en la AYN Thor por USB, Alto fijo, lienzo de 1666 × 778. Cuatro intervalos de 12 segundos con 3 de estabilización cada uno. Demanda histórica de 1 402 veh/h, 18/11/2026 a las 18 h. Medición temporal con work/thor80.mjs, cerrada tras la prueba.
+
+| Destino | FPS | p95 |
+|---|---:|---:|
+| Portal | 60,05 | 16,7 ms |
+| Tráfico | 60,06 | 16,8 ms |
+| Casa Elías | 60,07 | 16,8 ms |
+| Giro de Escobar | 60,06 | 16,8 ms |
+
+Cero intervalos de requestAnimationFrame mayores de 25 ms. No son mediciones de GPU ni una prueba térmica larga. En Chrome de escritorio, capturas de la curva y de los dos clientes durante sus visitas a los cuatro locales desde el escaparate y desde el interior, forzando tiempos de simulación con herramientas de diagnóstico en work. Las cuatro posiciones de parada quedan libres de colisión con los muebles.
+
+Desde la raíz, `node --test tools/canaveral/flow.test.js` comprueba la continuidad del giro, la espera ante el jugador, distancia con el bus y las estancias de los dos clientes. Prueba exploratoria local en work/stress80.mjs, 30 min simulados con salidas de prueba de autobús cada 36 s. Con 1 402 veh/h de referencia se observaron 1 394,4 veh/h en u = 0 durante los últimos 25 minutos. La muestra de demanda de 2 000 alcanzó el límite de 64 coches y 1 519,2 veh/h. Estos ensayos no validan los porcentajes de giro reales.
+
 ## P3-79 · 02/01/2027 · Movilidad y sensor
 
 Chrome de escritorio recibió HTTP 200 y mostró 640 veh/h con sello de las 12 h 50. Al fijar 18/11/2026 a las 03 h y a las 18 h cambió a 31 y 1 402 veh/h. Al pulsar Ahora recuperó la lectura. Comprobada también la ruta histórica sin DNS. En la Thor por USB, Android 13, Chrome y Alto a 1666 × 778, se midieron tres ventanas de 12 s tras 3 s de estabilización cada una.

@@ -30,6 +30,7 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { unpack,packOf } from '../../src/data.js';
 import { Streets } from '../../src/streets.js';
+import {excavation,gate} from './excavation.js';
 import {shopVisits} from './shop-visit.js';
 import { archive, doorway } from './room.js';
 import { fronts, shops25 } from './fronts.js';
@@ -260,13 +261,32 @@ for (const [index,raw] of area.cells.entries()) {
     mesh.userData.height = h[i];
     mesh.userData.plot = plot[i];
     mesh.userData.blockAt=()=>b;
-    switchFronts.push(dress(mesh,plot[i],ring.of(offsets[i])));
+    switchFronts.push(b.escobarHousing?street=>{mesh.visible=!street;}:dress(mesh,plot[i],ring.of(offsets[i])));
     settleBlock(mesh);
     blocks.add(mesh);
   }
   batch.finish();
 }
 
+// El bloque fotografiado aún no tiene piezas en las celdas de Catastro.
+// En el plano se extruye con patio. En la calle se utiliza el lote de imperio.js.
+document.querySelector('#blockCount').textContent=area.blocks.length;
+document.querySelector('#volumeCount').textContent=area.ids.length;
+for(const gid of area.surveyGids){
+  const b=area.blocks[area.ids[gid]];
+  const points=ring=>ring.map(([x,z])=>new T.Vector2(x,-z));
+  const shape=new T.Shape(points(b.outline));
+  shape.holes.push(new T.Path(points(b.court).reverse()));
+  heights.add(shape,b.height,0);
+  b.outline.forEach(([x,z],i)=>streets.wall(x,z,...b.outline[(i+1)%b.outline.length]));
+  const geometry=new T.ExtrudeGeometry(shape,{depth:b.height,bevelEnabled:false}).rotateX(-Math.PI/2);
+  const mesh=new T.Mesh(geometry,materials[2]);
+  mesh.userData.height=b.height;
+  mesh.userData.blockAt=()=>b;
+  settleBlock(mesh);
+  blocks.add(mesh);
+  switchFronts.push(street=>{mesh.visible=!street;});
+}
 roads.add(tactile(tactileSides));
 const traffic=signals(crossings.values(),streets);
 bench?.mark('leafStart');
@@ -316,6 +336,7 @@ bench?.mark('roads');
 roads.updateMatrixWorld(true);
 roads.traverse(obj=>{if(obj.isInstancedMesh)settleObjects(obj);});
 const walkHeight=(x,z)=>grade(x,z)+pathHeight.height(x,z);
+const dig=excavation(scene,marketFront,walkHeight);
 // Keep the master transforms and palette, omit tiny trim, animated props
 // and street shaders. The site crane already lives in the cadastral layer.
 const overview=new T.Group();
@@ -411,13 +432,14 @@ const pin = document.querySelector('#pin');
 const locationDot=document.querySelector('#location');
 const go=document.querySelector('#go');
 function jump(point,angle){
+  dig.reset();
   visits.reset();
   inside=false;
   started=true;
   eye.position.copy(point);
   eye.position.y=1.65+walkHeight(point.x,point.z);
   yaw=angle;
-  pitch=.145;
+  pitch=point===dig.entry ? .035 : .145;
   document.querySelector('#solar').open=false;
   walkMode(true);
 }
@@ -456,9 +478,11 @@ function sidewalk(name,front,u,v,side,angle){
   }
 }
 if(marketDoor)sidewalk('Casa Elías',avenueFront,marketDoor.x,marketDoor.z,-1,Math.PI+.601);
-destination('Tráfico · Miguel Delibes',avenueFront.localToWorld(new T.Vector3(20.7,0,21)),.601+1.02);
+destination('Tráfico · Miguel Delibes',avenueFront.localToWorld(new T.Vector3(17.2,0,24.5)),.601+1.02);
+if(__TRAFFIC__)destination('Giro · José Escobar',avenueFront.localToWorld(new T.Vector3(29,0,53)),.601+.72);
 if(__TRAFFIC__)destination('Portal · Ruta de compras',avenueFront.localToWorld(new T.Vector3(-12.2,0,51.25)),.601-2.21);
 if(__TRAFFIC__)destination('Peatones · Casa Elías',avenueFront.localToWorld(new T.Vector3(19.2,0,48.2)),Math.PI+.601-.87);
+destination('Restos arqueológicos · Mamut',dig.entry,gate.turn);
 sidewalk('Pasaje · Delibes',avenueFront,-41.5,54,-1,Math.PI+.601);
 sidewalk('Edificio en obras',avenueFront,91,0,1,.601);
 sidewalk('Alto del Esparragal',avenueFront,-112,54,-1,Math.PI+.601);
@@ -566,6 +590,7 @@ function interact() {
 }
 prompt.onclick = interact;
 function locationLabel(p,s,c,passage){
+  if(dig.active)return dig.label;
   if(visits.active)return visits.active.name+' · Interior recreado';
   if(inside)return 'Archivo ficticio · '+(found?'Secreto descubierto: la estrella del barrio':'Busca una luz entre los libros');
   const name=passage?'Pasaje Delibes – Imperio Argentina':streets.where(p.x,p.z,s,-c).street||'El Cañaveral';
@@ -605,6 +630,7 @@ function walkMode(on,plan=false,relief=false) {
   opening = hinge.rotation.y = 0;
   door.visible=false;
   visits.project(renderer,null);
+  if(!on)dig.project(renderer,null);
   for(const surface of roads.children){
     const layer=surface.userData.layer;
     if(layer)surface.material=(on?groundMaterials:mapSurfaces).get(layer);
@@ -713,10 +739,10 @@ function step(now) {
     p.z = T.MathUtils.clamp(p.z,-3.95,4.25);
     room.star.rotation.y = now*.002;
   } else {
-    const visiting=!bench&&visits.move(p,oldX,oldZ,dt);
+    const visiting=!bench&&(dig.move(p,oldX,oldZ)||visits.move(p,oldX,oldZ,dt));
     if(!bench?.height&&!visiting)streets.resolve(p,.35);
     if(!contains(area.edge,p.x,p.z)){p.x=oldX;p.z=oldZ;}
-    if(movement)traffic.update(movement.move(p,oldX,oldZ,dt,bench?.trafficTime));
+    if(movement)traffic.update(movement.move(p,oldX,oldZ,dt,bench?.trafficTime,dig.active||!!visits.active));
     // Umbral aproximado de 1,7 píxeles para un saliente de 34 cm.
     const focal=canvas.height/(2*Math.tan(eye.fov*Math.PI/360));
     const reach=__HORIZON__?T.MathUtils.clamp(focal*.2,50,profiles[graphics.index].far):80;
@@ -733,7 +759,7 @@ function step(now) {
   }
   const u=(p.x+92.79)*.825+(p.z+53.374)*.565,v=(p.z+53.374)*.825-(p.x+92.79)*.565;
   const passage=Math.abs(u+41.5)<5.5 && v>55 && v<194;
-  conditions?.sound(!inside&&!visits.active,passage,movement,u,v,yaw);
+  conditions?.sound(!inside&&!dig.active&&!visits.active,passage,movement,u,v,yaw);
   const location=locationLabel(p,s,c,passage);
   if(street.textContent!==location)street.textContent=location;
   const label=action(),hidden=!label;
@@ -747,10 +773,20 @@ function step(now) {
   if(inside){film.reset();renderer.render(room.scene,eye);}
   else {
     conditions?.frame(now,dt,eye,canvas,graphics.index);
-    visits.project(renderer,visits.active?null:eye,graphics.index);
-    if(bench?.still)film.reset();
-    film.draw(scene,eye,graphics.index);
-    if(visits.active)visits.draw(renderer,eye,yaw,pitch);
+    if(movement)visits.customers(movement.walkers,people,now,dt);
+    visits.project(renderer,visits.active||dig.active?null:eye,graphics.index);
+    dig.project(renderer,eye,now);
+    // Al mirar hacia el fondo de la excavación el portal queda a la espalda.
+    // Evitar enviar todo el barrio a la GPU si la salida no entra en el campo.
+    if(dig.active&&dig.covered(yaw,pitch,eye)){
+      film.reset();
+      renderer.clear();
+    }else{
+      if(bench?.still)film.reset();
+      film.draw(scene,eye,graphics.index);
+    }
+    if(dig.active)dig.draw(renderer,eye,yaw,pitch,now);
+    else if(visits.active)visits.draw(renderer,eye,yaw,pitch);
   }
   inspect.frame(inside?room.scene:scene,eye,renderer.clippingPlanes,inside?'Archivo':'Paseo',profiles[graphics.index].name);
   if(bench)return bench.finish(eye.position,()=>reset(false,true),()=>{frame=requestAnimationFrame(step);},houses.stats);
@@ -864,6 +900,7 @@ function updateMapCamera(){
 controls.addEventListener('change',draw);
 reliefButton.onclick=()=>reset(false,study,!study);
 document.querySelector('#start').onclick = () => {
+  dig.reset();
   visits.reset();
   started = inside = false;
   reset(false,true);
@@ -958,7 +995,8 @@ if(firstWalk||__PREWARM__){
 }
 if(!firstWalk)reset(false,true);
 preparing=false;
-if(!firstWalk){
+if(!bench&&location.hash==='#mamut')jump(dig.entry,gate.turn);
+else if(!firstWalk){
   draw();
   bench?.mark('initialMap');
   if(bench?.fromMap)requestAnimationFrame(()=>{

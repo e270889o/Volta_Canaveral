@@ -8,7 +8,8 @@ export const jardinesEscobar=box=>jardines(box,true);
 
 function jardines(box,east){
   const shift=east?78.77:0;
-  const brick=east?0xc59870:0xbe906a, clay=east?0xb67e54:0xac774f;
+  // Desde el cruce se distinguen el ladrillo tostado y el peto oscuro del ático.
+  const brick=east?0xb88d68:0xbe906a, clay=east?0xa47655:0xac774f;
   const edge=0x32353a, dark=0x1e2025, trim=0x383b42, pale=0xe6dfcd;
   const grey=0x697077, shade=0x43464a;
   const y0=east?6.24:6.37, step=3.08;
@@ -57,6 +58,18 @@ function jardines(box,east){
   volume(first,last,forward,223.31,slab,roof(6)+.36);
   volume(last,-51.39,212.53,223.31,slab,roof(5));
   volume(last,-56.87,212.53,223.31,roof(5),roof(6));
+  if(east){
+    // IMG_4457–4458. Remate de ladrillo, albardilla y chimenea en el cruce.
+    const top=roof(5);
+    put(-55.14,top+1.81,214.16,.83,3.62,.86,clay);
+    put(-55.14,top+3.66,214.16,.94,.13,.98,edge);
+    for(let i=0;i<3;i++)put(-55.14,top+3.13+i*.16,214.16,.89,.059,.92,edge);
+    put(-51.45,top+.95,217.94,.27,.078,10.75,edge);
+    right(-54.13,roof(5)+.46,-.12,5.48,.92,.24,brick);
+    right(-54.13,roof(5)+.95,-.12,5.54,.065,.31,edge);
+    right(-54.13,roof(5)+1.29,-.16,5.42,.61,.07,shade);
+    for(const x of [-56.8,-54.13,-51.46])right(x,roof(5)+1.3,-.08,.06,.7,.08,edge);
+  }
   // Fondo del patio, con el escalón en el extremo opuesto.
   const rearFloors=east?5:4;
   volume(-110.6,-91.9,225.57,236.52,slab,roof(rearFloors));
@@ -86,6 +99,15 @@ function jardines(box,east){
     const end=side(s,x),slot=side(s,x-1.15*s);
     const upper=side(s,s<0?-105.22:-56.87);
     const frontRows=s<0?4:5,rearRows=s<0?rearFloors:4;
+    if(east&&s>0){
+      // Testero más claro que la banda larga de Imperio. Junta de ladrillo entre alas.
+      for(const [v,rows] of [[217.92,frontRows],[230.45,rearRows]]){
+        const top=roof(rows);
+        end(v,(slab+top)/2,-.057,10.36,top-slab,.16,0xd4b394);
+      }
+      end(224.22,10.24,-.1,.84,20.61,.39,clay);
+      end(224.22,20.55,-.09,.92,.11,.45,edge);
+    }
     for(let i=0;i<frontRows;i++)even(end,i,s<0?213.93:213.36,223.02,4,8);
     for(let i=0;i<rearRows;i++)even(end,i,225.91,s<0?235.67:235.02,4,4);
     for(let i=0;i<5;i++)even(slot,i,223.57,225.3,1,6);
@@ -256,7 +278,12 @@ function jardines(box,east){
     bars(-80.97,-63.28);
     bars(-63.28,-62.12,true);
   }
-  if(east)pier(-56.99,-51.39);
+  if(east){
+    pier(-56.99,-51.39);
+    // El remate ciego del zócalo queda bajo el vuelo de la primera banda.
+    gate(-54.19,3.83,.07,5.58,.22,.29,edge);
+    for(const u of [-56.24,-52.04])gate(u,3.54,.18,.27,.15,.21,pale);
+  }
   else pier(-62.12,-51.39);
   if(!east)for(const [u,w] of [[-61.11,1.16],[-59.74,1.04],[-58.33,1.16],[-56.75,1.31],[-53.29,.88]])vent(u,w,1.77);
   // Dintel sobre el cerramiento, con un hueco horizontal de ventilación.

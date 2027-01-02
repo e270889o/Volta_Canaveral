@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { sandBlock, twoTone } from './escobar-housing.js';
+import { escobarCorner } from './escobar-corner.js';
 import { delibes25 } from './delibes25.js';
 import { jardinesAlto, jardinesEscobar } from './jardines.js';
 import { fuentes } from './fuentes.js';
@@ -83,7 +85,10 @@ function checkOutward(generate,cx,cz){
   return faces.size;
 }
 
-test('Delibes 25, Pelabravo, Fuentes y Jardines conservan un cristal por hueco orientado al exterior',()=>{
+test('Delibes 25, Pelabravo, Fuentes, Jardines y Escobar conservan un cristal por hueco orientado al exterior',()=>{
+  assert.equal(checkOutward(sandBlock,19.85,125),4);
+  assert.equal(checkOutward(twoTone,65,125),4);
+  assert.equal(checkOutward(escobarCorner,87.35,181.5),4);
   assert.equal(checkOutward(delibes25,-2,-14),4);
   // El alzado de avenida del 46 se genera aparte en delibes.js.
   assert.equal(checkOutward(pelabravo46,-2.17,68),3);
@@ -93,7 +98,7 @@ test('Delibes 25, Pelabravo, Fuentes y Jardines conservan un cristal por hueco o
   assert.equal(checkOutward(pelabravoImperio,-2.18,181.31),4);
 });
 
-test('el LOD del 25 conserva el rol y el centro que decide la luz al compactar',t=>{
+test('el LOD de Delibes 25 y Escobar conserva el rol y el centro que decide la luz al compactar',t=>{
   const select={value:'3',blur(){}};
   for(const [key,value] of Object.entries({
     document:{querySelector:id=>id==='#quality'?select:{},addEventListener(){}},
@@ -105,10 +110,11 @@ test('el LOD del 25 conserva el rol y el centro que decide la luz al compactar',
     t.after(()=>saved?Object.defineProperty(globalThis,key,saved):delete globalThis[key]);
   }
   const parts=[];
-  delibes25((...p)=>parts.push(p));
+  for(const generate of [delibes25,sandBlock,twoTone,escobarCorner])generate((...p)=>parts.push(p));
   const mesh=facadeBatch(parts.map(p=>p[6]),i=>parts[i][7]);
   const m=new T.Matrix4();
-  parts.forEach(([x,y,z,w,h,d],i)=>mesh.setMatrixAt(i,m.makeScale(w,h,d).setPosition(x,y,z)));
+  parts.forEach(([x,y,z,w,h,d,,,turn=0],i)=>mesh.setMatrixAt(i,
+    m.makeRotationY(turn).scale(new T.Vector3(w,h,d)).setPosition(x,y,z)));
   const pane=mesh.geometry.getAttribute('pane');
   const roles=pane.array.slice();
   const graphics=quality(mesh,{getPixelRatio:()=>1},()=>{});
@@ -117,8 +123,8 @@ test('el LOD del 25 conserva el rol y el centro que decide la luz al compactar',
   for(const profile of ['3','0','1','2','3']){
     select.value=profile;
     select.onchange();
-    for(const z of [4,65,90,225,4]){
-      graphics.update(now+=16,new T.Vector3(6,1.65,z));
+    for(const [x,z] of [[6,4],[6,65],[6,90],[36,109],[50,132],[41,174],[6,225],[6,4]]){
+      graphics.update(now+=16,new T.Vector3(x,1.65,z));
       const active=new Set();
       for(let i=0;i<mesh.count;i++){
         const source=mesh.userData.sourceIndices[i];

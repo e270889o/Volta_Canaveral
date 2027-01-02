@@ -1,5 +1,33 @@
 # Plan de desarrollo
 
+## P3-86 · Restos arqueológicos
+
+Integrados el portón, el descenso, las antorchas y la cámara del mamut. Validado el recorrido local de ida y vuelta. Publicación conjunta de El Cañaveral con los avances de Escobar y movilidad y comprobación del [acceso directo](PILOT.md).
+
+## P3-85 · Documentación de las tomas de Escobar
+
+Completadas y verificadas las [29 fichas](REFERENCES.md) en ambos catálogos privados. Hay 21 vistas con edificios secundarios identificados y 29 enlaces a la comparativa P3-84.
+
+## P3-84 · Revisión de alzados de Escobar
+
+Completada la segunda revisión de las [29 tomas](REFERENCES.md) entre Casa Elías e Imperio Argentina. Dos bloques con geometría independiente, ajustes a los extremos y al jardín. Se compararon 42 encuadres con P3-83 y se revisaron 21 de noche. Quedan provisionales las caras sin vistas directas.
+
+## P3-83 · Galería de Escobar y Casa Elías
+
+[Serie del teléfono catalogada](REFERENCES.md) en MappeoBarrio y esquina revisada en el paseo. Pendientes las medidas del local y una vista interior.
+
+## P3-82 · Continuación de Escobar
+
+[Nueve fotos incorporadas](REFERENCES.md), bloque nuevo con patio, lateral de Pelabravo y esquinas contrastadas en el visor. Faltan las vistas ocultas del bloque nuevo y las medidas del acceso rodado.
+
+## P3-81 · Recorrido fotográfico
+
+20 tomas catalogadas y seis bloques ajustados en Delibes, José Escobar e Imperio Argentina. Pendientes los interiores y las caras ocultas. [Cotejo](REFERENCES.md).
+
+## P3-80 · M02 y M03
+
+Base P3-79 publicada en PUB-03. Probados en local los cruces del eje de Delibes, el giro hacia José Escobar y las visitas en cuatro comercios. Pendientes validación de prioridades, red de giros y agendas variables.
+
 ## P3-79 · 02/01/2027 · Primer tramo operativo
 
 [Delibes](MOVILIDAD.md) ya admite aforo municipal e histórico, tráfico de paso sin retorno modular y dos rutas de compras. Avance parcial en M01–M05. Próximos hitos por orden, validar sentidos y accesos, ampliar el grafo con giros y portales, diversificar las agendas y conectar EMT, contrastar varios puntos sin duplicar flujos y medir la serie larga en Thor.

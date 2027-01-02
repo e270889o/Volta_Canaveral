@@ -79,10 +79,16 @@ test('el estado fotográfico exige evidencia de todas las caras',()=>{
 });
 
 test('cada pieza pertenece a un bloque y las revisiones sobreviven a la regeneración',async()=>{
-  const {blocks,ids,edge}=await district(JSON.parse(readFileSync(new URL('./data/district.json',import.meta.url))));
+  const {blocks,ids,edge,surveyGids}=await district(JSON.parse(readFileSync(new URL('./data/district.json',import.meta.url))));
   assert.equal(new Set(blocks.map(b=>b.id)).size,blocks.length);
   assert.equal(new Set(ids).size,blocks.length);
   assert.ok(ids.every(id=>blocks[id]));
+  for(const gid of surveyGids){
+    const block=blocks[ids[gid]];
+    assert.ok(block.pilot&&block.surveyFaces);
+    assert.ok(block.court.every(([x,z])=>contains(block.outline,x,z)));
+    assert.ok(ids.indexOf(ids[gid])===gid,'una huella manual no debe duplicar una pieza de Catastro');
+  }
   assert.ok(blocks.every(b=>b.outline.length>=3&&Number.isFinite(b.y)));
   assert.ok(contains(edge,0,0));
   assert.ok(!contains(edge,10000,10000));

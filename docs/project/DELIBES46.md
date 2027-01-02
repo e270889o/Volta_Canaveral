@@ -1,5 +1,19 @@
 # Delibes 46 · 2331204VK5723A-452277-4472958
 
+## P3-84 · Cierre de terraza y portal
+
+Las tomas 4432–4435 confirman la carpintería continua sobre el comercio. Se añadieron carriles, montantes, marquesina y un paño transparente independiente de la luz de vivienda. Se revisó el símbolo del panel ciego. Las tomas 4441–4442 guían el acceso con pilares y verja. El hueco comercial y su entrada interactiva conservan su ubicación. [Comparación local](REFERENCES.md).
+
+## P3-83 · Cruce con José Escobar y Saliente
+
+La [serie del teléfono](REFERENCES.md) confirma el machón oscuro, las banderolas, el acceso a ras de suelo y el vidrio sobre zócalo opaco. En el retorno se corrigió la posición del rótulo y del portal frente al volumen catastral. Se ajustaron las persianas altas de ambos miradores, las protecciones de la terraza, el ático y el testero beige de la acera opuesta. La única entrada interactiva a la tienda continúa en Delibes.
+
+## P3-81 · Esquina terminada
+
+Las fotos del teléfono del 02/01/2027 muestran el machón oscuro, las dos banderolas, los paños de Casa Elías a ambas calles y el portal bajo los miradores de Escobar. [Catálogo](REFERENCES.md). La segunda puerta es visual. Falta medir el paso y comprobar el patio. Los recuentos y pendientes siguientes corresponden a revisiones anteriores.
+
+## Antecedentes
+
 [Plan B1](ROADMAP.md) · 02/01/2027 · El [directorio de Casa Elías](https://www.casa-elias.com/) y la vista desde Igualdad identifican el supermercado en el extremo de José Escobar y Saliente. El número se refiere al comercio. La parcela comprende otros edificios, incluido el bloque de Imperio Argentina examinado en el primer contraste de alturas.
 
 ## Evidencia por cara

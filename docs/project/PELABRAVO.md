@@ -1,5 +1,15 @@
 # Jardín de Pelabravo · M-31BCG
 
+## P3-84 · Miradores y porche
+
+En 4454–4455 se ve el vuelo de los miradores hacia Escobar. Se añadieron perfiles de borde y persianas parciales en el bloque 1. En el bajo se distinguen los paños oscuros y los dinteles entre pilares tras el cierre de malla. El aparcamiento sigue limitado a la boca de entrada. [Serie de campo](REFERENCES.md).
+
+## P3-82 · Escobar terminado
+
+El [segundo lote del teléfono](REFERENCES.md) confirma en el bloque 1 dos miradores de cuatro alturas, franjas verticales en los extremos y malla sobre el zócalo bajo los pilares. La ventana del ático y el retranqueo se estiman por perspectiva. El hueco de acceso entre fincas queda cerrado al paso hacia el sótano. Faltan vistas del fondo del paso y del patio. Los recuentos de piezas de los apartados siguientes son anteriores a este ajuste.
+
+## Antecedentes
+
 [Índice de edificios](BUILDINGS.md) · 02/01/2027. En el [dossier de Prygesa, versión 52](https://www.prygesa.es/media/2019/01/M31BCG-Dossier-J.PELABRAVO.52-25-sep-23-v0.pdf#page=5) la planta cenital sitúa el bloque 1 en Imperio Argentina, el 2 a lo largo del pasaje y el 3 en [Delibes 46](DELIBES46.md). El archivo lleva fecha 25/09/2023 y título interno 18/07/2023. Coinciden los cuatro límites, los tres volúmenes y los dos pasos a garajes de 2331204VK5723A. La parcela central hacia Escobar no se atribuye a esta promoción. Las denominaciones B1, B2 y B3 del plano son propias de la promotora.
 
 La [memoria en la página 12](https://www.prygesa.es/media/2019/01/M31BCG-Dossier-J.PELABRAVO.52-25-sep-23-v0.pdf#page=12) prevé dos tonos de ladrillo visto, PVC, doble vidrio y persianas de aluminio enrollables. Las imágenes comerciales son indicativas. No se ha comprobado el material de ejecución más allá de lo visible en las fotos. No incorporar infografías, planos ni fotos al juego. Comparar en local, sin redistribución.

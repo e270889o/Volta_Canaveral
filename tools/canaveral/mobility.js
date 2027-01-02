@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {avenueFlow,capacity} from './flow.js';
+import {touchesCar} from './escobar-turn.js';
 import {grade} from './terrain.js';
 import {fleet} from './fleet.js';
 
@@ -24,9 +25,10 @@ export function mobility(scene,sources,signs,crossings,height,people,doors){
   group.position.set(-92.79,0,-53.374);
   group.rotation.y=-.601;
   const access={};
-  for(const {origin,name,kind} of doors){
+  for(const door of doors){
+    const {origin,name,kind}=door;
     const key=name==='Casa Elías'?'market':kind;
-    if(key)access[key]={...local(origin),name};
+    if(key)access[key]={...local(origin),name,door};
   }
   const flow=avenueFlow(crossings,access),batches=[],models=new Map();
   let contacts;
@@ -56,15 +58,16 @@ export function mobility(scene,sources,signs,crossings,height,people,doors){
   const matrix=new T.Matrix4();
   const tilt=new T.Matrix4();
   let shadows=0;
-  function shadow(u,v,y,length,width,angle){
+  function shadow(u,v,y,length,width,angle,heading=0){
     if(!contacts||shadows>=contacts.instanceMatrix.count)return;
     matrix.makeScale(length/5.8,1,width/2.8).premultiply(tilt.makeRotationZ(angle));
+    if(heading)matrix.premultiply(tilt.makeRotationY(-heading));
     contacts.setMatrixAt(shadows++,matrix.setPosition(u,y+.041,v));
   }
   const colors=[0x4c6986,0xc0c0bc,0x864432,0x383e42].map(hex=>new T.Color(hex));
   let time=0,liveStart,liveOrigin=0;
   return {
-    group,setRate:flow.setRate,
+    group,setRate:flow.setRate,walkers:flow.walkers,
     listener:{cars:flow.cars,buses:flow.buses},
     schedule(runs,ms,live){
       if(live&&liveStart!==undefined&&Math.abs(ms-time-liveStart)<3000&&time-liveOrigin<3600000)return;
@@ -72,7 +75,7 @@ export function mobility(scene,sources,signs,crossings,height,people,doors){
       liveOrigin=time;
       flow.schedule(runs,(ms%60000)/1000);
     },
-    move(p,oldX,oldZ,dt,target){
+    move(p,oldX,oldZ,dt,target,insideShop){
       const player=local(p),old=local({x:oldX,z:oldZ});
       for(const bus of flow.buses){
         if(Math.abs(player.u-bus.u)<6.4&&Math.abs(player.v-bus.v)<1.65&&
@@ -82,13 +85,12 @@ export function mobility(scene,sources,signs,crossings,height,people,doors){
         }
       }
       for(const car of flow.cars){
-        if(Math.abs(player.u-car.u)<2.6&&Math.abs(player.v-car.lane.v)<1.32&&
-          (Math.abs(old.u-car.u)>=2.6||Math.abs(old.v-car.lane.v)>=1.32)){
+        if(touchesCar(car,player)&&!touchesCar(car,old)){
           p.x=oldX;p.z=oldZ;
           break;
         }
       }
-      for(const walker of flow.walkers){
+      if(!insideShop)for(const walker of flow.walkers){
         if(walker.hidden)continue;
         if(Math.hypot(player.u-walker.u,player.v-walker.v)<.65&&
            Math.hypot(old.u-walker.u,old.v-walker.v)>=.65){
@@ -97,6 +99,7 @@ export function mobility(scene,sources,signs,crossings,height,people,doors){
         }
       }
       const observer=local(p),until=target??time+dt*1000;
+      observer.insideShop=insideShop;
       while(time<until){
         const next=Math.min(until,time+50);
         flow.step(next,(next-time)/1000,observer);
@@ -106,11 +109,13 @@ export function mobility(scene,sources,signs,crossings,height,people,doors){
       shadows=0;
       for(const car of flow.cars){
         const i=car.id;
-        const {u,lane:{dir,v}}=car;
+        const {u,v,angle:heading}=car;
         if(Math.hypot(u-player.u,v-player.v)>155)continue;
-        const y=road(u,v),angle=slope(u,v,1.4);
-        shadow(u,v,y,5.8,2.8,angle);
-        matrix.makeRotationY(-dir*Math.PI/2).premultiply(tilt.makeRotationZ(angle)).setPosition(u,y+.033,v);
+        const y=road(u,v),du=1.4*Math.cos(heading),dv=1.4*Math.sin(heading);
+        const angle=Math.atan2(road(u+du,v+dv)-road(u-du,v-dv),2.8);
+        shadow(u,v,y,5.8,2.8,angle,heading);
+        matrix.makeRotationY(-Math.PI/2).premultiply(tilt.makeRotationZ(angle))
+          .premultiply(tilt.makeRotationY(-heading)).setPosition(u,y+.033,v);
         for(const mesh of variants[i%variants.length]){
           const count=mesh.count++;
           mesh.setMatrixAt(count,matrix);
@@ -128,7 +133,16 @@ export function mobility(scene,sources,signs,crossings,height,people,doors){
         for(const offset of [-4,0,4])shadow(u+offset,v,road(u+offset,v),7,3.8,slope(u+offset,v,2));
       }
       for(const [i,walker] of flow.walkers.entries()){
-        if(walker.hidden){people[i].mesh.visible=false;continue;}
+        const {mesh}=people[i];
+        if(walker.visit){
+          const {x,z,stop}=walker.visit;
+          mesh.position.set(x,0,z);
+          if(stop.door.room)people[i].update(walker,time,Math.hypot(stop.u-player.u,stop.v-player.v));
+          else mesh.visible=false;
+          continue;
+        }
+        if(mesh.parent!==group)group.add(mesh);
+        if(walker.hidden){mesh.visible=false;continue;}
         const {u,v}=walker,{x,z}=world(u,v),y=height(x,z);
         people[i].mesh.position.set(u,y,v);
         people[i].update(walker,time,Math.hypot(u-player.u,v-player.v));

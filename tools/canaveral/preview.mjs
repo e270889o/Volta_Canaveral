@@ -304,7 +304,7 @@ ${readFileSync(new URL('./loading.html',import.meta.url),'utf8')}
 </details>
 <section id="place" hidden><button id="closePlace" aria-label="Cerrar">×</button><b id="placeName"></b><span id="unsafe">Sin acera segura cercana</span><button id="travel">Ir a pie</button></section>
 <header><small>MADRID · 10,57 km²</small><h1>El Cañaveral</h1>
-${blocks.length} bloques · ${buildings} volúmenes<br>
+<span id="blockCount">${blocks.length}</span> bloques · <span id="volumeCount">${buildings}</span> volúmenes<br>
 <span style="color:#a8491e">Barrio completo · Alturas estimadas</span></header>
 <label id="graphics">Gráficos
 <select id="quality" aria-label="Perfil gráfico">

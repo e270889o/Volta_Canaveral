@@ -6,7 +6,7 @@ import { paint } from './fronts.js';
 const width=9.1, height=3.24, bottom=.12;
 const iron=0x252b2a, trim=0x777e78;
 
-function storefront(){
+function storefront(lateral=false){
   return paint(1820,648,(ctx,rect)=>{
     rect('#303432',0,0,1820,648);
     rect('#191d1b',0,103,1820,545);
@@ -46,34 +46,89 @@ function storefront(){
       rect('#c4d2d331',x,y,130,165);
       for(let j=0;j<4;j++)rect('#20353a44',x+5,y+11+j*37,117,18);
     }
-    rect('#304641d9',0,479,1010,169);
+    // Vidrio hasta el suelo en el acceso, zócalo opaco bajo la rotulación.
+    rect('#302f30',565,474,445,174);
+    rect('#1b1b1b',0,617,560,31);
+    rect('#333331',0,605,560,12);
     rect('#d3ded7a8',0,360,1010,5);
-    rect('#26312e',1010,112,810,536);
-    // A green produce motif on the closed half, inspired by the supplied photo.
+    rect('#383738',1010,112,810,536);
+    for(const x of [1264,1722])rect('#242526',x,112,3,536);
+    for(const y of [239,370,506])rect('#2e2e2f',1010,y,810,2);
+    rect('#161819',1046,196,162,288);
+    rect('#888788',1051,201,152,278);
+    rect('#f6f5ee',1056,206,142,268);
+    ctx.textAlign='center';
+    ctx.fillStyle='#eeeae1';
+    ctx.font='bold 34px Georgia';
+    ctx.fillText('CORDERO',827,293);
+    ctx.fillText('LECHAL',827,334);
+    ctx.font='bold 18px system-ui';
+    ctx.fillText('CALIDAD EN FRESCOS',822,241);
+    rect('#176b4b',666,387,295,49);
+    ctx.fillStyle='#eeeae1';
+    ctx.font='bold 14px system-ui';
+    ctx.fillText('EL BUEN MERCADO',813,417);
+    for(let i=0;i<4;i++)rect('#e8ede99e',637,157+i*13,329,4);
+    for(let i=0;i<6;i++)rect('#e8ede980',976,273+i*25,11,11);
     ctx.save();
-    ctx.translate(1410,370);
+    ctx.translate(1490,373);
     ctx.strokeStyle='#13895a';
     ctx.lineWidth=28;
     ctx.beginPath();
-    ctx.moveTo(-44,133);
-    ctx.bezierCurveTo(-270,-74,-102,-184,0,-103);
-    ctx.bezierCurveTo(102,-184,270,-74,44,133);
-    ctx.closePath();
+    ctx.lineJoin='round';
+    ctx.lineCap='round';
+    // IMG_4432. La copa se cierra a la izquierda de la cubierta
+    // triangular y el tronco continúa en la base de la casa.
+    ctx.moveTo(-71,51);
+    ctx.bezierCurveTo(-181,68,-178,-94,-89,-68);
+    ctx.bezierCurveTo(-96,-184,14,-203,14,-101);
+    ctx.lineTo(14,15);
+    ctx.moveTo(-92,-8);
+    ctx.quadraticCurveTo(-65,8,-65,39);
+    ctx.lineTo(-65,91);
+    ctx.quadraticCurveTo(-65,120,-37,120);
+    ctx.lineTo(114,120);
+    ctx.quadraticCurveTo(137,120,137,96);
+    ctx.lineTo(137,61);
+    ctx.moveTo(57,5);
+    ctx.lineTo(98,-92);
+    ctx.lineTo(142,5);
+    ctx.moveTo(58,62);
+    ctx.lineTo(58,114);
     ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(31,-179,48,18,-.56,0,Math.PI*2);
     ctx.fillStyle=ctx.strokeStyle;
+    ctx.beginPath();
+    ctx.arc(98,36,14,0,Math.PI*2);
     ctx.fill();
     ctx.restore();
-    for(let y=116;y<648;y+=12){
-      rect('#ffffff0e',1010,y,810,2);
-      rect('#0003',1010,y+10,810,2);
+    if(lateral){
+      ctx.drawImage(ctx.canvas,0,112,1005,536,815,112,1005,536);
+      ctx.drawImage(ctx.canvas,0,160,590,271,151,160,641,271);
+      rect('#1b241fbc',812,135,407,511);
+      rect('#605b4f',823,511,391,122);
+      rect('#938573',855,541,332,58);
+      rect('#262521',872,576,292,51);
+      rect('#202224',819,611,389,37);
+      rect('#dce4e06b',856,142,36,457);
+      rect('#202322',903,141,16,504);
+      rect('#202322',1141,141,16,504);
+      rect('#343336',0,462,808,186);
+      rect('#343336',1230,462,590,186);
+      rect('#242627',0,111,1820,24);
+      for(const x of [0,391,799,1219,1511,1803])rect('#222527',x,135,17,513);
+      rect('#232927',75,232,121,161);
+      rect('#f6ebc5',84,242,103,143);
+      for(let i=0;i<3;i++)rect('#97793e',94,254+i*41,80,23);
+      for(let i=0;i<15;i++)rect('#d5e0dc',212+i*37,418,15,12);
+    }else{
+      for(let y=2;y<103;y+=8)rect('#131715',1562,y,258,5);
     }
-    ctx.textAlign='center';
-    ctx.font='800 79px system-ui';
-    for(const [color,y] of [['#101a16',89],['#32c684',84]]){
+    for(const [color,y] of [['#0c1412',91],['#287e4a',83]]){
       ctx.fillStyle=color;
-      ctx.fillText('CASA ELÍAS   EL BUEN MERCADO',910,y,1730);
+      ctx.font='900 89px system-ui';
+      ctx.fillText('CASA ELIAS',410,y,762);
+      ctx.font='bold 75px Georgia';
+      ctx.fillText('EL BUEN MERCADO',lateral?1286:1180,y,lateral?980:735);
     }
   });
 }
@@ -84,12 +139,15 @@ export function groundFloor(box,market){
   box(0,4.03,55.14,59.3,1.22,.55,0xf4f3ef);
   box(0,3.407,55.02,59.28,.042,.35,0x8c8981);
   box(0,.205,55.108,59.2,.19,.09,0x595b5c);
-  // Shallow first-floor shades above the terrace, not the shop sign.
-  for(const x of [6.9,10.48]){
-    box(x,6.74,54.69,3.54,.12,.64,0xd3cfc6);
-    box(x,6.66,54.39,3.54,.11,.07,0x948f88);
-    for(const side of [-1,1])box(x+side*1.63,6.61,54.73,.062,.15,.41,iron);
+  // IMG_4432–4434. Carriles de la terraza cerrada bajo los miradores.
+  for(const y of [4.67,5.34,7.36])box(11.57,y,54.42,16.91,.083,.11,iron);
+  for(let j=0;j<=16;j++){
+    const u=3.12+j*1.056;
+    box(u,6.01,54.42,j%4===0?.077:.027,2.7,.063,iron);
+    box(u,7.36,54.67,.065,.09,.69,iron);
   }
+  box(11.57,7.45,54.61,17.04,.15,.83,iron);
+  box(11.57,4.59,54.6,17.04,.13,.78,0xf4f3ef);
   for(let i=-12;i<=12;i++)box(i*1.65,4.96,54.696,.032,.67,.055,iron);
   // Recessed visual entry, not a second interactive door.
   const entry=-14;
@@ -132,11 +190,16 @@ export function groundFloor(box,market){
     box(local(u),3.265,54.604,.29,.07,.155,iron);
     box(local(u),3.224,54.604,.24,.018,.12,0xffe6bf);
   }
-  for(const u of [0,1.68,3.37,5.05,9.1]){
+  for(const u of [0,1.68,2.82,5.05,9.1]){
     box(local(u),1.46,54.76,.085,2.68,.17,iron);
     box(local(u)+.03,1.46,54.666,.014,2.68,.02,trim);
   }
-  box(local(2.525),2.235,54.762,5.05,.062,.14,iron);
+  box(local(1.41),2.71,54.695,2.82,.107,.24,iron);
+  box(local(3.935),1.01,54.764,2.23,.052,.095,iron);
+  // El revestimiento ciego continúa hacia el pasaje, con una rejilla alta.
+  box(local(11),1.74,54.96,3.8,3.21,.19,0x383738);
+  for(let i=0;i<8;i++)box(local(11),2.88+i*.061,54.813,3.8,.042,.11,iron);
+  for(const u of [10.33,11.59,12.85])box(local(u),1.46,54.853,.015,2.63,.023,iron);
   box(x,.18,54.77,width,.12,.19,iron);
   box(x,2.81,54.748,width+.08,.075,.23,iron);
   box(x,3.37,54.71,width+.24,.08,.49,0x666a69);
@@ -144,5 +207,46 @@ export function groundFloor(box,market){
   sign.position.set(x-2.2,bottom+height/2,54.83);
   sign.rotation.y=Math.PI;
   sign.userData.entrance=new T.Vector3(local(1.68)-2.2,0,54.83);
-  return sign;
+  // El acceso lateral se representa sin añadir otro destino de visita.
+  // Los bajos del mirador sobresalen hasta x=28,18 en el volumen base.
+  // El plano de vidrio y sus jambas se apoyan delante de ese retorno.
+  const sideX=28.29,sideAxis=61.48,span=9.56;
+  const side=new T.Mesh(new T.PlaneGeometry(span,height),storefront(true));
+  side.rotation.y=Math.PI/2;
+  side.position.set(sideX,bottom+height/2,sideAxis);
+  const corner=new T.Group();
+  corner.add(sign,side);
+  corner.userData.entrance=sign.userData.entrance;
+  // Machón con aparejo continuo en las dos caras y banderolas perpendiculares.
+  box(29.73,1.71,55.74,1.54,3.55,1.93,0x454347);
+  const blade=paint(320,270,(ctx,rect)=>{
+    rect('#333336',0,0,320,270);
+    ctx.fillStyle='#329263';
+    ctx.font='900 46px system-ui';
+    ctx.textAlign='center';
+    ctx.fillText('CASA ELIAS',160,137,284);
+    ctx.font='bold 23px Georgia';
+    ctx.fillText('EL BUEN MERCADO',160,175,272);
+  });
+  for(const s of [-1,1]){
+    const across=new T.Mesh(new T.PlaneGeometry(.89,.68),blade);
+    across.position.set(sideX+.45,3.14,56.82+s*.045);
+    across.rotation.y=s>0?0:Math.PI;
+    const along=new T.Mesh(across.geometry,blade);
+    along.position.set(26.63+s*.045,3.14,54.38);
+    along.rotation.y=s*Math.PI/2;
+    corner.add(across,along);
+  }
+  const edge=sideX+2.2;
+  box(edge-.45,1.69,sideAxis,.84,3.35,span,iron);
+  box(edge+.08,3.27,sideAxis,.23,.09,span,iron);
+  // El forjado está unos 45 cm por debajo de la rasante del centro del local.
+  box(edge-.41,4.23,61.03,.88,.81,span+.9,0xf4f3ef);
+  box(edge-.56,3.98,55.7,1.13,1.11,1.98,0xf4f3ef);
+  for(const z of [56.74,59.86,62.01,66.22])box(edge+.05,1.51,z,.13,2.79,.084,iron);
+  box(edge+.45,3.14,56.82,.91,.7,.08,iron);
+  box(edge+.11,1.52,60.18,.05,.79,.045,trim);
+  box(edge+.11,1.52,61.59,.05,.79,.045,trim);
+  box(28.83,3.14,54.38,.08,.7,.91,iron);
+  return corner;
 }

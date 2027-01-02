@@ -1,5 +1,13 @@
 # Viajes completos en El Cañaveral · P3-78
 
+## P3-80 · Continuación local sobre PUB-03
+
+Los mismos dos personajes pasan de la calle a las escenas de Ferrokey, farmacia, Loterías y Casa Elías. El eje interior es el centro de la puerta. Avanzan por el pasillo, se orientan al producto o la ventanilla y vuelven a salir. Se reutiliza el esqueleto y el material al cambiar de escena. Se actualiza la proyección del cristal con cliente hasta diez veces por segundo aunque la cámara esté quieta. En el portal de vivienda la estancia sigue oculta. La visita comercial es una animación de compra, sin cobro ni inventario. No hay navegación interior general ni evasión de otros clientes y el jugador aún puede cruzarse con ellos dentro. La vista de tráfico se separa de la espera en la mediana para que la propia cámara no bloquee el recorrido.
+
+Se incorporan los pasos del corredor disponibles en el modelo en torno a u = −168, −132, 21 y 64 m. El primer ramal usa como referencia work/atlas/vias.geojson, vía OSM 196598087. En coordenadas del piloto, su eje pasa por (37,1, 41,8), (37,2, 62,6), (37,5, 186,8), (37,5, 203) y (37,2, 344,2). Se aproxima con una recta en u = 37,2 y una curva de 9 m desde el carril exterior de Delibes. Se limita la velocidad en la curva y se cede al jugador, peatones y autobuses. Se asume fase transversal antes de Imperio Argentina. Los coches del ramal terminan al llegar a v = 344,2. Las salidas pueden ser visibles.
+
+Uno de cada cinco viajes candidatos en sentido positivo que se originan antes de u = 0 toma este ramal. Es un supuesto de ensayo, no una medición municipal. Se descuentan de los viajes de la avenida. Quedan por contrastar el sentido de cada carril, giros autorizados, prioridad y fases reales. No extender el reparto por defecto a otros cruces. Siguiente paso de M01–M03, contrastar restricciones y definir el siguiente ramal, aparcamiento y acceso a transporte.
+
 ## P3-79 · Piloto funcionando en local · 02/01/2027
 
 En el reloj del visor, **Ahora** con **Usar aforo** activo consulta el [XML municipal](https://informo.madrid.es/informo/tmadrid/pm.xml) desde un Worker. El servicio permitió CORS en la prueba. Se descarga el XML completo en el cliente y se extrae únicamente 11391. No se envían rutas del jugador. La consulta se intenta al iniciar y en las actualizaciones del reloj, cada cinco minutos aproximadamente. Desactivar la casilla interrumpe la consulta. Sin petición durante pruebas de rendimiento instrumentadas, con hora manual o al actualizar con la pestaña oculta. Un caché compartido para reducir descarga móvil sigue pendiente, sin cambios de infraestructura.
@@ -12,7 +20,7 @@ Solo se acepta una lectura N, no negativa, fechada en Madrid, con antigüedad de
 
 El diagnóstico siguiente describe la base P3-78 anterior al piloto. Las propuestas restantes siguen abiertas.
 
-Investigación del 02/01/2027. La simulación actual sigue en [flow.js](../../tools/canaveral/flow.js). Doce coches circulan en dos carriles con retorno modular a los 480 m. Dos peatones recorren unos 17 m y cambian el signo de su dirección al otro lado. El modelado de P3-77 mejora su apariencia. Falta sustituir el recorrido. Conservar los pasos, ceda el paso, separación, semáforos y buses de la primera versión como pruebas de regresión.
+Investigación del 02/01/2027. La simulación de partida estaba en [flow.js](../../tools/canaveral/flow.js). Doce coches circulan en dos carriles con retorno modular a los 480 m. Dos peatones recorren unos 17 m y cambian el signo de su dirección al otro lado. El modelado de P3-77 mejoró su apariencia. P3-79 sustituyó el recorrido. Conservar los pasos, ceda el paso, separación, semáforos y buses de la primera versión como pruebas de regresión.
 
 ## Qué se puede medir
 

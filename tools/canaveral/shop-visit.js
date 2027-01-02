@@ -295,7 +295,7 @@ export function shopVisits(avenue,row,market,scene){
       d.room.update(q,.5);
     }
     const {room}=d;
-    room.update(q,dt);
+    room.update(d.customerNear?{x:0,z:0}:q,dt);
     const x=q.x+du*.48,z=q.z+dv*.48;
     if(q.z>.52&&Math.abs(x)>.42){
       active=null;
@@ -313,6 +313,28 @@ export function shopVisits(avenue,row,market,scene){
   }
   return {
     move,project,doors,
+    customers(walkers,people,now,dt){
+      for(const d of doors){
+        if(!d.room)continue;
+        let present=false,near=false;
+        for(let i=0;i<walkers.length;i++){
+          const visit=walkers[i].visit;
+          if(visit?.stop.door!==d)continue;
+          const {mesh}=people[i];
+          if(mesh.parent!==d.room.scene)d.room.scene.add(mesh);
+          present=true;
+          near||=visit.z>-1.84;
+        }
+        // El visor actualiza su puerta en move. Cuando se aproxima un
+        // cliente, la señal de apertura se comparte con la cámara.
+        if(d!==active&&(near||now<d.closeAt)){
+          d.room.update({x:0,z:near?0:-3},dt);
+        }
+        d.customerNear=near;
+        if(near)d.closeAt=now+500;
+        d.customerFrame=present||now<d.closeAt?Math.floor(now/100):null;
+      }
+    },
     get active(){return active;},
     reset(){active=null;},
     get archive(){return active?.kind==='fruit'&&q.z<-5;},

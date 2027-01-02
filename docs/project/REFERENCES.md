@@ -1,5 +1,65 @@
 # Referencias de campo · El Cañaveral
 
+## P3-86 · Referencias complementarias del vial
+
+En el índice privado, la sección `supplementary` relaciona por SHA-256 los dos JPEG de `work/references/supplementary/vial-mamut`. Carecen de posición EXIF. La foto 2 marca la puerta del lado de la fachada de bandas junto a Delibes. La foto 1 inspira la cámara ficticia con mamut, hielo, máquinas y vallado. Se mantienen separadas de las 29 capturas geolocalizadas. El visor usa geometría y materiales generados por código.
+
+## P3-85 · Fichas individuales de Escobar · 02/01/2027
+
+En `../MappeoBarrio/captures/index.json`, la colección `escobar-001` ya apunta a `fotos-propias/escobar-001/index.html` y a sus manifiestos. Las 29 fichas incluyen nombre del edificio, fachada, descripción visual, identificador del bloque principal y metadatos de cámara. En 21 se identificaron otros bloques del encuadre. Los campos `otros_edificios` y `otros_bloques` siguen el mismo orden. Las parcelas se deduplican porque varios edificios pueden compartirlas. La galería permite buscar también por rasgo visible o archivo original.
+
+El índice privado `work/references/index.json` utiliza la huella SHA-256, `captureId` y `captureFile` para el cotejo. Los campos `subject`, `face`, `evidence`, `alsoSubjects` y `alsoVisible` documentan el contenido. En `work/references/review.html`, «Comparar con el modelo» abre la toma de P3-84 indicada por `comparison`. La comparación es una instantánea del modelo de esa revisión. El filtro por parcela usa el bloque principal.
+
+## P3-84 · Contraste de fachadas · 02/01/2027
+
+Misma serie escobar-001. Abrir `work/references/comparativa84.html` para consultar la foto, el GPS y rumbo de cámara, la versión anterior y la revisión. Los 42 pares de vistas comparten cámara dentro del visor. Las 29 correspondencias con el teléfono son aproximadas y hay 13 controles adicionales. Se incluyen 21 encuadres nocturnos. Galería privada fuera de Git y Pages.
+
+| Tomas | Qué se corrigió |
+| --- | --- |
+| 4432–4442 | Terraza cerrada, machón y símbolo en [Delibes 46](DELIBES46.md), portal, persianas y testero beige con cuatro parejas y dos extremos estrechos |
+| 4443–4451 | [Bloques centrales](../../tools/canaveral/escobar-housing.js) de 2331205 y 2430406, soportales, terrazas, miradores, testero con dos celosías y distintos niveles de cubierta |
+| 4444–4445 y 4454 | [Fondo del jardín](../../tools/canaveral/striped-wing.js), cierres, registros y vuelta de la terraza sobre la rampa |
+| 4450–4456 | Jambas, alféizares y obra de [2430405](../../tools/canaveral/escobar-corner.js), testero de [Pelabravo](PELABRAVO.md) y vallado |
+| 4457–4460 | Remates de Jardines, cornisa, mástiles y acceso del equipamiento |
+
+El encuadre de esquina permitió distinguir la planta cerrada del bloque arena de los dos balcones y la terraza superior. El ritmo de los fondos, los materiales, las cotas y la profundidad de los vuelos son aproximaciones. Sin medición del sótano ni vistas completas desde el interior del jardín.
+
+## P3-83 · Catálogo de capturas propias · 02/01/2027
+
+Se incorporaron las mismas 29 tomas de P3-81 y P3-82 a photo_collections en ../MappeoBarrio/captures/index.json. Se mantienen los 23 barridos y la colección anterior. La nueva galería está en fotos-propias/escobar-001/index.html bajo ese directorio. Incluye HEIC originales, previsualizaciones JPEG, manifest.json, manifest.csv y positions.geojson. Uso privado. En work/references/index.json, captureId y captureFile vinculan ambas copias. Evitar contarlas dos veces, cotejar por SHA-256.
+
+Los metadatos de cámara incluyen hora local con desfase, rumbo geográfico, posición WGS84, altura y error horizontal. La inclinación no consta. La fachada y las parcelas visibles se cotejaron visualmente. Buscar Casa Elías en la galería permite ver la esquina y los edificios de enfrente. En work/references/comparativa83.html se muestran cinco encuadres con luz y de noche.
+
+El 02/01/2027 las galerías de Google Imágenes y Maps no resultaron accesibles al revisar de nuevo la fila del 46. Usamos el teléfono para los rótulos, paños, esquina y portal. El interior sigue siendo una recreación. [Revisión del 46](DELIBES46.md).
+
+## P3-82 · Segundo recorrido de Escobar · 02/01/2027
+
+Nueve HEIC nuevos del teléfono con posición y rumbo geográfico, 29 en total sin duplicados. Se conservan las 20 entradas anteriores. El visor privado muestra también los bloques secundarios de las vistas de conjunto mediante el campo opcional alsoVisible. Abrir work/references/comparativa82.html para cotejar las nueve tomas con día y noche.
+
+| Motivo principal | Tomas | Modelo y límites |
+| --- | ---: | --- |
+| Escobar, bloque arena | 2 | Miradores, persianas y terrazas junto a la entrada de garaje |
+| 2430405VK5723A | 3 | Dos caras del bloque claro con seis filas de ventanas sobre el zócalo de obra |
+| [Pelabravo](PELABRAVO.md), bloque 1 | 3 | Lateral, franjas, ático, paso con malla y armarios contiguos. El garaje solo tiene representación exterior |
+| Jardines | 1 | Cambio de material entre los frentes de Imperio Argentina y Escobar |
+
+La parcela 2430405VK5723A figura en work/atlas/cp.ndjson y carece de partes en work/atlas/bu.ndjson. La ortofoto municipal work/atlas/mad-piloto.jpg permite estimar la planta y el patio. La otra instantánea piloto muestra una fase de obra anterior. [Huella](../../tools/canaveral/escobar-corner.json) en ejes locales de Delibes, con altura estimada de 22,25 m. La ficha y el [generador](../../tools/canaveral/escobar-corner.js) usan un identificador local formado por la referencia de parcela y el centro aproximado. El importador añade la huella en memoria. El distrito conserva los índices de las celdas y agrega el volumen al final. Al regenerar, revisar si hay partes oficiales antes de mantener esta geometría. Siguen provisionales el frente largo de Imperio, el extremo opuesto y el patio.
+
+## P3-81 · Teléfono · 02/01/2027
+
+20 originales HEIC en tres ZIP. En local, work/references/index.json contiene photos por SHA-256 con archivo, ZIP, fecha, GPS, rumbo, bloque completo, frente y evidencia. El importador lee este índice al reconstruir inventory.json y review.html desde originals. Para ampliar el catálogo, añadir las nuevas asociaciones sin sustituir las anteriores. Las previsualizaciones JPEG de previews permiten revisar los HEIC en Chrome. Mantener todo el directorio fuera de Git y Pages.
+
+| Tramo | Fotos por motivo principal | Evidencia |
+| --- | ---: | --- |
+| [Delibes 46](DELIBES46.md) | 7 | Tienda a dos calles, miradores y paso lateral |
+| Cruce de Escobar con Delibes | 3 | Testero beige y portón |
+| Escobar, acera del 46 | 5 | Miradores, zócalo y acceso central |
+| Escobar, enfrente | 2 | Bandas y dos tonos de fachada |
+| Jardines, esquina de Imperio | 1 | Ladrillo y coronación |
+| Equipamiento en Imperio | 2 | Cornisa, vallado y mástiles |
+
+Las vistas de conjunto tienen un motivo principal para el filtro. La marca ✓ selecciona la parcela cotejada aunque difiera del rayo azul. La ficha identifica el bloque dentro de esa parcela. Para Casa Elías, la web del establecimiento confirma la dirección. El 02/01/2027 las búsquedas de Imágenes y Maps enlazadas abajo no permitieron consultar las galerías. El lateral terminado sustituye la hipótesis de obra. No hay toma propia del interior.
+
 ## P3-76 · Revisión de los 14 locales · 02/01/2027
 
 Se consultaron Google Imágenes y Maps para cada fila de la tabla inferior. Las miniaturas orientan materiales y actividad, sin acreditar fecha, medidas ni siquiera sucursal en todos los resultados. No se incorporaron fotografías al visor. Prioridad de las fotos de móvil y del límite actual de Loterías indicado por el usuario. Sin nuevas tomas propias de interiores identificadas.
@@ -31,7 +91,7 @@ P3-74 conserva la verificación por toma, fecha y ángulo, las medidas de la sep
 | 30 | Seven | Serie del 30. Zócalo y flores | Mesas provisionales | [Imágenes](https://www.google.es/search?udm=2&q=Seven%20Miguel%20Delibes%2030%20El%20Ca%C3%B1averal%20Madrid+fachada+interior) · [Maps](https://www.google.es/maps/search/Seven%20Miguel%20Delibes%2030%20El%20Ca%C3%B1averal%20Madrid) |
 | 30 | [Sapporo Ramen](https://ramensapporo.com/) | Móvil delibes-001-034 sin fecha. Ladrillo, vinilos y carta | Fondo oculto por reflejos | [Imágenes](https://www.google.es/search?udm=2&q=Sapporo%20Ramen%20Miguel%20Delibes%2030%20El%20Ca%C3%B1averal%20Madrid+fachada+interior) · [Maps](https://www.google.es/maps/search/Sapporo%20Ramen%20Miguel%20Delibes%2030%20El%20Ca%C3%B1averal%20Madrid) |
 | 30 | Forno Gamberro | Extremo del 30. Verificar ancho | Genérico | [Imágenes](https://www.google.es/search?udm=2&q=Forno%20Gamberro%20Miguel%20Delibes%2030%20El%20Ca%C3%B1averal%20Madrid+fachada+interior) · [Maps](https://www.google.es/maps/search/Forno%20Gamberro%20Miguel%20Delibes%2030%20El%20Ca%C3%B1averal%20Madrid) |
-| 46 | [Casa Elías](https://www.casa-elias.com/) | Frente según BUILDINGS y posición del distrito | Cajas de fruta estimadas. Falta lateral terminado | [Imágenes](https://www.google.es/search?udm=2&q=Casa%20El%C3%ADas%20Miguel%20Delibes%2046%20El%20Ca%C3%B1averal%20Madrid+fachada+interior) · [Maps](https://www.google.es/maps/search/Casa%20El%C3%ADas%20Miguel%20Delibes%2046%20El%20Ca%C3%B1averal%20Madrid) |
+| 46 | [Casa Elías](https://www.casa-elias.com/) | Dos escaparates y esquina según teléfono P3-81 | Cajas de fruta estimadas, sin interior acreditado | [Imágenes](https://www.google.es/search?udm=2&q=Casa%20El%C3%ADas%20Miguel%20Delibes%2046%20El%20Ca%C3%B1averal%20Madrid+fachada+interior) · [Maps](https://www.google.es/maps/search/Casa%20El%C3%ADas%20Miguel%20Delibes%2046%20El%20Ca%C3%B1averal%20Madrid) |
 
 [Estado](STATUS.md) · [Fidelidad arquitectónica](BUILDINGS.md) · [Entorno](ENVIRONMENT.md)
 
@@ -98,7 +158,7 @@ Durante esta etapa, anotar aquí las vistas que falten. Los ficheros REQ del dir
 
 | Zona | Estado | Evidencia y criterio de cierre |
 |---|---|---|
-| Casa Elías, lateral | REQ-20261231-001 completada con reutilización | El nodo más cercano queda a 23,6 m. Sus 24 encuadres son de diciembre de 2023, con el edificio en obras. La toma a 210° sirve para contrastar el pavimento. Para el lateral se necesita una foto posterior a la obra desde la bocacalle que muestre esquina y zócalo. Evitar duplicar la petición. |
+| Casa Elías, lateral | REQ-20261231-001 completada con reutilización | El nodo más cercano queda a 23,6 m. Sus 24 encuadres son de diciembre de 2023, con el edificio en obras. La toma a 210° sirve para contrastar el pavimento. P3-81 aporta el lateral terminado desde la bocacalle. Evitar duplicar la petición. |
 | Jardín de Seven, paso desde Delibes | Diferida, sin enviar | Las vistas oblicuas de octubre de 2025 muestran la banda roja. El generador descarta la rampa en ese borde. Comprobar a ras de acera el rebaje y el encuentro con el camino si se dispone de una pasada a pie. |
 | Alto del Esparragal, junto al semáforo bajo | Diferida, sin enviar | El coche tapa parte del bordillo. Una vista lateral libre de vehículos permitiría delimitar el inicio del aparcamiento. Evitar repetir el mismo panorama con el coche delante. |
 | Jardín tras la parada de Nine | Diferida, sin enviar | Confirmar profundidad y apertura del fondo a pie. El follaje oculta la última parte del cierre. |

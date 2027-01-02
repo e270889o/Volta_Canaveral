@@ -1,5 +1,35 @@
 # Registro de decisiones
 
+## P3-86 · 02/01/2027
+
+El yacimiento es una intervención ficticia para el juego. La foto del garaje fija la ubicación. La referencia del mamut guía la composición, con hielo, maquinaria y barreras. Mantener el subsuelo separado del terreno y las fotos privadas fuera de Pages.
+
+## P3-85 · 02/01/2027
+
+Mantener una ficha por original en cada índice privado, unidas por SHA-256 e identificador de captura. Usar nombres de edificios y rasgos visibles en lugar de letras de trabajo. Registrar vistas secundarias en la misma ficha, sin sumar fotos ni deducir parcelas solo del rumbo EXIF.
+
+## P3-84 · 02/01/2027
+
+Usar las vistas cruzadas de Escobar para distinguir los testeros de las fachadas a calle. Conservar en el plano las huellas catastrales y en el paseo dar profundidad a las terrazas y al paso entre pilares. Las dos parcelas centrales conservan los nueve volúmenes originales para el plano. Al pasar a la calle se ocultan juntos por identificador de edificio para evitar duplicar paredes y ventanas. Se conserva la colisión catastral y se añaden los cierres de patio. Los retornos no acreditados quedan provisionales.
+
+La decisión de iluminación se mantiene en un solo vidrio por hueco. Los montantes, protecciones, persianas independientes y cierres de terraza no añaden otra luz. Se amplió la prueba de compactación a las tres piezas de Escobar.
+
+## P3-83 · 02/01/2027
+
+Separar las fotos HEIC del teléfono de los barridos panorámicos en photo_collections. Conservar rumbo real y error horizontal EXIF sin corregir la posición ni deducir la parcela solo del rumbo. Los JPEG son previsualizaciones locales.
+
+## P3-82 · 02/01/2027
+
+Conservar la parcela de cp.ndjson y distinguir la huella estimada en la ortofoto municipal de las partes oficiales ausentes en bu.ndjson. La referencia de parcela permite detectar una futura duplicación al regenerar el distrito. El teléfono prevalece para los alzados visibles.
+
+## P3-81 · 02/01/2027
+
+Mantener el cotejo visual del teléfono en un índice privado por SHA-256, separado de los candidatos automáticos. Un rumbo puede apuntar a la acera opuesta o al fondo de la calle. El inventario recupera el cotejo al regenerarse.
+
+## P3-80 · 02/01/2027
+
+Mantener la identidad de cada peatón al cruzar el umbral reutilizando su malla. Invalidar la proyección del escaparate mientras cambia la sala. El giro de Escobar consume viajes ya generados a partir de 11391. Usar distancia recorrida sobre el arco para la frenada y orientar también la sombra y la colisión del vehículo. La cuota y la fase transversal son supuestos por validar. [Detalle](MOVILIDAD.md).
+
 ## P3-79 · 02/01/2027
 
 Usar 11391 como única referencia inicial y un reparto estimado a partes iguales entre sentidos. No sumar puntos consecutivos. Conservar los viajes en curso al cambiar el reloj. El XML admite CORS, por lo que el piloto consulta directamente en Worker con opción de desconexión y perfil histórico integrado. Aplazar la caché compartida y la red completa. [Método y límites](MOVILIDAD.md).

@@ -6,7 +6,7 @@ import math
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 from shapely import LineString, Point, Polygon, make_valid, union_all
 from shapely.ops import nearest_points
 
@@ -55,6 +55,25 @@ def metadata(path):
     return row
 
 
+def plot_ref(part):
+    return part.get("ref") or part["id"].split(".")[3].split("_")[0]
+
+
+def add_escobar(data):
+    """Huella estimada en la ortofoto municipal. No alterar la instantánea bruta."""
+    spec = json.loads(Path(__file__).with_name("escobar-corner.json").read_text(encoding="utf-8-sig"))
+    ref = spec["id"].split("-")[0]
+    if any(plot_ref(p) == ref for p in data["buildings"]):
+        return
+    c, s = math.cos(.601), math.sin(.601)
+
+    def ring(a, b, x, z):
+        return [[-92.79+c*u-s*v, -53.374+s*u+c*v] for u, v in
+                [(a, b), (a, z), (x, z), (x, b), (a, b)]]
+
+    data["buildings"].append(dict(ref=ref, rings=[ring(*spec["outer"]), ring(*spec["court"])]))
+
+
 class Survey:
     def __init__(self, data):
         if data["origin"] != [E, N] or data["crs"] != "EPSG:25830":
@@ -63,7 +82,7 @@ class Survey:
         groups = defaultdict(list)
         for part in data["buildings"]:
             rings = part["rings"]
-            ref = part["id"].split(".")[3].split("_")[0]
+            ref = plot_ref(part)
             groups[ref].append(make_valid(Polygon(rings[0], rings[1:])))
         self.plots = {ref: union_all(parts) for ref, parts in groups.items()}
         self.roads = [(r["name"], LineString(r["points"])) for r in data["roads"]
@@ -174,13 +193,32 @@ def main():
     if not source.is_dir():
         parser.error("No se encuentra el directorio de originales")
     data = json.loads(PILOT.read_text(encoding="utf8"))
+    add_escobar(data)
     survey = Survey(data)
     photos = list(sweeps(source, survey) if args.captures else scan(source, survey))
+    # Las asociaciones revisadas sobreviven a renombrados y nuevas importaciones.
+    index = source.parent/"index.json"
+    if source == BASE/"originals" and index.exists():
+        links = json.loads(index.read_text(encoding="utf8"))["photos"]
+        for photo in photos:
+            if photo.get("id") in links:
+                photo["review"] = links[photo["id"]]
+                photo["status"] = "cotejada"
+                original = source/photo["files"][0]
+                if original.suffix.lower() in {".heic", ".heif"}:
+                    preview = output/"previews"/(photo["id"]+".jpg")
+                    if not preview.exists():
+                        preview.parent.mkdir(exist_ok=True)
+                        with Image.open(original) as image:
+                            thumb = ImageOps.exif_transpose(image)
+                            thumb.thumbnail((1280, 1280))
+                            thumb.convert("RGB").save(preview, quality=87)
+                    photo["preview"] = preview.relative_to(output).as_posix()
     output.mkdir(parents=True, exist_ok=True)
     if not photos and (output/"inventory.json").exists() and json.loads((output/"inventory.json").read_text(encoding="utf8")):
         parser.error("Fuente vacía. Se conserva el inventario existente")
     inventory = json.dumps(photos, ensure_ascii=False, indent=2)
-    shapes = [[b["id"].split(".")[3].split("_")[0], b["rings"]] for b in data["buildings"]]
+    shapes = [[plot_ref(b), b["rings"]] for b in data["buildings"]]
     roads = [r["points"] for r in data["roads"]]
     payload = json.dumps([photos, shapes, roads, survey.half], ensure_ascii=False).replace("<", "\\u003c")
     html = Path(__file__).with_name("references.html").read_text(encoding="utf8").replace("/*DATA*/", payload)

@@ -1,5 +1,76 @@
 # Último relevo
 
+## P3-86 · Codex en develop 5a4441f1
+
+Petición explícita de publicación del conjunto en el Pages de El Cañaveral. Remoto origin/develop verificado en 5a4441f1. La foto 2 corresponde al acceso del vial junto al extremo Delibes de la fachada de bandas. Portón abierto y cámara 3D navegable. Primera prueba de entrada y regreso correcta en Chrome. Ajustados el volumen del hielo, la iluminación y la curva de los colmillos. Comprobada la primera prueba vertical en emulación táctil. El recorrido táctil de entrada, salida, selección del destino y vista nocturna pasó en la compilación de Pages. La cámara es ficticia y se integra sin recortar el terreno del mapa.
+
+Cambios de este hito en tools/canaveral/{excavation.js,excavation.test.js,mammoth.js,imperio.js,viewer.js} y docs/project/{DECISIONS,HANDOFF,PILOT,REFERENCES,ROADMAP,STATUS,TASKS}. La publicación incluye los cambios pendientes de P3-80 a P3-85 descritos debajo. Dos JPG sin GPS bajo work/references/supplementary y registro en el índice privado, fuera de Git y de la compilación pública.
+
+Pruebas con `node --test tools/canaveral/windows.test.js` (5), `node --test tools/canaveral/*.test.js` (40), `npm test` (86), `npm run build:canaveral` y los auxiliares locales `node work/cam86.mjs --pages`, `node work/check86.cjs` y `node work/route86.cjs --touch`. Falta comprobar la publicación.
+
+## P3-85 · Codex en develop 5a4441f1
+
+Turno libre. Actualizadas las 29 fichas de [Escobar](REFERENCES.md) en las dos colecciones privadas. Ocho bloques principales y 21 fotos con otros edificios identificados. El índice general de capturas ya contenía el registro y sus rutas. Se conservan los originales, los identificadores, las previsualizaciones y los cambios de P3-80 a P3-84 enumerados debajo. Sin commit ni publicación.
+
+Cambios en tools/canaveral/references.html y docs/project/{DECISIONS,HANDOFF,REFERENCES,ROADMAP,STATUS,TASKS}. En work/references se actualizan index.json, inventory.json, review.html y la selección por enlace en comparativa84.html. En ../MappeoBarrio/captures/fotos-propias/escobar-001 se actualizan manifest.json, manifest.csv, positions.geojson e index.html. Copia previa de las fichas en work/capturas85/previo.
+
+Comprobaciones locales con `work/geo/Scripts/python.exe tools/canaveral/references.py` y `work/geo/Scripts/python.exe work/verify85.py --live`. Se cotejaron SHA-256, GPS, rumbo, hora, precisión, archivos y correspondencias entre formatos. 29 cotejadas, cero duplicadas. `node work/index82.cjs`, `node work/end83.cjs`, `node work/checkgallery84.cjs` y `node work/links85.cjs` verificaron filtros, galerías, 29 enlaces distintos y selección del encuadre en Chrome. Enlaces locales y `git diff --check` correctos.
+
+Si se incorporan nuevas fotos, comprobar primero la huella. Conservar las comparativas locales mientras se usen sus enlaces. La inclinación no figura en el EXIF y las identificaciones de edificios secundarios son visuales.
+
+## P3-84 · Codex en develop 5a4441f1
+
+Turno libre. Segunda pasada por los 29 originales de Escobar. Se conservaron las dos copias catalogadas en P3-83. Trabajo local sin commit ni publicación. [Referencias y límites](REFERENCES.md). Abrir `work/references/comparativa84.html` para las 29 tomas, 13 controles adicionales y el filtro de 21 vistas nocturnas. Visor en `work/pages/index.html`.
+
+### Cambios sin commit
+
+- En tools/canaveral se añade escobar-housing.js. Se modifican escobar.js, escobar-corner.js, imperio.js, terrain.js, neighbourhood.js, fronts.js, viewer.js, delibes.js, market.js, pelabravo.js, jardines.js, striped-wing.js y windows.test.js.
+- En docs/project se actualizan DECISIONS, DELIBES46, HANDOFF, PELABRAVO, REFERENCES, ROADMAP, STATUS y TASKS.
+- Se mantienen los cambios anteriores de P3-80 a P3-83, también en MEDICION, MOVILIDAD, PILOT, flow.js, flow.test.js, journeys.js, mobility.js, neighbourhood.test.js, preview.mjs, references.html, references.py, shop-glass.js, shop-visit.js, escobar-corner.json y escobar-turn.js. No se repitió la exportación de MappeoBarrio.
+
+### Comprobación y reanudación
+
+- `node --test tools/canaveral/windows.test.js` pasó 5 pruebas, incluida la conservación de centros y roles al cambiar de cámara y perfil. `node --test tools/canaveral/*.test.js` pasó 39 y `npm test` pasó 86.
+- `npm run build:canaveral` y `node tools/canaveral/visit-check.mjs` en Chrome, 14 locales, tráfico y lluvia nocturna sin errores.
+- Ayudantes locales privados en work. `node work/cam84.mjs --pages`, `node work/run84.cjs final` y `node work/map84.cjs`. Comparados los encuadres frontales y oblicuos de las 13:30 y 23:30. Los nueve sólidos de las dos parcelas se ven solo en el plano. Conservar los JPEG base84 de P3-83 para el antes.
+- `work/geo/Scripts/python.exe work/gallery84.py`, `node work/checkgallery84.cjs` y `node work/end83.cjs`. Se cargaron las 134 imágenes, se comprobaron filtros, ancho móvil y galería anterior.
+- Enlaces relativos y `git diff --check` correctos.
+- La primera revisión mostró una terraza repetida, una cubierta demasiado alta y una pared blanca al fondo del jardín. Corregidas con 4444–4445 y 4454. Si hay nuevas vistas, cotejar primero los retornos de los patios, las profundidades y las caras posteriores. Sin ensayo en móvil físico.
+
+## P3-83 · Codex en develop 5a4441f1
+
+Cuatro ZIP y 29 originales en Volta, sin nuevos adjuntos. Colección escobar-001 registrada en ../MappeoBarrio/captures con 29 originales verificados. Se conserva delibes-001 y los 23 barridos. Ajustados rótulos, paños, puerta y esquina de Casa Elías, miradores y portal del 46 y testero opuesto. El primer pase en Chrome mostró parte del rótulo y el portal ocultos tras el volumen base. Se adelantaron los paños al plano del mirador y se ajustó el dintel al desnivel. Turno libre, sin commit ni publicación. Se conservan P3-80 a P3-82.
+
+Cambios en tools/canaveral/{escobar.js,market.js,pelabravo.js,shop-glass.js}, docs/project/{DECISIONS,DELIBES46,HANDOFF,REFERENCES,ROADMAP,STATUS,TASKS}. En ../MappeoBarrio/captures se actualiza index.json y se añade fotos-propias/escobar-001 con manifiestos, galería, originales y vistas previas. En work/references se enlaza el índice privado por hash y se añade comparativa83.html. Copia del índice previo en work/capturas83. No repetir la exportación sobre la colección existente.
+
+Verificados SHA-256, EXIF, CSV, GeoJSON e igualdad del índice previo al excluir la nueva entrada. work/geo/Scripts/python.exe tools/canaveral/references.py (29, sin duplicados), node work/index82.cjs y node work/end83.cjs (galería, filtro y comparativa). Chrome con node work/cam82.mjs --pages y node work/run83.cjs, ocho encuadres a las 13:30 y 23:30, de frente y oblicuos. Ayudantes locales en work. node --test tools/canaveral/windows.test.js (5), node --test tools/canaveral/*.test.js (39), npm test (86), npm run build:canaveral, node tools/canaveral/visit-check.mjs (14 locales, cero errores), enlaces y git diff --check correctos. Pendiente cotejar el interior y medir la entrada lateral, actualmente visual.
+
+## P3-82 · Codex en develop 5a4441f1
+
+Turno libre. Segundo lote de Escobar, [referencias](REFERENCES.md) y [Pelabravo](PELABRAVO.md). 9 HEIC nuevos, 29 cotejados en total. En 2430405VK5723A la huella es estimada. El identificador del volumen se añade al final para conservar el orden catastral. En la primera revisión se detectó y corrigió un escaparate genérico en los registros. Se conservan todos los cambios previos de P3-80 y P3-81. Sin commit ni publicación.
+
+Cambios de P3-82 en tools/canaveral/{escobar-corner.js,escobar-corner.json,escobar.js,fronts.js,imperio.js,jardines.js,neighbourhood.js,neighbourhood.test.js,pelabravo.js,preview.mjs,references.html,references.py,terrain.js,viewer.js,windows.test.js} y docs/project/{DECISIONS,HANDOFF,PELABRAVO,REFERENCES,ROADMAP,STATUS,TASKS}. Índice, originales, comparativa y ayudantes en work, fuera de Git.
+
+Desde la raíz, work/geo/Scripts/python.exe tools/canaveral/references.py (29, sin duplicados), work/geo/Scripts/python.exe tools/canaveral/test_references.py (2), node work/index82.cjs (29 previsualizaciones y siete parcelas principales). node --test tools/canaveral/windows.test.js (5), node --test tools/canaveral/*.test.js (39), npm test (86) y npm run build:canaveral correctos. node work/cam82.mjs --pages y node work/run82.cjs en Chrome, 12 encuadres de frente y en ángulo a las 13:30 y 23:30, cubierta, hueco de patio, colisión y destino de acera verificados. node work/end82.cjs comprueba las 27 imágenes de la comparativa y el visor compilado. Enlaces locales y git diff --check correctos.
+
+Al retomar, cotejar el frente de Imperio y el patio cuando haya referencias. Revisar la posible aparición de partes oficiales al regenerar. Sin ensayo en móvil físico.
+
+## P3-81 · Codex · 02/01/2027 · develop 5a4441f1
+
+Tres ZIP y 20 HEIC distintos cotejados por SHA-256. [Índice y límites](REFERENCES.md). Seis bloques ajustados. Cambios en tools/canaveral/{references.py,references.html,delibes.js,escobar.js,fronts.js,jardines.js,market.js,neighbourhood.js,pelabravo.js,shop-glass.js} y docs/project/{DELIBES46,REFERENCES,DECISIONS,ROADMAP,STATUS,TASKS,HANDOFF}. Se mantiene el trabajo previo de P3-80 incluido el ajuste anterior de shop-glass.js. Sin commit ni publicación.
+
+Desde la raíz, work/geo/Scripts/python.exe tools/canaveral/test_references.py (2), work/geo/Scripts/python.exe tools/canaveral/references.py (20 cotejadas), node work/index81.cjs (20 vistas, seis filtros), node --test tools/canaveral/windows.test.js (5), node --test tools/canaveral/*.test.js (39) y npm test (86). Chrome con node work/cam81.mjs --pages y node work/run81.cjs, 12 encuadres a las 13:30 y 23:30, de frente y en ángulo. Comparativa privada en work/references/comparativa81.html. Ayudantes locales fuera de Git.
+
+La compilación simple --pages omite destinos de tráfico de visit-check. Usar npm run build:canaveral antes de node tools/canaveral/visit-check.mjs. Compilación local correcta y 14 entradas y salidas sin errores. Enlaces locales y git diff --check correctos. Turno libre. Próxima evidencia útil, interior de Casa Elías, acceso lateral y patios. Las cotas y colores son aproximados. Sin medición de rendimiento en móvil.
+
+## P3-80 · 02/01/2027 · Codex en develop sobre 5a4441f1
+
+Después de publicar PUB-03, cambios de desarrollo local sin segundo push ni commit. En tools/canaveral se añade escobar-turn.js y se actualizan flow.js, flow.test.js, mobility.js, journeys.js, shop-glass.js, shop-visit.js y viewer.js. En docs/project se actualizan HANDOFF, TASKS, MEDICION, MOVILIDAD, PILOT, STATUS, ROADMAP y DECISIONS.
+
+npm run build:canaveral correcto, node --test tools/canaveral/*.test.js 39/39, npm test 86/86, node tools/canaveral/visit-check.mjs sin errores en las 14 tiendas. Inspección en Chrome de cuatro visitas y un giro. [Resultados en la Thor](MEDICION.md) en cuatro vistas. Sin sonda activa, visor por USB disponible. Quedan M01–M05 parciales. Siguiente paso, validar sentidos y prioridades de Escobar, generalizar los ramales y las agendas, probar aparcamiento y transbordos. [Limitaciones](MOVILIDAD.md).
+
+PUB-03 · 02/01/2027. Commit 5a4441f1 en origin/develop, 33 archivos. En Pages HTTP 200 y código del visor idéntico tras normalizar saltos de línea. Tras descomprimir, los datos difieren en doce números por un máximo de 1,12 × 10⁻¹⁶. Chrome recibió 580 veh/h a las 14 h 10, alternó entre históricos de 31 y 1 402 y recuperó el sensor. P3-80 reservado para cambios locales posteriores.
+
 ## PUB-03 · 02/01/2027 · develop desde 6cdce20b
 
 Se agrupan P3-76 a P3-79 por petición del usuario. Archivos en docs/project y tools/canaveral, incluidos modelos empaquetados en compilación y perfil agregado del sensor 11391. npm run build:canaveral correcto, node --test tools/canaveral/*.test.js 37/37 y npm test 86/86. Tras el push comprobar la versión pública y retomar M01–M05.

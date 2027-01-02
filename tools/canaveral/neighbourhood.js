@@ -1,3 +1,4 @@
+import {cornerBlock} from './escobar-corner.js';
 import {loadBinary} from './district-pack.js';
 import * as T from 'three';
 import {H} from '../../src/facade/layout.js';
@@ -16,15 +17,24 @@ export function reviewState(faces){
 export async function district(encoded,external=false,createWorker){
   const data=external?await loadBinary(encoded,createWorker):await new Response(
     new Blob([decodeBase64(encoded)]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  // Los índices de las piezas de Catastro se conservan al añadir la huella al final.
+  const corner=cornerBlock();
+  if(data.blocks.some(b=>b.id.split('-')[0]===corner.id.split('-')[0]))
+    throw Error('Revisar el bloque de Escobar antes de superponerlo a Catastro');
+  // Una pieza adicional, con GID posterior a los de las celdas empaquetadas.
+  data.surveyGids=[data.ids.length];
+  data.ids.push(data.blocks.length);
+  data.blocks.push(corner);
   for(const b of data.blocks){
     const seed=b.seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))&65535,0);
     b.style=b.use==='industrial'?7:b.use==='3_publicServices'?6:
       b.floors<=3?(b.area<125?4:5):H.pick({seed},'finish',[0,1,2,3]);
     b.y=grade(b.x,b.z);
     const u=.825*(b.x+92.79)+.565*(b.z+53.374),v=.825*(b.z+53.374)-.565*(b.x+92.79);
-    b.pilot=u>-114&&u<356&&((v>-30&&v<0)||(v>52&&v<86))||
+    b.escobarHousing=b.id==='2331205VK5723A-452263-4472899'||b.id==='2430406VK5723A-452300-4472874';
+    b.pilot=b.escobarHousing||b===corner||u>-114&&u<356&&((v>-30&&v<0)||(v>52&&v<86))||
       u>-114&&u<30&&v>99&&v<240;
-    Object.assign(b,reviewState(reviews[b.id]??{principal:null,laterales:null,posterior:null}));
+    Object.assign(b,reviewState(b.surveyFaces??reviews[b.id]??{principal:null,laterales:null,posterior:null}));
   }
   for(const id of Object.keys(reviews)){
     if(!data.blocks.some(b=>b.id===id))throw Error('Revisar correspondencia de fachada · '+id);
@@ -35,6 +45,11 @@ export async function district(encoded,external=false,createWorker){
 // Una cara solo se acredita con una recreación y una referencia explícita.
 const partial=(face,source)=>({[face]:source,laterales:null,posterior:null});
 const reviews={
+  '2331204VK5723A-452249-4472867':partial('Registros de Escobar','escobar.js · teléfono, armarios junto a la rampa'),
+  '2430401VK5723A-452350-4472908':partial('Testero de Escobar','escobar.js · teléfono, testero beige'),
+  '2331205VK5723A-452263-4472899':partial('Escobar','escobar-housing.js · teléfono, miradores y terrazas'),
+  '2430406VK5723A-452300-4472874':partial('Escobar','escobar-housing.js · teléfono, bandas y testero'),
+  '2329501VK5722G-452275-4472747':partial('Esquina hacia Imperio Argentina','escobar.js · teléfono, cornisa y cierre'),
   '2433404VK5723C-452324-4473027':{
     'Delibes 25':'delibes25.js y shops.js · dir1 000, dir2 054',
     'Pasaje de Galerna':'delibes25.js y galerna.js · dir2 002–005, 058 y 060',
@@ -72,15 +87,15 @@ const reviews={
     'Imperio Argentina':'pelabravo.js · Imperio dir1 012, 013 y 014',
     Pasaje:'pelabravo.js · delibes-001 017, 021 y 026',
     Piscina:'pelabravo.js · delibes-001 017 y Prygesa p. 6',
-    'José Escobar y Saliente':'pelabravo.js · Escobar dir1 013 en obra',
-    'Acabado de Escobar y paso bajo las viviendas':null
+    'José Escobar y Saliente':'pelabravo.js · teléfono, miradores y paso sobre pilares',
+    'Fondo del paso bajo las viviendas':null
   },
   '2331204VK5723A-452277-4472958':{
     'Delibes 46':'delibes.js y market.js · dir2 000, 057 y dir1 003',
     'Pasaje hacia Redpiso':'pelabravo.js · delibes-001 002, 003 y 007',
-    'José Escobar y Saliente':'pelabravo.js · dir2 046 y 047 en obra',
+    'José Escobar y Saliente':'pelabravo.js y market.js · teléfono, esquina y portal terminados',
     'Fondo al patio':'pelabravo.js · delibes-001 004 y dir2 044 en obra',
-    'Acabado de Escobar y bajos del patio':null
+    'Bajos del patio y fondo del paso':null
   },
   '2230108VK5723A-452124-4472874':{
     'Imperio Argentina':'jardines.js · Imperio 004, 006–009',
@@ -91,7 +106,7 @@ const reviews={
   '2230109VK5723A-452188-4472829':{
     'Imperio Argentina':'jardines.js · Imperio 012–015',
     Pasaje:'jardines.js · Imperio 010 y 011',
-    'José Escobar':'jardines.js · Escobar dir1 017 y dir2 048',
+    'José Escobar':'jardines.js · teléfono, esquina con Imperio y Escobar dir1 017 y dir2 048',
     'Patio y cubierta':null
   },
   '2331204VK5723A-452227-4472924':Object.fromEntries(Object.entries(survey.faces)
@@ -191,7 +206,11 @@ export function housing(scene,sources,createWorker,release,{horizon=false,dither
         const a=ring[i],c=ring[(i+1)%ring.length],w=a.distanceTo(c);
         if(w<.01)continue;
         const cols=Math.max(1,Math.round(w/(b.style===7?6:3.5)));
-        const style=w<2||rise<2?-1:b.style;
+        // Evitar que el lote genérico añada balcones y luces sobre los alzados de Escobar.
+        const exposed=(point,sign,edge)=>sign*(.825*(point.x+92.79)+.565*(point.y+53.374)-edge)>0;
+        const covered=b.id==='2329501VK5722G-452275-4472747'&&[a,c].every(p=>exposed(p,-1,82.6)||
+            .825*(p.y+53.374)-.565*(p.x+92.79)<221.6);
+        const style=covered||w<2||rise<2?-1:b.style;
         const key=(seed+i*37+Math.round(a.x*3+a.y*5))&1023;
         for(const [p,u,high] of [[a,0,0],[a,0,1],[c,cols,1],[a,0,0],[c,cols,1],[c,cols,0]]){
           const bottom=mh<.3?Math.min(b.y,grade(p.x,p.y))-.45:b.y+mh;

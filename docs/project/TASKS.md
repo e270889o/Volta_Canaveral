@@ -25,12 +25,19 @@ Las [dos líneas del plan](ROADMAP.md) avanzan por turnos. El orden dentro de ca
 | PUB-01 | Publicar piloto en Cloudflare Pages | Hecha | Codex | — | Pages verificado sin sesión |
 | PUB-02 | Publicar integración P3-73 | Hecha | Codex | — | Pages verificado en 91f8724b |
 | P3-75 | Activar simulación, interiores y publicar | Hecha | Codex | — | [Pruebas de simulación y accesos](MEDICION.md) · ver publicación en el relevo |
-| PUB-03 | Publicar P3-76 a P3-79 y verificar Pages | En curso | Codex | 2027-01-02T14:18:35+01:00 | Compilación y pruebas correctas |
+| P3-86 | Garaje del vial y cámara del mamut. Publicación de El Cañaveral | En curso | Codex | 2027-01-02T15:33:36+01:00 | Recorrido, comprobaciones y Pages |
+| P3-85 | Documentación individual de las fotos de Escobar | Hecha | Codex | — | [29 fichas](REFERENCES.md) verificadas y enlazadas, sin duplicados |
+| P3-84 | Segunda revisión detallada de los edificios de Escobar | Hecha | Codex | — | [29 referencias](REFERENCES.md), 42 comparaciones, 21 vistas nocturnas y 14 visitas comprobadas |
+| P3-83 | Capturas propias y revisión de la esquina de Casa Elías | Hecha | Codex | — | [29 fotos en MappeoBarrio](REFERENCES.md), 16 vistas y 14 visitas comprobadas |
+| P3-82 | Segundo lote de Escobar, catálogo y modelos | Hecha | Codex | — | [9 tomas nuevas y bloque con patio](REFERENCES.md), 24 vistas verificadas |
+| P3-81 | Fotos del teléfono, índice y fachadas | Hecha | Codex | — | [20 fotos, seis bloques](REFERENCES.md), vistas de día y noche y 14 visitas comprobadas |
+| P3-80 | M02 y M03 · Pasos y clientes visibles en las tiendas | Hecha | Codex | — | [Primer giro y cuatro destinos comerciales en local](MOVILIDAD.md) |
+| PUB-03 | Publicar P3-76 a P3-79 y verificar Pages | Hecha | Codex | — | Publicado 5a4441f1 y verificado en Pages |
 | P3-79 | Piloto de viajes M01–M04 y aforos reales | Hecha | Codex | — | [Piloto Delibes, cobertura parcial M01–M05](MOVILIDAD.md) |
 | P3-78 | Investigar fuentes y planificar viajes completos del barrio | Hecha | Codex | — | [Aforos y diseño](MOVILIDAD.md) |
 | M01 | Red de carriles y aceras con cruces, portales y accesos | Pausada | Codex | — | Falta extender los cruces y validar sentidos |
-| M02 | Viajes completos de coches y peatones sin retorno automático | Pausada | Codex | — | Paso sin retorno operativo, pendientes giros y garajes |
-| M03 | Agendas, estancias, aparcamiento y transbordos de EMT | Pausada | Codex | — | Dos itinerarios, faltan agendas y transbordos |
+| M02 | Viajes completos de coches y peatones sin retorno automático | Pausada | Codex | — | Giro de Escobar en local, pendientes más conexiones y garajes |
+| M03 | Agendas, estancias, aparcamiento y transbordos de EMT | Pausada | Codex | — | Clientes en cuatro salas en local, faltan agendas y transbordos |
 | M04 | Calibrar por aforos y añadir modo en directo con respaldo histórico | Pausada | Codex | — | 11391 activo, validar sentidos y más puntos |
 | M05 | Validar caudales, trayectos y rendimiento sostenido en Thor | Pausada | Codex | — | Muestra breve en Thor, falta serie larga |
 | P3-77 | Calidad visual, peatones y postprocesado con medición A/B | Hecha | Codex | — | [Modelos y comparativa A/B local](GRAFICOS.md) |

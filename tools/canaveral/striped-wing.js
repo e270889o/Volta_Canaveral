@@ -85,6 +85,27 @@ export function stripedWing({box,root,ink,coal,steel,chalk,opening}){
     side(s*12.4,19.38,-.3,8.5,.76,.6,chalk);
     side(s*12.4,19.79,-.3,8.55,.065,.66,steel);
   }
+  // IMG_4444–4445 y 4454. Desde Escobar se ve el alzado hacia el
+  // jardín por ambos lados del bloque arena. Ejes intermedios estimados.
+  const garden=(z,y,t,w,h,d,c,role)=>box(-16.37+t,y,z,w,h,d,c,-Math.PI/2,role);
+  for(const s of [-1,1]){
+    for(let i=0;i<5;i++){
+      const y=first+i*step;
+      const count=i<3?4:2;
+      const z=centerZ+s*(i<3?15.05:12.21);
+      garden(z,y,.035,count*2.85,1.56,.092,graphite);
+      for(let j=0;j<count;j++)opening(garden,z+s*2.85*(j-(count-1)/2),y,3*i+j+1,false,.091);
+    }
+    const z=centerZ+s*7.65;
+    garden(z,12.64,.11,4.91,17.92,.26,graphite);
+    for(let i=0;i<6;i++)opening(garden,z,first+i*step,i+2,false,.24);
+    garden(z,21.64,.1,5.08,.14,.53,steel);
+    garden(z,20.23,-3.22,4.91,2.77,6.51,graphite);
+  }
+  for(let i=0;i<5;i++){
+    garden(centerZ,first+i*step,.033,10.38,1.58,.086,graphite);
+    for(let j=-1;j<=1;j++)opening(garden,centerZ+j*3.35,first+i*step,i+j+2,false,.09);
+  }
   // The penthouse steps back again behind the upper terrace.
   box(-24.4,20.36,centerZ,7.2,2.72,28,chalk);
   box(-24.4,21.79,centerZ,7.38,.14,28.15,steel);

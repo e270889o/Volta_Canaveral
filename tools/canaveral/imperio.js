@@ -1,3 +1,7 @@
+import { gate } from './excavation.js';
+import { escobar } from './escobar.js';
+import { sandBlock, twoTone, sand } from './escobar-housing.js';
+import { escobarCorner } from './escobar-corner.js';
 import { fuentes } from './fuentes.js';
 import { pelabravoImperio } from './pelabravo.js';
 import { jardinesAlto, jardinesEscobar } from './jardines.js';
@@ -33,10 +37,10 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
       return retaining.add(x,y,z,w,h,d,c,turn);
     parts.push({x,y,z,w,h,d,c,turn,role});
   }
-  const firedBrick=new Set([0xc59870,0xbe906a,0xb67e54,0xac774f]);
+  const firedBrick=new Set([sand,0xb88d68,0xbe906a,0xa47655,0xac774f]);
   function finish(parent){
     const batch=facadeBatch(parts.map(r=>r.c),i=>parts[i].role,
-      c=>firedBrick.has(c)?-3:c===0x414044?-2:c===0x35373b||c===0x43464a?-1:0);
+      c=>firedBrick.has(c)?-3:c===0x414044?-2:c===0x35373b||c===0x43464a||c===0x847e76||c===0xaaa79f?-1:0);
     parts.forEach(({x,y,z,w,h,d,c,turn},i)=>{
       batch.setMatrixAt(i,new T.Matrix4().makeRotationY(turn).scale(new T.Vector3(w,h,d)).setPosition(x,y,z));
       batch.setColorAt(i,new T.Color(c));
@@ -114,6 +118,19 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
   // Dos promociones distintas a ambos lados del pasaje. Comparativas en
   // PELABRAVO.md y BOSQUE.md. Los antepechos de vidrio no emiten luz.
   const residential=(x,y,z,w,h,d,c,role,turn)=>box(x,y,z,w,h,d,c,turn,role);
+  escobarCorner(residential);
+  wall(56.73,170.5,56.73,179.5);
+  wall(108.02,166.98,117.1,166.98);
+  wall(82.4,218.2,119,218.2);
+  finish(root);
+  sandBlock(residential);
+  twoTone(residential);
+  escobar(residential);
+  sign(27.665,2.7,126.1,1.64,.42,Math.PI/2,'JOSÉ ESCOBAR Y SALIENTE','#e2cdb2','#252423');
+  wall(27.45,81.7,27.45,104.7);
+  wall(57.4,81.9,57.4,104.4);
+  wall(57.4,147.5,57.4,168.5);
+  finish(root);
   pelabravoImperio(residential);
   fuentes(residential);
   const glazing=new T.MeshStandardMaterial({
@@ -124,7 +141,11 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
     guard.position.set(x,y,z);
     root.add(guard);
   }
-  wall(28.39,168,28.39,194);
+  wall(28.39,154.4,28.39,194);
+  wall(28.39,145,28.39,148.2);
+  wall(28.39,148.2,17.61,148.2);
+  wall(28.39,154.4,17.61,154.4);
+  wall(17.61,148.2,17.61,154.4);
   wall(-36.15,195.04,28.39,195.04);
   wall(-111.15,168.73,-111.15,194.67);
   wall(-111.15,194.86,-46.86,194.86);
@@ -159,7 +180,10 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
   for(const s of [-1,1]){
     const x=-41.5+s*5.35;
     const start=s>0?76.28:57;
-    wall(x,start,x,194);
+    if(s>0){
+      wall(x,start,x,gate.v-gate.width/2);
+      wall(x,gate.v+gate.width/2,x,194);
+    }else wall(x,start,x,194);
     wall(x,194,x+s*6,194);
     const f=elevation(x,0,s*Math.PI/2);
     const fence=(a,b,open=false)=>{
@@ -187,7 +211,7 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
       }
     };
     let from=start;
-    for(const [z,w] of [[92,7.6],[s>0?118.35:124,1.9],[156,7.6]]){
+    for(const [z,w] of [[gate.v,gate.width],[s>0?118.35:124,1.9],[156,7.6]]){
       if(s>0 && z===156){
         fence(from,134,true);
         f(-134.14,1.58,0,.28,3.16,.33,cream);
@@ -203,9 +227,14 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
         f(u+1.23,1.4,.18,.38,.65,.065,steel);
         for(let i=0;i<6;i++)f(u+1.23,1.15+.09*i,.22,.29,.035,.02,coal);
       }
-      f(u,.38,0,w,.54,.12,ink);
-      for(const y of [.65,2.38])f(u,y,0,w,.09,.13,ink);
-      for(let j=0;j<=w/.13;j++)f(u-w/2+j*.13,1.5,0,.029,1.8,.046,ink);
+      // La puerta de la foto se repliega hacia la excavación. Se mantienen
+      // los machones y el bolardo, sin barrotes ni colisión transversal.
+      const dig=s>0&&z===gate.v;
+      if(!dig){
+        f(u,.38,0,w,.54,.12,ink);
+        for(const y of [.65,2.38])f(u,y,0,w,.09,.13,ink);
+        for(let j=0;j<=w/.13;j++)f(u-w/2+j*.13,1.5,0,.029,1.8,.046,ink);
+      }
       for(const dir of [-1,1]){
         const v=z+dir*(w/2+.24);
         if(w>=2 || dir!==-s)f(-s*v,1.3,0,.45,2.6,.41,coal);
@@ -215,6 +244,7 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
           wall(x-s*.6,v,x-s*.52,v);
         }
       }
+      if(dig)continue;
       if(w>2){
         if(s>0 && z===156){
           for(const d of [1.1,3.7,6.3]){

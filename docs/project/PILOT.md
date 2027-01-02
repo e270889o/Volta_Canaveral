@@ -1,10 +1,20 @@
 # El Cañaveral · barrio completo
 
-## Tráfico y compras · P3-79 local
+## P3-86 · Excavación del vial
+
+En Mapa → Ir a… elegir **Restos arqueológicos · Mamut**, o usar [el acceso directo](https://volta-canaveral.pages.dev/#mamut) al abrir el visor. Se llega frente al portón. Desde Miguel Delibes queda a la izquierda, junto al edificio de bandas blancas del pasaje hacia Imperio Argentina. Caminar entre las antorchas y seguir la rampa. La cinta delimita la zona de visita. Para salir, desandar el camino hasta la calle o elegir otro destino en el mapa.
+
+La excavación y el mamut son ficción del juego. La escena no documenta un hallazgo real. El portal proyecta la misma escena visitable desde la calle. La cámara exterior se queda en el umbral durante el descenso y el movimiento continúa en coordenadas interiores. La planta del mapa conserva su relieve.
+
+## P3-80 · Observación del giro y las compras
+
+En Mapa → Ir a… elige **Giro · José Escobar**. El 18/11/2026 a las 18 h hay demanda alta. Dar tiempo a que lleguen los coches y cambie el semáforo. En **Portal · Ruta de compras** se inicia el recorrido a Casa Elías. Desde el inicio del paseo, con el paso despejado, la primera visita a Casa Elías comienza hacia el segundo 34. En farmacia y Ferrokey se ven clientes más adelante. Situarse a un lado de la puerta para no bloquear el paso. La estancia en las viviendas sigue siendo lógica. Ver [límites](MOVILIDAD.md).
+
+## Tráfico y compras · P3-79 publicado en PUB-03
 
 Abre el reloj, pulsa **Ahora** y activa **Usar aforo en «Ahora»**. Aparece la fuente y el caudal de referencia en veh/h. El sensor municipal puede llevar varios minutos de retraso. Desactiva la casilla para evitar consultas. Al elegir otra hora se usa el perfil del mes indicado. El cambio modifica las llegadas progresivamente. Para contrastar, compara las 03 h y 18 h de un miércoles.
 
-En **Mapa → Ir a…** elige **Portal · Ruta de compras** al comenzar, **Peatones · Casa Elías** o **Tráfico · Miguel Delibes**. Los dos peatones recorren las aceras, esperan al cruzar y permanecen un rato ocultos en sus destinos. [Cobertura y límites](MOVILIDAD.md).
+En **Mapa → Ir a…** elige **Portal · Ruta de compras** al comenzar, **Peatones · Casa Elías** o **Tráfico · Miguel Delibes**. En la versión pública los dos peatones recorren las aceras, esperan al cruzar y permanecen un rato ocultos en sus destinos. [Cobertura y límites](MOVILIDAD.md).
 
 ## Peatones · P3-77 local
 
@@ -12,7 +22,7 @@ En **Mapa → Ir a… → Peatones · Casa Elías** se ve el primer cruce. Esper
 
 ## Visitas y tráfico · P3-76 local
 
-Abre **Mapa → Ir a…** y elige una tienda. Desde Inicio, avanza con W o el stick izquierdo hacia Ferrokey. Alinea el paso con la puerta y crúzala andando. Para salir retrocede o vuelve por el mismo hueco. Los [14 locales](REFERENCES.md) conservan la orientación y tienen distribución provisional. El archivo ficticio sigue disponible al fondo de Megafruta. La [versión publicada](https://volta-canaveral.pages.dev/) de P3-75 aún ofrece los botones de acceso.
+Abre **Mapa → Ir a…** y elige una tienda. Desde Inicio, avanza con W o el stick izquierdo hacia Ferrokey. Alinea el paso con la puerta y crúzala andando. Para salir retrocede o vuelve por el mismo hueco. Los [14 locales](REFERENCES.md) conservan la orientación y tienen distribución provisional. El archivo ficticio sigue disponible al fondo de Megafruta. La [versión publicada](https://volta-canaveral.pages.dev/) de PUB-03 permite cruzar andando.
 
 El destino **Tráfico · Miguel Delibes** permite observar la calzada. Los coches aparcados permanecen quietos. La simulación de coches con demanda variable, dos peatones y autobuses se ejecuta a pie en la avenida. Mapa la pausa. En el reloj, elige tiempo, lluvia y sonido ambiente opcional. Los autobuses dependen del día de servicio de los [datos de EMT y CRTM](MEDICION.md) y no representan posiciones en tiempo real. Para reproducir la prueba elige el 02/01/2027 a las 09:39.
 
