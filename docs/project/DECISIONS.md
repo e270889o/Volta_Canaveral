@@ -1,5 +1,260 @@
 # Registro de decisiones
 
+## 2027-01-02 · P3-73 · Integración en develop
+
+Se conservan los lotes, la carga y las fases de semáforo de A con el arbolado, los huecos y las cámaras de B. El paseo principal mantiene WebGL2. La entrada continua sigue en el ensayo independiente hasta verificar colisión, coste y giro en dispositivo físico.
+
+La foto manual y la confirmación del usuario prevalecen sobre el frente histórico. Ferrokey ocupa provisionalmente u 9–15 m y Loterías 15–18,71 m. La proyección del interior termina en su medianera. Se elimina el 25 como supuesto número de administración. Los demás escaparates usan los atlas existentes, sin emisión residencial ni fotos de terceros. Ver [fuentes y límites](REFERENCES.md).
+
+## Cierres originales de las dos copias · historial anterior a la integración
+
+## B1 · Cierre local del 02/01/2027
+
+- Contar grupos de caras documentadas por separado de la aprobación de un bloque. Conservar supuestos y fechas en las [fichas](BUILDINGS.md#fichas-por-inmueble--b1). Sin muestra positiva de altura de edificio en la cobertura consultada, las cotas por fotografía son estimaciones.
+- Mantener el generador del 25 por su menor coste frente al GLB de control. Preservar el centro y el rol del cristal entre niveles de detalle. En el paseo se simula la profundidad del escaparate. Probar la entrada de forma aislada mientras falten medidas del acceso y presupuesto de rendimiento.
+- Comparar las 13 series sobre una sola compilación. Separar las cámaras con referencia de los controles y las pruebas de móvil emulado de la validación en dispositivo físico.
+
+[Historial de la línea B](BITACORA_B.md#decisions) · 02/01/2027.
+
+## 2027-01-02 · Configuración de referencia al cierre de A
+
+Conservar la franja de hojas sin pérdida, los pavimentos WebP de 512, la carga en segundo plano, el descarte por volumen y la preparación gráfica para las mediciones de referencia. Los grupos de viario y la compresión adicional de color no acreditaron una mejora de tiempo en el equipo local. Mantener el transporte con una hora manual en los ensayos de fecha fija. En caso de caídas de rendimiento, conservar la primera observación y separar las repeticiones instrumentadas.
+
+
+## 2027-01-02 · Comparación temporal de R01
+
+Dar por terminado el recorrido cronometrado al llegar a la última cámara y medir el mapa aparte. El ensayo breve conserva la convención inicial para comparar con las primeras series. En media hora mostrar por vuelta los FPS, el mínimo en cinco segundos y el máximo de memoria JS cuando esté disponible.
+
+
+## 2027-01-02 · Margen conservador del viario
+
+Para la prueba de grupos de índices, aceptar un ligero aumento de triángulos si se evitan reconstrucciones a cada paso. El criterio de renovación incluye la orientación de los seis planos y el tamaño de la malla. Se mantiene la comprobación de visibilidad de la malla completa en cada fotograma.
+
+
+## 2027-01-02 · Conservar el muestreo del cielo
+
+Precalcular los índices por eje sin cambiar las distancias de los rayos ni las alturas. Mantener la lectura de la rasante y la altura del edificio con los dos bytes originales para el reloj. El nuevo cálculo de CPU no activa por defecto el experimento de sondas.
+
+
+## 2027-01-02 · Separar fidelidad de color y transparencia de vegetación
+
+Conservar la franja RGBA exacta y ofrecer por separado una variante con compresión de color. En ambos casos comprobar las cuatro celdas y mantener el canal alfa completo para que la cobertura de las hojas siga el mismo patrón.
+
+
+## 2027-01-02 · Regularidad de los autobuses del piloto
+
+Adaptar la velocidad a la distancia y tiempo disponibles sin superar 9 m/s ni anteponer la hora al paso peatonal o a los semáforos. Mantener el panel de horarios como referencia estática. Los retrasos de la animación se evalúan con la misma red de cruces y el extracto local del visor.
+
+
+## 2027-01-02 · Medición larga acotada
+
+En media hora conservar 360 ventanas de cinco segundos, estadísticas acumuladas y cuatro fotogramas de referencia. Para el p99 se usa un histograma de décimas de milisegundo. El último cubo indica saturación desde 999,95 ms. Conservar el máximo exacto, los tramos vacíos y el pico de heap por ventana. Separar las señales de transferencia observadas de la caché declarada por el usuario.
+
+
+## 2027-01-02 · Separar estabilidad y diagnóstico
+
+El recorrido breve identifica el coste por origen. Para estabilidad se fija el tiempo de paso por cámara y se cuentan fotogramas por ventanas de cinco segundos, incluidas las vacías. La media global puede ocultar un bloqueo. La descarga local queda sin dato y la emulación nunca valida la meta de móvil físico.
+
+
+## 2027-01-02 · Actualizaciones parciales de instancias
+
+Conservar matrices, colores y rol de cristal en la misma posición cuando no cambia el índice de origen. Subir el intervalo modificado y acumular cambios aún no enviados. Medir aparte el tráfico de búferes y el tiempo de fotograma.
+
+
+## 2027-01-02 · Tramos de suelo y tiempo de animación
+
+Agrupar teselas contiguas solo dentro de la opción de volumen y conservar el control separado en el banco. Limitar el tiempo de movimiento al intervalo de 0 a 50 ms tras la compilación, también al controlar el mapa.
+
+
+## 2027-01-02 · Controles inertes durante la preparación
+
+Permitir que Chrome pinte los controles a pie mientras se compilan los materiales. Conservar su bloqueo hasta retirar la pantalla de carga y registrar ese momento independientemente del primer dibujo.
+
+
+## 2027-01-02 · Separar demostración y prueba sin consola
+
+La variante portátil incluye los paquetes en el propio documento y puede leerse sin red. Mantener el recorrido de campo sin tráfico ni meteorología al comparar con la referencia. Reservar la medición de descarga para HTTP.
+
+
+## 2027-01-02 · Identificar la compresión HTTP
+
+Servir solo la página y sus recursos desde bucle local. La compresión de HTML se activa con `--gzip`. Separar las muestras comprimidas para no atribuir a cambios en la escena la diferencia del transporte.
+
+
+## 2027-01-02 · Hoja de vegetación reducida
+
+Reservar `--leaf-strip` para el atlas del piloto con cuatro celdas. Se ahorran 32 MiB de datos de textura nominales sin reducir la resolución de cada celda. Mantener la hoja completa como referencia visual.
+
+
+## 2027-01-02 · Modelos en el visor HTTP
+
+Separar coches y mobiliario del documento cuando se genera la salida por paquetes. Verificar el contenido descomprimido antes de guardar el lote con nombre derivado de sus bytes.
+
+
+## 2027-01-02 · Reparto del corte del MDT
+
+Usar un Worker adicional solo con `--stream` para repartir las superficies regulares del viario. Mantener el ajuste local para piezas transformadas y tareas incompletas tras un fallo. El límite de espera final no mide el coste total de la construcción.
+
+
+## 2027-01-02 · Recursos de cielo
+
+Generar el entorno una sola vez con los parámetros actuales de Volta y liberar los recursos de cálculo. La preparación de efectos permanece junto a la del paseo porque adelantarla no dio una mejora consistente.
+
+
+## 2027-01-02 · Separar inicio del proceso y caché HTTP
+
+Usar `--fresh` al evaluar la preparación de gráficos. Sigue disponible la reutilización del proceso entre parejas para comparar con las series históricas.
+
+
+## 2027-01-02 · Separar las configuraciones de medición
+
+El identificador de compilación, el trayecto y el entorno deben coincidir antes de calcular medianas. Mantener el primer intervalo aparte y mostrar el porcentaje de intervalos posteriores de más de 33,33 ms. Indicar el tipo de equipo de forma explícita.
+
+
+## 2027-01-02 · Viento por ejemplar
+
+Conservar la fase de la copa al cambiar de detalle con el origen de la instancia. Evitar la actualización continua del mapa de sombras por unos centímetros de movimiento de hojas.
+
+
+## 2027-01-02 · Reflejos en pantalla
+
+Reservar `--wet-reflections` para quien quiera evaluar el coste extra en lluvia. Implica `--weather` y suma dos pases en Medio. Se conserva la rugosidad de la superficie como alternativa sin esos pases.
+
+
+## 2027-01-02 · Sonido opcional del tráfico
+
+Compartir dos fuentes por familia y ponderar sus ganancias por velocidad y distancia. Los motores solo acompañan a los vehículos activos con ambiente habilitado. Mantener el silencio al iniciar y en el mapa.
+
+
+## 2027-01-02 · Alternar entre mapa y paseo
+
+Ofrecer --prewarm y --map-warm por separado. La primera reduce el bloqueo al entrar a pie a costa de preparar más trabajo antes de mostrar el mapa. La segunda prepara los materiales visibles del mapa cuando se empieza a pie. No habilitarlas de forma general sin medir el arranque en el dispositivo objetivo.
+
+
+## 2027-01-02 · Índices del viario
+
+Mantener --road-groups opcional. Se conservan selección y píxeles, pero el coste de actualizar el índice anula el ahorro de dibujo en escritorio. Separar las pruebas GPU de los tiempos habituales.
+
+
+## 2027-01-02 · Comparación integrada
+
+Usar conjunto como referencia local de optimizaciones opcionales, separando el primer arranque del proceso de las medianas de visita. Medir el viario antes de introducir más variantes.
+
+
+## 2027-01-02 · R01 portátil
+
+Usar el mismo cálculo para el JSON descargable y el informe de Chrome. Identificar tipo de equipo y resolución. No inferir móvil físico a partir de la entrada táctil ni asignar bytes de red a un archivo local.
+
+
+## 2027-01-02 · Tramo de autobús
+
+Separar los puntos de referencia del horario y el centro del vehículo, en especial junto al paso de cebra de Alto del Esparragal. Simular demoras por prioridad peatonal sin modificar el horario de referencia.
+
+
+## 2027-01-02 · Transporte de referencia
+
+Se usa el GTFS de EMT publicado por el [CRTM](https://crtm.maps.arcgis.com/home/item.html?id=868df0e58fca47e79b942902dffd7da0) con servicios de diciembre de 2026. El paquete del Ayuntamiento del 30 de diciembre solo contenía servicios festivos para las tres líneas. No combinar ediciones. Tratar las horas como referencias de simulación.
+
+
+## 2027-01-02 · Alternativas de pavimento
+
+Conservar la ruta WebP cuando falta S3TC o falla el contenedor. BC1 de 1024 consume más transferencia que la referencia. Reservar la decisión de calidad por dispositivo hasta medir en móvil físico.
+
+
+## 2027-01-02 · R09 y primer uso de materiales
+
+Descartado ocultar el piloto por distancia para resolver la pausa. El trabajo aparecía al regresar. Mantener --prewarm optativo para inicio a pie. El beneficio en el paseo debe contrastarse con el arranque y la memoria del teléfono.
+
+
+## 2027-01-02 · R13 en un banco aparte
+
+La reducción de llamadas del sector recortado no se tradujo en mejoras estables al esperar al dibujo. Mantener el acceso WebGL2 y separar la compatibilidad WebGPU en navegador de la prueba nativa de ThreeRT.
+
+
+## 2027-01-02 · Circulación opcional
+
+G-D1 comparte el reloj de semáforos y movimiento en --traffic. Conservar la prioridad de quien ya está cruzando aunque cambie la fase. No extrapolar el ciclo local a una frecuencia real.
+
+
+## 2027-01-02 · G-D2
+
+Preservar la referencia despejada y ofrecer los estados meteorológicos con --weather. Usar los generadores de Volta y preparar el audio solo por acción del usuario. Mantener el mapa legible sin lluvia.
+
+
+## 2027-01-02 · R12
+
+Mantener las sondas en --probes. El resultado depende del color del rebote nocturno. La luma de las capturas permite comparar legibilidad, pero no demuestra por sí sola precisión lumínica.
+
+
+## 2027-01-02 · R10
+
+Comparar con capturas sin carga asíncrona de detalle. Limitar el descarte de muros a receptores completamente ocultos. No activarlo de serie por el escaso ahorro frente a las cajas de volumen.
+
+
+## 2027-01-02 · Horizonte
+
+Conservar índices y normales del mapa para dibujar el terreno por sectores a pie. El MDT periférico opcional es fondo visual, sin destinos. Reutilizar la geometría con identidad de bloque detrás de la niebla. Mantener --dither como experimento.
+
+
+## 2027-01-02 · R09 por capas
+
+El distrito descomprimido y las colisiones son independientes del detalle descargable. Usar un Worker de arranque y otro para el detalle de proximidad. Al retirar un lote, darlo de baja en el historial de movimiento para evitar retener sus matrices. Dejar --stream en prueba hasta validar los saltos y el móvil.
+
+
+## 2027-01-02 · Transporte de R08
+
+Mantener la página autónoma para las herramientas por file://. Activar por separado --assets para ensayar descarga HTTP y caché local. Comparar todos los paquetes con el lector original antes de generar la variante LDN2. Mantener la resolución de pavimento reducida como prueba explícita.
+
+
+## 2027-01-02 · Lotes de R07
+
+Conservar extrusiones para el plano y la identificación de caras. En calle agrupar por material y sector. BatchedMesh ahorra menos de una llamada adicional por fotograma en esta muestra. Mantenerlo como opción de comparación del banco local.
+
+
+## 2027-01-02 · R01 en la copia A
+
+Fijar cámaras y perfil en una compilación local separada. Medir capturas y tiempos en ejecuciones distintas. Separar el primer intervalo y el mapa del paseo.
+
+## Historial previo
+
+## 2027-01-02 · Referencias por negocio
+
+P3-72. Por indicación del usuario, sus fotos manuales del teléfono prevalecen. Consultar Google Imágenes y Maps para cada fachada e interior comercial. Conservar la separación actual de Ferrokey y Loterías según el [ejemplo documentado](REFERENCES.md).
+
+## 2027-01-02 · Ejecución nocturna en dos copias
+
+Por petición del usuario, el chat principal coordina y los dos chats de implementación avanzan hasta las 07:00 de Madrid. Cada copia conserva un solo escritor. Compartir cámaras y resultados del piloto y revisar diferencias antes de integrar. Sin publicación.
+
+## 2027-01-02 · Dos líneas independientes
+
+P3-70. El usuario elige prioridades separadas para tecnología y arquitectura. La medición del visor y la investigación fotográfica pueden avanzar por turnos sin bloquearse. Se comparan los resultados en el piloto, al ampliar sectores y al probar accesos.
+
+## 2027-01-02 · Plan general
+
+P3-69. La fase 3 incorpora interiores visibles y la fase 6 el acceso transitable. La fase 7 conserva las opciones de producto pendientes. Integrar el plan no inicia su ejecución.
+
+## 2027-01-02 · Paso por el umbral
+
+P3-68. El usuario elige caminar por la puerta sin cortes siempre que sea posible. R11 admite una transición breve cuando el rendimiento la requiera. Validar el cruce en ambos sentidos respecto a R01.
+
+## 2027-01-02 · Fidelidad por estancia
+
+P3-67. Aplicar el mismo criterio al interior visible y al transitable. Reproducir lo documentado y usar genéricos solo para lo desconocido, adaptados a superficie y actividad. Registrar la procedencia para poder reemplazar cada parte provisional.
+
+## 2027-01-02 · Espacios visitables
+
+P3-66. El usuario incluye todos los espacios que podamos reproducir, sin limitar R11 a los comercios. La prueba inicial de una estancia sirve para validar el acceso.
+
+## 2027-01-02 · Profundidad desde la calle y entrada opcional
+
+P3-65. Priorizar la percepción de profundidad al mirar por ventanas y escaparates. Estudiar por separado la posibilidad de entrar por la puerta. El [plan](FACHADAS.md) dejó abiertas las puertas elegibles y el tratamiento de interiores sin referencias. Blender y ThreeRT se evaluarán como opciones. El orden propuesto en el [roadmap](ROADMAP.md) no autoriza la implementación.
+
+## 2027-01-01 · Fidelidad fotográfica en todo el barrio
+
+P3-64. Por indicación del usuario, maximizar el número de edificios reconocibles a partir de fotografías del propio inmueble. La cobertura genérica es provisional y se limita a partes sin datos. La revisión de G-B2 se hace [por cara](BUILDINGS.md) para aprovechar también las referencias parciales.
+
+P3-63 · Leer la Gamepad API del navegador con zona muerta radial y pulsaciones individuales. Reutilizar el movimiento, las colisiones y los límites de cámara existentes.
+
 P3-61 · Los 313 destinos de cruce proceden de nodos con tres o más aristas, agrupados por proximidad y nombres, con acera válida a un máximo de 32 m. El toque libre busca en 45 m y la selección de edificio puede ampliar la búsqueda a 95 m. En ausencia de acera se evita el salto. En móvil sin preferencia guardada se inicia en Automático medio. El mapa automático conserva sombras. Los bordillos y salientes se generan por proximidad, la base y las colisiones quedan disponibles desde el inicio.
 
 P3-61 · Conservar el piloto como referencia local y generar la ampliación por separado con los mismos ejes. Catastro para los bloques, OSM para el viario. No completar automáticamente discrepancias OSM. Clasificar por bloque y fachadas recreadas, sin inferir fidelidad de una foto disponible. Baldosas y contornos ocultables, independientes de las marcas viales.

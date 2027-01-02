@@ -1,6 +1,10 @@
-import { escobarEnd, imperioBase, altoFront } from './cross-streets.js';
+import { fuentes } from './fuentes.js';
+import { pelabravoImperio } from './pelabravo.js';
+import { jardinesAlto, jardinesEscobar } from './jardines.js';
+import { creamWing } from './cross-streets.js';
 import { stripedWing } from './striped-wing.js';
-import { gradeBoxes } from './terrain.js';
+import { grade, gradeBoxes } from './terrain.js';
+import { passageLights } from './planting.js';
 import * as T from 'three';
 import { facadeBatch } from './daylight.js';
 import { paint } from './fronts.js';
@@ -21,7 +25,7 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
   roads.add(path);
   blocks.add(site);
   const chalk=0xf6f4ee, coal=0x47474c, ink=0x252930, cream=0xf3e7cc;
-  const steel=0x939799, yellow=0xf6af28, clay=0xc18a60;
+  const steel=0x939799, yellow=0xf6af28, edgeGrey=0x32353a;
   const parts=[];
   const retaining=gradeBoxes(path);
   function box(x,y,z,w,h,d,c,turn=0,role=false){
@@ -29,9 +33,10 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
       return retaining.add(x,y,z,w,h,d,c,turn);
     parts.push({x,y,z,w,h,d,c,turn,role});
   }
+  const firedBrick=new Set([0xc59870,0xbe906a,0xb67e54,0xac774f]);
   function finish(parent){
     const batch=facadeBatch(parts.map(r=>r.c),i=>parts[i].role,
-      c=>c===0x414044?-2:c===0x35373b||c===0x43464a?-1:0);
+      c=>firedBrick.has(c)?-3:c===0x414044?-2:c===0x35373b||c===0x43464a?-1:0);
     parts.forEach(({x,y,z,w,h,d,c,turn},i)=>{
       batch.setMatrixAt(i,new T.Matrix4().makeRotationY(turn).scale(new T.Vector3(w,h,d)).setPosition(x,y,z));
       batch.setColorAt(i,new T.Color(c));
@@ -55,6 +60,9 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
   }
   function surface(x,z,w,d,y,material){
     const geo=new T.PlaneGeometry(w,d).rotateX(-Math.PI/2).translate(x,y,z);
+    // Las caras superiores transitables reciben la sombra del entorno.
+    // Evitar que su propio mapa de profundidad raye la arena y el adoquín.
+    material.shadowSide=T.BackSide;
     const mesh=new T.Mesh(geo,material);
     mesh.receiveShadow=true;
     path.add(mesh);
@@ -78,6 +86,12 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
       x+u*Math.cos(turn)-offset*Math.sin(turn),y,z-u*Math.sin(turn)-offset*Math.cos(turn),
       w,h,d,color,turn,role);
   }
+  // Los registros y la ventilación son opacos, incluso en el lote nocturno.
+  function louvres(f,u,y,w,h,t){
+    f(u,y,t,w,h,.043,ink);
+    const n=Math.round(h/.055);
+    for(let i=1;i<n;i++)f(u-w*.01,y-h/2+h*i/n,t+.031,w-.062,.017,.041,0x44484b);
+  }
   function opening(f,u,y,i,bay=false,depth=0){
     const w=bay?2.82:1.88,h=bay?2.32:1.3, t=depth+(bay?.88:0);
     if(bay) {
@@ -93,83 +107,52 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
     if(drop)f(u,y+(h-drop)/2,t+.2,w,drop,.055,0x43464a);
     f(u,y-h/2-.06,t+.13,w+.15,.07,.31,0x636468);
   }
-  function mass(x,z,w,d,color,height=19.5){
-    box(x,height/2,z,w,height,d,color);
-    box(x,height+.05,z,w+.14,.12,d+.14,steel);
-    box(x,height+1.23,z,w*.73,2.38,d*.68,color);
-    box(x,height+2.49,z,w*.74,.15,d*.7,coal);
-    for(const s of [-1,1])box(x+s*w*.25,height+2.96,z,1.25,1.15,1.25,coal);
-  }
   stripedWing({box,root,ink,coal,steel,chalk,opening});
   finish(root);
-  // Cream wings with projecting bays.
-  for(const [x,side] of [[-59,1],[-103,-1]]){
-    mass(x,124.5,16,45,cream);
-    const f=elevation(x+8*side,124.5,-side*Math.PI/2);
-    if(side<0)altoFront(f,opening,cream,coal,ink);
-    else {
-      f(0,2.05,.08,44.9,4.1,.18,coal);
-      for(let i=0;i<5;i++){
-        const y=5.8+i*2.99;
-        for(let j=0;j<14;j++){
-          const u=(j-6.5)*3.08;
-          opening(f,u,y,3*i+5*j,[1,5,8,12].includes(j));
-        }
-      }
-    }
-    for(const s of [-1,1]){
-      const end=elevation(x,124.5+22.5*s,s>0?Math.PI:0);
-      end(1,9.78,.07,7,19.5,.18,coal);
-      for(let i=0;i<5;i++){
-        const y=5.8+2.99*i;
-        for(const u of [-5,-1,2,5])opening(end,u,y,i+u+7,false,.18);
-        end(0,y-1.26,.95,6,.22,1.94,coal);
-        end(0,y-.68,1.88,6,1,.08,ink);
-        for(const u of [-2.94,2.94])end(u,y,1.8,.16,3,.16,steel);
-      }
-    }
+  // Los dos frentes de 2331206 ya forman parte del piloto.
+  for(const side of [-1,1])creamWing({side,box,elevation,opening,cream,coal,ink});
+  // Dos promociones distintas a ambos lados del pasaje. Comparativas en
+  // PELABRAVO.md y BOSQUE.md. Los antepechos de vidrio no emiten luz.
+  const residential=(x,y,z,w,h,d,c,role,turn)=>box(x,y,z,w,h,d,c,turn,role);
+  pelabravoImperio(residential);
+  fuentes(residential);
+  const glazing=new T.MeshStandardMaterial({
+    color:0x9cadb8,transparent:true,opacity:.37,roughness:.27,depthWrite:false
+  });
+  for(const [x,y,z,w] of [[-2.185,5.08,194.72,43],[-81.01,5.09,194.5,43.32],[-91.84,5.09,168.04,21.66]]){
+    const guard=new T.Mesh(new T.BoxGeometry(w,.82,.03),glazing);
+    guard.position.set(x,y,z);
+    root.add(guard);
   }
-  // 15–27. Mirrored corners at Imperio Argentina and the ochre pair beyond.
-  for(const side of [-1,1]){
-    const x=side<0?-81:-2;
-    for(const ochre of [false,true]){
-      const z=ochre?224.5:181;
-      const color=ochre?clay:chalk;
-      mass(x,z,59,ochre?23:26,color,ochre?22.5:19.5);
-      if(!ochre && side>0){
-        escobarEnd(elevation(27.5,z,-Math.PI/2),opening,ink,coal,chalk);
-        wall(28.39,168,28.39,194);
-      }
-      const end=elevation(x-side*29.5,z,side*Math.PI/2);
-      const front=elevation(x,z+(ochre?-11.5:13),ochre?0:Math.PI);
-      const back=elevation(x,z+(ochre?11.5:-13),ochre?Math.PI:0);
-      for(let i=0;i<(ochre?6:5);i++){
-        const y=5.75+i*3;
-        for(const face of [front,back]){
-          const whiteFront=!ochre && face===front;
-          face(0,y,.045,54,1.45,.1,whiteFront?0x88898b:coal);
-          for(let j=0;j<17;j++){
-            const bay=whiteFront?[1,7,8,14].includes(j) && i>0:!ochre && j%5===2;
-            opening(face,(j-8)*3.18,y,i*3+j,bay,.1);
-          }
-        }
-        if(ochre)end(0,y,.035,20,1.45,.08,coal);
-        for(const u of [-9,-5,-1.45,1.45,5,9])opening(end,u,y,Math.round(i+u+10),!ochre && Math.abs(u)===5,.11);
-        if(!ochre)for(let k=0;k<8;k++)end(0,y-1+k*.16,.4,5,.048,.12,ink);
-      }
-      imperioBase(front,ochre,side*6,ink,coal,chalk,clay);
-      const boundary=ochre?212.6:195.04;
-      wall(x-29.5,boundary,x+29.5,boundary);
-      // The former blank return at the far end of the ochre wing.
-      if(ochre){
-        const outer=elevation(x+side*29.5,z,-side*Math.PI/2);
-        for(let i=0;i<5;i++){
-          outer(0,5.75+i*3,.04,19,1.45,.1,coal);
-          for(let j=-2;j<=2;j++)opening(outer,j*3.65,5.75+i*3,j+3+i,false,.12);
-        }
-      }
-    }
+  wall(28.39,168,28.39,194);
+  wall(-36.15,195.04,28.39,195.04);
+  wall(-111.15,168.73,-111.15,194.67);
+  wall(-111.15,194.86,-46.86,194.86);
+  sign(-84.05,2.1,194.71,5.83,.56,0,'IMPERIO ARGENTINA  3 · 5 · 7','#f4f3ef','#252930');
+  sign(-108.55,4.95,194.1,1.14,.28,0,'IMPERIO ARGENTINA','#294678','white');
+
+  // Los Jardines del Cañaveral y el ala de Escobar, fotos de JARDINES.md.
+  jardinesAlto(residential);
+  jardinesEscobar(residential);
+  for(const [a,b] of [[-110.6,-51.39],[-31.83,27.38]]){
+    wall(a,211.76,b,211.76);
+    wall(a,211.76,a,236.52);
+    wall(b,211.76,b,235.85);
   }
+  sign(-109.82,5.08,213.09,1.19,.33,Math.PI,'IMPERIO ARGENTINA','#24346a','white');
+  sign(26.52,3.54,211.923,1.19,.33,Math.PI,'IMPERIO ARGENTINA','#24346a','white');
+  const lettering=paint(768,220,ctx=>{
+    ctx.fillStyle='#212631';
+    ctx.font='bold 49px Arial';
+    ['RESIDENCIAL','LOS JARDINES DEL CAÑAVERAL','C/ ALTO DEL ESPARRAGAL','210–228'].forEach((line,i)=>{
+      ctx.fillText(line,5,45+i*54,756);
+    });
+  });
+  lettering.alphaTest=.42;
+  const nameplate=new T.Mesh(new T.PlaneGeometry(2.48,.71),lettering);
+  nameplate.rotation.y=Math.PI;
+  nameplate.position.set(-84.27,3.37,211.94);
+  root.add(nameplate);
   // Gates, privacy screens and low walls. Keep the route clear end to end.
   const braceMaterial=new T.MeshStandardMaterial({color:ink});
   const braceGeometry=new T.BoxGeometry(.07,.08,Math.hypot(3.8,1.73));
@@ -179,33 +162,44 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
     wall(x,start,x,194);
     wall(x,194,x+s*6,194);
     const f=elevation(x,0,s*Math.PI/2);
-    const fence=(a,b)=>{
-      const n=Math.ceil((b-a)/2.3);
+    const fence=(a,b,open=false)=>{
+      const n=open?9:Math.ceil((b-a)/2.3);
       const w=(b-a)/n;
       const stone=s<0 && a>150?coal:cream;
-      f(-s*(a+b)/2,.63,0,b-a,1.25,.25,stone);
+      // Piezas cortas de ladrillo para seguir la rasante sin perder las juntas.
+      const count=Math.ceil((b-a)/1.95), span=(b-a)/count;
+      for(let i=0;i<count;i++)f(-s*(a+(i+.5)*span),.59,0,span,1.4,.25,stone);
+      f(-s*(a+b)/2,1.29,0,b-a,.055,.31,0xb7b0a7);
       f(-s*(a+b)/2,.16,.03,b-a,.16,.29,ink);
       for(let j=0;j<n;j++){
         const u=-s*(a+(j+.5)*w);
-        const open=s>0 && a>115 && a<130 && j<6;
+
         if(!open)f(u,1.85,0,w-.06,1.24,.1,ink);
         if(!open)f(u,1.85,.06,w-.17,1.1,.04,0x414044);
         else {
-          for(const y of [1.29,2.4])f(u,y,0,w,.06,.085,ink);
-          for(let k=1;k<17;k++)f(u-w/2+k*w/17,1.85,0,.017,1.1,.02,ink);
-          for(let k=1;k<6;k++)f(u,1.29+k*.185,0,w,.015,.022,ink);
+          // Nueve paños de malla sobre ladrillo y una pila en el extremo (011).
+          f(u,1.405,0,w,.23,.26,stone);
+          for(const y of [1.52,3.12])f(u,y,0,w,.06,.085,ink);
+          for(let k=1;k<15;k++)f(u-w/2+k*w/15,2.32,0,.014,1.6,.02,ink);
+          for(let k=1;k<8;k++)f(u,1.52+k*.2,0,w,.015,.022,ink);
         }
-        f(u+w/2,1.85,0,.065,1.32,.16,ink);
+        f(u+w/2,open?2.32:1.85,0,.065,open?1.69:1.32,.16,ink);
       }
     };
     let from=start;
-    for(const [z,w] of [[92,7.6],[s>0?116:124,1.9],[156,7.6]]){
-      fence(from,z-w/2);from=z+w/2;
+    for(const [z,w] of [[92,7.6],[s>0?118.35:124,1.9],[156,7.6]]){
+      if(s>0 && z===156){
+        fence(from,134,true);
+        f(-134.14,1.58,0,.28,3.16,.33,cream);
+        from=134.28;
+      }
+      fence(from,z-w/2);
+      from=z+w/2;
       const u=-s*z;
       if(w<2){
-        f(u,1.32,0,w,2.35,.105,ink);
+        f(u,s>0?1.61:1.32,0,w,s>0?3.02:2.35,.105,ink);
         f(u,1.38,.08,.046,2.16,.06,steel);
-        f(u+1.23,1.3,0,.57,2.58,.34,cream);
+        f(u+1.23,s>0?1.56:1.3,0,.57,s>0?3.12:2.58,.34,cream);
         f(u+1.23,1.4,.18,.38,.65,.065,steel);
         for(let i=0;i<6;i++)f(u+1.23,1.15+.09*i,.22,.29,.035,.02,coal);
       }
@@ -214,7 +208,7 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
       for(let j=0;j<=w/.13;j++)f(u-w/2+j*.13,1.5,0,.029,1.8,.046,ink);
       for(const dir of [-1,1]){
         const v=z+dir*(w/2+.24);
-        f(-s*v,1.3,0,.45,2.6,.41,coal);
+        if(w>=2 || dir!==-s)f(-s*v,1.3,0,.45,2.6,.41,coal);
         if(w<2 || dir===1){
           box(x-s*.56,.6,v,.097,1,.097,yellow);
           box(x-s*.56,.95,v,.1,.07,.1,chalk);
@@ -251,12 +245,13 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
       }
     }
     fence(from,194);
-    for(const z of [62,81,106,122,149,180]){
-      const pole=x-s*.43;
-      box(pole,2.1,z,.092,4.07,.092,steel);
-      box(pole-s*.33,4.09,z,.74,.075,.075,steel);
-      const lamp=new T.Mesh(new T.SphereGeometry(.35,12,8),new T.MeshStandardMaterial({color:steel}));
-      lamp.scale.set(1,.38,.84);lamp.position.set(pole-s*.7,4.08,z);root.add(lamp);
+    if(s<0){
+      // 009 y 012, dos huecos distintos a cada lado de la puerta.
+      louvres(f,120.8,.8,1.98,.44,.155);
+      louvres(f,134.25,.87,1.72,.46,.155);
+    }
+    for(const [pole,z,,direction] of passageLights){
+      if(direction!==-s)continue;
       wall(pole-.06,z,pole+.06,z);
       if(z===62||z===149){
         const face=new T.Mesh(new T.CircleGeometry(.33,32),paint(256,256,(ctx,rect)=>{
@@ -270,29 +265,117 @@ export function imperio(streets,roads,pathHeight,kerbHeight,blocks,heights,pavem
   }
   box(-47,1.56,81,1.1,3,6.6,cream);
   sign(-46.43,2.1,81,5.6,.68,Math.PI/2,'AVENIDA MIGUEL DELIBES 30 a 44','#eadab7','#65594c');
-  for(let i=0;i<80;i++)box(-47+i*.138,1.33,212.6,.06,2.55,.09,ink);
-  for(const y of [.25,2.55])box(-41.5,y,212.6,11.1,.12,.12,ink);
-  for(const x of [-49.25,-33.75]){
-    box(x,.52,212.6,4.52,1.04,.36,clay);
-    for(let i=-11;i<=11;i++)box(x+i*.19,1.91,212.6,.083,1.82,.14,ink);
-    box(x,2.8,212.6,4.52,.1,.16,ink);
+  // 011. Chapa perforada con puerta peatonal y paño galvanizado. El
+  // intervalo entre las hojas queda cerrado en el recorrido del piloto.
+  const gateZ=212.29;
+  const panel=paint(1536,384,(ctx,rect)=>{
+    rect('#383c41',0,0,1536,384);
+    rect('#2b3036',0,336,1536,48);
+    for(let i=8;i<1536;i+=7)for(let j=12;j<332;j+=7)ctx.clearRect(i,j,4,4);
+    for(let i=0;i<1536;i+=96)rect('#33383e',i,0,6,355);
+    for(const x of [712,799]){
+      ctx.fillStyle='#be2927';ctx.beginPath();ctx.arc(x,106,39,0,7);ctx.fill();
+    }
+    rect('#f1ece3',684,99,56,14);
+    ctx.fillStyle='#f4f2eb';ctx.beginPath();ctx.arc(799,106,33.5,0,7);ctx.fill();
+    ctx.fillStyle=ctx.strokeStyle='#191c20';
+    ctx.beginPath();ctx.arc(800,86,5,0,7);ctx.fill();
+    ctx.lineWidth=6;
+    for(const p of [[788,101],[799,93],[810,105],[799,94],[796,109],[786,125],
+      [796,109],[807,125]]){
+      if(p[0]===788){ctx.beginPath();ctx.moveTo(...p);}
+      else ctx.lineTo(...p);
+    }
+    ctx.stroke();
+    ctx.strokeStyle='#be2927';ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(820,81);ctx.lineTo(779,130);ctx.stroke();
+    rect('#fff4de',1367,62,69,87);
+    rect('#eab834',1370,114,63,31);
+    ctx.fillStyle='#232b33';ctx.font='bold 20px Arial';ctx.fillText('VADO',1372,138,58);
+    ctx.fillStyle='#284379';ctx.beginPath();ctx.arc(1401,88,21,0,7);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(1388,73);ctx.lineTo(1414,103);ctx.stroke();
+  });
+  panel.alphaTest=.39;
+  panel.side=T.DoubleSide;
+  const doors=new T.Mesh(new T.PlaneGeometry(10.98,2.52),panel);
+  doors.rotation.y=Math.PI;
+  doors.position.set(-41.13,1.43,gateZ);
+  root.add(doors);
+  for(const x of [-46.62,-45.05,-44.04,-41.73,-38.1,-35.64]){
+    box(x,1.39,gateZ,.13,2.77,.17,edgeGrey);
   }
-  for(const x of [-47,-44,-41,-38,-36])box(x,1.42,212.6,.14,2.84,.18,ink);
-  const noEntry=new T.Mesh(new T.CircleGeometry(.33,32),paint(128,128,(ctx,rect)=>{
-    rect('#b1241f',0,0,128,128);
-    rect('#fff',15,51,98,26);
-  }));
-  noEntry.rotation.y=Math.PI;
-  noEntry.position.set(-40,2.08,212.45);
-  root.add(noEntry);
-  wall(-51.5,212.6,-31.5,212.6);
+  for(const y of [.27,2.67])box(-41.13,y,gateZ,11.06,.105,.17,edgeGrey);
+  for(const [x,w,c] of [[-49.02,4.76,steel],[-33.74,3.8,ink]]){
+    const n=Math.ceil(w/.164);
+    for(let i=0;i<n;i++)box(x+(i+.5-n/2)*w/n,1.39,gateZ,.045,2.76,.054,c);
+    for(const y of [.18,1.95,2.69])box(x,y,gateZ,w,.059,.069,c);
+    if(c===steel){
+      for(let j=0;j<20;j++)box(x,.26+j*.122,gateZ,w,.016,.018,steel);
+      for(const u of [-48.78,-47.54])box(u,1.21,gateZ,.071,2.17,.085,steel);
+    }else{
+      box(x-.8,.57,gateZ,2.13,1.23,.29,0xb67e54);
+      for(const u of [-35.61,-34.22])box(u,1.46,gateZ,.121,2.85,.126,ink);
+    }
+  }
+  // Visualizar el adoquín del acceso a ambos lados del bordillo existente.
+  surface(-41.54,210.09,15.77,4.17,kerbHeight+.01,pavement('passage'));
+  surface(-41.54,206.93,15.77,2.05,.011,pavement('passage'));
+  wall(-51.5,211.76,-46.62,gateZ);
+  wall(-46.62,gateZ,-35.64,gateZ);
+  wall(-35.64,gateZ,-31.6,211.76);
 
   // 28–34. Esparragal promenade, projecting service cupboards and bus stop.
-  surface(-113,134,4,112,ground,pavement('path'));
+  surface(-113,134,4,112,ground,pavement(6));
+  surface(-128.25,124.5,26.5,89,ground,pavement('path'));
   wall(-111.2,80,-111.2,169);
-  box(-111.2,.72,124.5,.28,1.42,89,cream);
-  for(let i=0;i<39;i++)box(-111.2,1.95,81.1+2.28*i,.1,1.12,2.22,coal);
-  for(let i=0;i<6;i++)box(-111.4,1.05,85+i*.92,.28,1.74,.87,ink);
+  // 028. Hacia Imperio se suceden malla, caseta, registros y ocultación.
+  const west=elevation(-111.2,0,Math.PI/2);
+  // Un único nivel por pareja de hojas. settleObjects añade después la
+  // rasante de cada centro, mientras el zócalo sigue la pendiente completa.
+  function cabinet(center){
+    const base=(u,t)=>{
+      const p=root.localToWorld(new T.Vector3(-111.2-t,0,-u));
+      return grade(p.x,p.z);
+    };
+    const y0=base(center,.2);
+    return (u,y,t,...rest)=>west(u,y+y0-base(u,t),t,...rest);
+  }
+  for(let i=0;i<50;i++)west(-80-(i+.5)*1.78,.65,0,1.78,1.58,.28,cream);
+  west(-124.5,.17,.025,89,.19,.3,0xbeb9b1);
+  west(-124.5,1.46,0,89,.054,.33,0xc0beba);
+  function screenRow(a,b,closed){
+    const n=Math.ceil((b-a)/2.3),w=(b-a)/n;
+    for(let i=0;i<n;i++){
+      const u=-a-(i+.5)*w;
+      west(u+w/2,2,0,.063,1.13,.1,ink);
+      west(u,2.54,0,w,.054,.08,ink);
+      if(closed)west(u,2,0,w-.08,1.01,.066,0x414044);
+      else {
+        for(let j=1;j<16;j++)west(u+w*(j/16-.5),2,0,.014,1,.014,ink);
+        for(const y of [1.73,2,2.28])west(u,y,0,w,.014,.02,ink);
+      }
+    }
+  }
+  screenRow(80,92,false);
+  screenRow(94.5,101,false);
+  screenRow(101,169,true);
+  const door=cabinet(-93.25);
+  west(-93.25,1.37,-.55,2.5,2.74,1.55,cream);
+  west(-93.25,2.76,-.55,2.58,.06,1.62,coal);
+  door(-93.25,1.28,.235,2.1,1.97,.052,ink);
+  for(const u of [-93.76,-92.74]){
+    door(u,1.26,.27,.995,1.04,.04,0x353942);
+    for(const y of [.53,2])louvres(door,u,y,.995,.42,.27);
+    door(u+.37,1.15,.297,.036,.13,.04,steel);
+  }
+  for(let j=0;j<4;j++){
+    const u=-95.31-1.54*j,pair=cabinet(u);
+    pair(u,.82,.16,1.47,.96,.05,ink);
+    for(const side of [-1,1]){
+      pair(u+side*.36,.82,.2,.696,.89,.036,0x363a42);
+      pair(u+side*.065,.82,.23,.034,.08,.019,steel);
+    }
+  }
   const cypress=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({flatShading:true}),144);
   for(let i=0;i<144;i++){
     const t=(i%72)/72, a=i*2.4, r=.14+.31*Math.sin(t*3.14);

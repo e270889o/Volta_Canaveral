@@ -7,6 +7,7 @@ const xyz=p=>p.toArray().map(n=>n.toFixed(2)).join(', ');
 
 // Use the original scene hierarchy and generator slot even in the simplified map.
 export function identify(hit,sources){
+  hit=hit.object.userData.originalHit?.(hit)??hit;
   const {object,instanceId,point}=hit;
   const original=sources.get(object);
   const mesh=original?.isObject3D?original:object;

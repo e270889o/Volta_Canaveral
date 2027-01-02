@@ -7,6 +7,19 @@ export const profiles=[
   {name:'Ultra',near:35,mid:90,far:220,ratio:3,shadow:4096}
 ];
 
+// El renderizador puede omitir una malla fuera de cámara antes de enviar
+// sus cambios. Ampliar el intervalo pendiente evita perder esa escritura.
+function upload(attribute,first,end){
+  let start=first*attribute.itemSize,limit=end*attribute.itemSize;
+  for(const range of attribute.updateRanges){
+    start=Math.min(start,range.start);
+    limit=Math.max(limit,range.start+range.count);
+  }
+  attribute.clearUpdateRanges();
+  attribute.addUpdateRange(start,limit-start);
+  attribute.needsUpdate=true;
+}
+
 // Keep a single copy of each mesh on the GPU. Compact only when membership
 // changes. Test the expensive distributed batches per instance, since their
 // combined bounds can span the whole avenue even in a narrow portrait view.
@@ -19,62 +32,76 @@ function prepare(mesh) {
   const positions=[], active=new Int8Array(n).fill(-1);
   // The slot sent to the GPU changes as the camera moves.
   const source=mesh.userData.sourceIndices=Uint32Array.from({length:n},(_,i)=>i);
-  const matrix=new T.Matrix4();
+  const matrix=new T.Matrix4(),point=new T.Vector3(),scale=new T.Vector3();
   mesh.computeBoundingSphere();
   for(let i=0;i<n;i++){
     matrix.fromArray(matrices,16*i);
-    const point=new T.Vector3(),scale=new T.Vector3();
     point.setFromMatrixPosition(matrix).applyMatrix4(mesh.matrixWorld);
     scale.setFromMatrixScale(matrix);
-    const thin=[scale.x,scale.y,scale.z].filter(v=>v<.16).length>=2;
+    const thin=Number(scale.x<.16)+Number(scale.y<.16)+Number(scale.z<.16)>=2;
     const bounds=cull && mesh.geometry.boundingSphere.clone().applyMatrix4(matrix).applyMatrix4(mesh.matrixWorld);
     positions.push({x:point.x,z:point.z,small:Math.max(scale.x,scale.y,scale.z)<.95,thin,bounds});
   }
-  return (eye,p,frustum,moved)=>{
+  // La cámara usa el prefijo del mismo búfer que consume el sol. El resto
+  // solo se añade al actualizar sombras, incluso con la cámara de espaldas.
+  let visible=n,casters=n;
+  if(cull){
+    mesh.onBeforeShadow=()=>{mesh.count=casters;};
+    mesh.onAfterShadow=()=>{mesh.count=visible;};
+  }
+  return (eye,p,frustum,moved,shadow)=>{
     if(!moved && !cull)return;
     let changed=false;
+    const near2=p.near*p.near,mid2=p.mid*p.mid,far2=p.far*p.far;
     for(let i=0;i<n;i++){
       const {x,z,small,thin,bounds}=positions[i];
-      const d=Math.hypot(x-eye.x,z-eye.z);
+      const dx=x-eye.x,dz=z-eye.z,d2=dx*dx+dz*dz;
       let keep;
       if(kind==='car'){
-        const tier=d<p.near?0:d<p.mid?1:d<p.far?2:3;
+        const tier=d2<near2?0:d2<mid2?1:d2<far2?2:3;
         keep=level===tier;
       } else if(kind==='tree'){
-        keep=level===Number(d>=p.mid);
+        keep=level===Number(d2>=mid2);
       } else if(kind==='furniture'){
-        keep=(mesh.userData.lod.persistent || d<p.far) && level===Number(d>=p.near);
+        keep=(mesh.userData.lod.persistent || d2<far2) && level===Number(d2>=near2);
       } else if(kind==='lamp' || kind==='hedge'){
         keep=true;
       } else if(kind==='leaves'){
-        keep=i%8 < (d<p.mid?8:d<p.far?4:0);
+        keep=i%8 < (d2<mid2?8:d2<far2?4:0);
       } else if(kind==='facade'){
-        keep=(!small || d<p.mid) && (!thin || d<p.far);
+        keep=(!small || d2<mid2) && (!thin || d2<far2);
       } else if(kind==='contact'){
-        keep=d<p.far;
+        keep=d2<far2;
       } else {
-        keep=!small || d<p.mid;
+        keep=!small || d2<mid2;
       }
-      if(keep && bounds && frustum)keep=frustum.intersectsSphere(bounds);
+      if(keep && bounds && frustum && !frustum.intersectsSphere(bounds))keep=shadow?2:0;
       if(active[i]!==Number(keep)){active[i]=Number(keep);changed=true;}
     }
     if(!changed) return;
-    let count=0;
-    for(let i=0;i<n;i++) if(active[i]){
-      source[count]=i;
-      mesh.instanceMatrix.array.set(matrices.subarray(i*16,i*16+16),count*16);
-      if(colors)mesh.instanceColor.array.set(colors.subarray(i*3,i*3+3),count*3);
-      if(glass)panes.array[count]=glass[i];
-      count++;
+    let count=0,first=n,end=0;
+    function copy(i){
+      const slot=count++;
+      if(source[slot]===i)return;
+      source[slot]=i;
+      first=Math.min(first,slot);
+      end=slot+1;
+      for(let j=0;j<16;j++)mesh.instanceMatrix.array[slot*16+j]=matrices[i*16+j];
+      if(colors)for(let j=0;j<3;j++)mesh.instanceColor.array[slot*3+j]=colors[i*3+j];
+      if(glass)panes.array[slot]=glass[i];
     }
-    mesh.count=count;
-    mesh.instanceMatrix.needsUpdate=true;
-    if(colors)mesh.instanceColor.needsUpdate=true;
-    if(glass)panes.needsUpdate=true;
+    for(let i=0;i<n;i++)if(active[i]===1)copy(i);
+    visible=mesh.count=count;
+    if(shadow&&cull)for(let i=0;i<n;i++)if(active[i]===2)copy(i);
+    casters=count;
+    if(!end)return;
+    upload(mesh.instanceMatrix,first,end);
+    if(colors)upload(mesh.instanceColor,first,end);
+    if(glass)upload(panes,first,end);
   };
 }
 
-export function quality(group,renderer,setDaylight) {
+export function quality(group,renderer,setDaylight,fixed) {
   const select=document.querySelector('#quality'),status=document.querySelector('#performance');
   const key='canaveral.graphics';
   const updates=[];
@@ -86,6 +113,7 @@ export function quality(group,renderer,setDaylight) {
   let filtered=false;
   const mobile=globalThis.matchMedia?.('(pointer: coarse)').matches;
   try {select.value=localStorage.getItem(key)||(mobile?'auto':'3');} catch {}
+  if(fixed!==undefined){select.value=fixed;select.disabled=true;}
   if(select.selectedIndex<0)select.value='3';
   const show=()=>{status.textContent=profiles[index].name+(lastFPS?' · '+lastFPS+' FPS':'');};
   function reset(){
@@ -143,19 +171,18 @@ export function quality(group,renderer,setDaylight) {
         show();
       }
       const moved=origin.distanceToSquared(eye)>=.64;
-      // The cached sun pass must include off-camera casters. Restore the
-      // camera filter on the following frame even if the player stands still.
-      const filter=!!camera && !(renderer.shadowMap?.enabled && renderer.shadowMap.needsUpdate);
+      const shadow=renderer.shadowMap?.enabled && renderer.shadowMap.needsUpdate;
+      const filter=!!camera;
       if(filter){
         camera.updateMatrixWorld();
         current.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-        if(!moved && filtered && current.equals(previousView))return;
+        if(!shadow && !moved && filtered && current.equals(previousView))return;
         frustum.setFromProjectionMatrix(current);
         previousView.copy(current);
       }else if(!moved && !filtered)return;
       filtered=filter;
       if(moved)origin.copy(eye);
-      for(const update of updates)update(origin,profiles[index],filter?frustum:null,moved);
+      for(const update of updates)update(origin,profiles[index],filter?frustum:null,moved,shadow);
     }
   };
 }

@@ -1,13 +1,21 @@
 // Standalone inspection tool. Keep the generated data outside Volta's public assets.
 import { gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { build } from 'vite';
 import { site } from './solar.js';
 import { ferrokeyStart } from './shops.js';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const pages = process.argv.includes('--pages');
+const field=process.argv.includes('--field');
+const bench = field||process.argv.includes('--bench');
+const ktx=process.argv.includes('--ktx');
+const small=process.argv.includes('--small-webp');
+const portable=process.argv.includes('--portable');
+const assets=portable||ktx||small||['--assets','--rim','--leaf-strip','--leaf-light'].some(key=>process.argv.includes(key));
+const pages = bench || assets || process.argv.includes('--pages');
 const base = new URL(pages ? './' : '../../work/canaveral/', import.meta.url);
-const output = pages ? new URL('../../work/pages/', import.meta.url) : base;
+const folder=field?(portable?'field-portable':'field'):bench?'bench':portable?'portable':assets?'split':'pages';
+const output=pages?new URL('../../work/'+folder+'/',import.meta.url):base;
 mkdirSync(output, {recursive:true});
 globalThis.self ??= globalThis;
 const { unpack } = await import('../../src/data.js');
@@ -61,13 +69,40 @@ const furniture=[seat,bin,post,shelterPart(false),shelterPart(true)].map(model=>
 }));
 const leafAtlas=readFileSync('public/data/green-leaf.webp','base64');
 const paving=JSON.parse(readFileSync('tools/canaveral/data/paving.json','utf8'));
-const json = JSON.stringify({...meta, paving, archiveExit:meta.start, start:ferrokeyStart(), district, furniture, leafAtlas, hatch:[carPack(''),carPack('_far')]});
+// El shader solo consulta el color de la máscara de desgaste.
+const payload={...meta,paving:paving.slice(0,11),archiveExit:meta.start,start:ferrokeyStart(),
+  district,furniture,leafAtlas,hatch:[carPack(''),carPack('_far')]};
+const transit=process.argv.includes('--transit');
+if(transit)payload.transit=JSON.parse(readFileSync('work/canaveral/transit.json','utf8'));
+if(small||process.argv.includes('--compact'))payload.pavingSize=512;
+let data=payload;
+if(assets){
+  const {buildAssets}=await import('./assets.mjs');
+  data=await buildAssets(output,payload,portable);
+}
+const json=JSON.stringify(data);
 const license = ['LICENSE','node_modules/three/LICENSE'].map(path=>readFileSync(path,'utf8')).join('\n');
-const result = await build({ configFile:false, publicDir:false, build:{
+const walls=process.argv.includes('--walls');
+const wetReflections=process.argv.includes('--wet-reflections');
+const weather=process.argv.includes('--weather')||wetReflections;
+const define={__BENCH__:String(bench),__STREAM__:String(process.argv.includes('--stream')),
+  __PREWARM__:String(process.argv.includes('--prewarm')),
+  __MAP_WARM__:String(process.argv.includes('--map-warm')),
+  __FIELD__:String(field),
+  __KTX__:String(ktx),
+  __WEATHER__:String(weather),
+  __WET_REFLECTIONS__:String(wetReflections),
+  __TRAFFIC__:String(transit||process.argv.includes('--traffic')),
+  __TRANSIT__:String(transit),
+  __PROBES__:String(process.argv.includes('--probes')),
+  __ROAD_GROUPS__:String(process.argv.includes('--road-groups')),
+  __VOLUME__:String(walls||process.argv.includes('--volume')||process.argv.includes('--road-groups')),__WALLS__:String(walls),
+  __HORIZON__:String(process.argv.includes('--horizon')),__DITHER__:String(process.argv.includes('--dither'))};
+const result = await build({ configFile:false, publicDir:false, define, build:{
   write:false, lib:{entry:'tools/canaveral/viewer.js', name:'Pilot', formats:['iife']}
 }});
 const script = [result].flat()[0].output.find(item => item.type === 'chunk').code;
-writeFileSync(new URL('index.html',output), `<!doctype html>
+const html=`<!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <title>El Cañaveral · Estudio de volúmenes</title>
 <style>
@@ -162,6 +197,11 @@ body:has(#solar[open]) :is(.landmark,#pin,#legend,#graphics,#sources,#location,f
 #clock input#minutes{touch-action:none;cursor:ew-resize;height:44px;padding:0;margin:0}
 #clock input#minutes::-webkit-slider-thumb{transform:scale(1.45)}
 #clock label:first-child{display:block}
+#clock .conditions{display:flex;align-items:center;gap:8px;margin:6px 0}
+#bus-stop{display:block;width:100%;margin:6px 0;padding:5px;border-radius:6px}
+#bus-times{display:block;white-space:pre-line;font:600 13px/1.6 system-ui;font-variant-numeric:tabular-nums}
+#clock a{color:#ffdc99}
+#weather{flex:1;min-width:0;padding:6px;border:0;border-radius:6px;font:16px system-ui}
 .touchHint,#clock small.compactNote{display:none}
 @media(any-pointer:coarse){
   .touchHint{display:inline}
@@ -237,6 +277,9 @@ body>canvas,.landmark,#pin{-webkit-touch-callout:none}
 .relief #district,body:has(#solar[open]) :is(#district,#place),.walking #crossSearch,body:has(#place:not([hidden])) #legend{display:none}
 .walking #district{top:calc(var(--top,12px) + 96px)}
 @media(max-height:500px){#district:not([open]){top:calc(var(--top,8px) + 106px)}#district[open]{top:6%;max-height:88dvh}}
+.padHint{display:none}
+.gamepad .padHint{display:block;font:12px/1.4 system-ui;margin-top:3px}
+.gamepad :is(#help,#legend) :is(.mouseHint,.touchHint,#hint){display:none}
 </style>
 <body class="loading">
 <dialog id="inspect" aria-labelledby="selected">
@@ -273,14 +316,19 @@ ${blocks.length} bloques · ${buildings} volúmenes<br>
 <label hidden><input id="late" type="checkbox"> Segunda hora de otoño</label>
 <input type="range" min="0" max="1439" id="minutes" aria-label="Minuto del día">
 <output id="angles"></output><button id="now">Ahora</button>
+${transit?`<hr><label>Autobuses de Miguel Delibes<select id="bus-stop"></select></label>
+<output id="bus-times"></output>
+<small>Simulación de pasos aproximados. Datos procesados de EMT Madrid del <span id="bus-edition"></span> · <a href="https://www.crtm.es/" target="_blank" rel="noopener">Powered by CRTM</a></small>`:''}
+${weather?'<label class="conditions">Paseo <select id="weather"><option value="clear">Despejado</option><option value="cloudy">Nublado</option><option value="fog">Niebla</option><option value="rain">Lluvia</option></select></label>':''}
+${weather?'<label class="conditions"><input type="checkbox" id="ambience"> Sonido ambiente</label>':''}
 <small class="fullNote">Hora de Madrid. Ángulos desde el norte geográfico, en sentido horario. Sombras orientativas. Alturas y terreno aproximados. El perfil Bajo omite sombras.</small>
 <small class="compactNote">Madrid · Sombras orientativas · Sin sombras en Bajo</small>
 </div></details></section>
 <div id="location" role="img" aria-label="Tu posición" hidden></div>
 <nav><button id="walk">A pie</button><button id="start">Inicio</button><button id="iso">Vista 3D</button><button id="plan">Plano ↑ N</button><label><input id="roads" type="checkbox" checked> Marcas</label></nav>
 <aside id="legend"><div id="elevation">El Cañaveral · MDT05 IGN<br>569 m<span id="scale"></span>665 m</div><div id="heights"><b>Altura estimada</b><br><i style="--c:#93c8c0"></i>≤ 10 m<i style="--c:#4c9f99"></i>10–20 m<i style="--c:#246e77"></i>más de 20 m</div>
-<div id="info">Selecciona un volumen</div><span class="mouseHint">Arrastra para girar · Rueda para acercar · Botón derecho para mover<br>Mayús + clic para inspeccionar</span><span class="touchHint">Un dedo mueve · Dos dedos para ampliar, girar o inclinar<br>Mantén pulsado para inspeccionar</span></aside>
-<aside id="help" hidden><b id="street"></b><span id="hint">WASD o flechas · Mayús + clic para inspeccionar · Esc para salir</span><small class="touchHint">Mantén pulsado para inspeccionar</small></aside>
+<span class="padHint">Mando · Izq. mover · Der. girar e inclinar<br>LT / RT zoom · A ir a pie</span><div id="info">Selecciona un volumen</div><span class="mouseHint">Arrastra para girar · Rueda para acercar · Botón derecho para mover<br>Mayús + clic para inspeccionar</span><span class="touchHint">Un dedo mueve · Dos dedos para ampliar, girar o inclinar<br>Mantén pulsado para inspeccionar</span></aside>
+<aside id="help" hidden><b id="street"></b><span class="padHint">Mando · Izq. andar · Der. mirar<br>A interactuar · B mapa</span><span id="hint">WASD o flechas · Mayús + clic para inspeccionar · Esc para salir</span><small class="touchHint">Mantén pulsado para inspeccionar</small></aside>
 <div class="stick" id="move"><div></div><span>ANDAR</span></div>
 <div class="stick" id="look"><div></div><span>MIRAR</span></div>
 <button id="action" hidden></button>
@@ -290,4 +338,10 @@ ${blocks.length} bloques · ${buildings} volúmenes<br>
 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a><br>
 <a href="https://download.geofabrik.de/europe/spain/madrid/">Geofabrik · ${timestamp.slice(0,10)}</a> · El Cañaveral<br><a href="https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5">Generic passenger car pack · Comrade1280</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Adaptado por Volta y El Cañaveral</footer>
 <script id="map" type="application/json">${json.replaceAll('<','\\u003c')}</script>
-<script>/* ${license} */\n${script.replaceAll('</script','<\\/script')}</script></body></html>`);
+<script>/* ${license} */\n${script.replaceAll('</script','<\\/script')}</script></body></html>`;
+// Identificar la compilación completa, incluidos datos y rutas de los
+// paquetes externos. El visor normal no necesita esta información.
+const version=bench?createHash('sha256').update(html).digest('hex').slice(0,16):'';
+const flags=process.argv.slice(2).filter(arg=>/^--[a-z0-9-]+$/.test(arg)).sort().join(' ');
+writeFileSync(new URL('index.html',output),bench?
+  html.replace('<title>',`<meta name="bench" content="${version}" data-flags="${flags}"><title>`):html);

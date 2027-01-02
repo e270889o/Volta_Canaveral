@@ -1,5 +1,277 @@
 # Último relevo
 
+## P3-73 · 02/01/2027 · Codex · cerrada, turno libre
+
+Integración en develop desde 49b3df20 de las copias cerradas 77b6 y bffc y los cambios previos del piloto. Sin despliegue. Inventario del commit con `git show --stat HEAD`. Aporta AGENTS.md, PROJECT.md, docs/project, src/green/mat.js, tools/zip.mjs y tools/canaveral. Revisados los solapes de preview, viewer, daylight, neighbourhood, planting y signals. Comercios en shops.js, hardware-display.js, avenue.js, fronts.js y market.js. Recorrido en cameras25.mjs y compare25.mjs.
+
+- `npm.cmd run build:canaveral` y `node tools/canaveral/preview.mjs --portable` generan work/pages/index.html y work/portable/index.html.
+- `node tools/canaveral/compare25.mjs ../MappeoBarrio/captures comercios` genera work/delibes25/comercios/index.html. Chrome, perfil Medio, 16 cámaras a las 13 y 23 h, 32 capturas con la misma compilación. Revisados el frente y ángulo nocturnos, el corte comercial, los rótulos y la posición de Casa Elías. Hay arbolado delante de algunos rótulos. El navegador integrado bloqueó la apertura automática de file, entregar por enlace local.
+- `npm.cmd test` 86/86, `node --test tools/canaveral/*.test.js` 34/34, incluidas las cinco de `node --test tools/canaveral/windows.test.js`. Enlaces relativos sin destinos ausentes y `git diff --cached --check` limpio.
+
+Siguiente paso al retomar [P3-74](TASKS.md) con autorización. Cruzar la toma manual pendiente de Loterías con [la ficha de fuentes](REFERENCES.md), medir anchos, verificar interiores y completar Google Imágenes y Maps por establecimiento. En paralelo de planificación, repetir R01 en dispositivo físico y Safari antes de llevar R11 al paseo. Los ensayos de las copias no certifican el rendimiento de esta integración.
+
+## Cierres originales de las dos copias · historial anterior a la integración
+
+## Codex B · Cierre del 02/01/2027 · Madrid
+
+Copia aislada bffc, HEAD separado 49b3df20c05d734c59a857d295eaa8df94258438. Tras la interrupción por actualización se revisaron las salidas guardadas y Git antes de cerrar. Sin cambios preparados, commits, publicación ni escritura en la copia principal. El tablero local se libera. Coordinar con A las diferencias de documentación antes de integrar.
+
+### Inventario sin commit
+
+Se recibió PROJECT.md y en docs/project/ se recibieron BUILDINGS, DECISIONS, HANDOFF, PILOT, ROADMAP, STATUS, TASKS, FACHADAS e INTERIORES. Se conservan las ediciones previas y los archivos heredados de tools/canaveral/ (viewer.js, preview.mjs, gamepad.js y gamepad.test.js) sin intervenir en esos cuatro. El inventario completo incluye PROJECT.md y los siguientes archivos, tanto modificados como nuevos.
+
+- docs/project/ ALTO.md, BITACORA_B.md, BOSQUE.md, BUILDINGS.md, DECISIONS.md, DELIBES15.md, DELIBES25.md, DELIBES30.md, DELIBES46.md, ESCOBAR75.md, FACHADAS.md, HANDOFF.md, INTERIORES.md, JARDINES.md, PELABRAVO.md, PILOT.md, ROADMAP.md, STATUS.md, TASKS.md.
+- tools/canaveral/ audit25.py, avenue.js, bench25.js, blender25.py, boulevard.js, cameras25.mjs, check-blender25.mjs, check-threshold25.mjs, compare25.mjs, control25.js, cost25.mjs, cross-streets.js, daylight.js, delibes.js, delibes25.js, elevation25.py, fronts.js, fuentes.js, galerna.js, gamepad.js, gamepad.test.js, ground25.html, ground25.py, hardware-display.js, hardware-layout.js, hardware-room.js, imperio.js, jardines.js, m31.js, markings.js, neighbourhood.js, neighbourhood.test.js, overlay25.mjs, parked-types.js, pavement.js, pelabravo.js, planting.js, preview.mjs, rectify11.py, recycling.js, references25.py, review25.mjs, setback25.js, shops.js, signals.js, slabs25.py, striped-wing.js, survey.json, threshold-grade.js, threshold25.html, threshold25.js, touch25.mjs, trees25.py, viewer.js, walk25.mjs, windows.test.js.
+
+### Resultado y comprobaciones
+
+- [Fichas por inmueble](BUILDINGS.md#fichas-por-inmueble--b1) y [referencias de Ferrokey y pasaje](DELIBES25.md). Once bloques parciales y Escobar 75–81 genérico. En el 25 se revisaron 219 cristales de vivienda, escaparates, terrazas y cubiertas desde el paseo de día y noche, de frente y en ángulo. En el entorno hay seis tipos de vehículo y 113 posiciones municipales de arbolado.
+- Visor local en work/pages/index.html. Ejecutar `node tools/canaveral/review25.mjs` para revisar las series existentes en work/delibes25/revision.html. Se comprobaron 410 capturas de 205 cámaras, 169 con referencia y 143 con superposición. El barrido de 32 imágenes se abre en work/delibes25/barrido/index.html. Las evidencias de work/ son locales. La ficha del 25 explica cómo regenerarlas con las referencias externas.
+- `node tools/canaveral/check-threshold25.mjs` y después la misma orden con `--movil` en 5287. Dos galerías de 36 en work/delibes25/{umbral,umbral-movil}/index.html. Cruce con carga diferida, mostrador, pasillo, retorno y bloqueo ante fallo de carga correctos. Interior supuesto en escena independiente.
+- `node --test tools/canaveral/windows.test.js` 5/5, `node --test tools/canaveral/*.test.js` 18/18 y `npm test` 86/86. Revisión de enlaces locales y anclas de los documentos modificados y nuevos, inventario de Git y `git diff --check`.
+
+### Pendientes y reanudación
+
+El primer giro con `node tools/canaveral/touch25.mjs --reloj` deja 2 m de error de retorno en Chrome emulado. Por tiempo simulado vuelve a 0. Entregar a A para R01 junto con el cambio de brillo en Bajo. Faltan teléfono físico, Safari y revisión independiente. El LiDAR consultado no acredita las alturas de estos bloques. Faltan patios, cubiertas, tramos ocultos y medidas del local. Siguiente paso propuesto al coordinador para B, cotejar la ficha del 25 desde Ferrokey y Galerna con las referencias originales y priorizar nuevas tomas de las zonas ocultas. Esperar autorización para reanudar.
+
+[Historial de la línea B](BITACORA_B.md#handoff) · 02/01/2027.
+
+## 06:46 · A · R01
+
+Cierre del 2 de enero de 2027 · Codex A, copia aislada 77b6, HEAD separado 49b3df20. Turno libre. Sin commits, despliegues ni cambios de remotos. Trabajo local sin preparar para commit. [Guía, series y límites](MEDICION.md). Abrir `work/portable/index.html` para el paseo o `work/field-portable/index.html` para medir sin consola.
+
+**Siguiente paso de la línea A**. Repetir R01 en un teléfono identificado, con tres parejas por luz en HTTP y pruebas de media hora. En escritorio nocturno una ventana cayó a 8,8 FPS y otra pasada con observación no lo reprodujo. Conservar `work/results/{estable,noche-observada,mediahora}`. R08 espera decisión de memoria en móvil. Pendientes la escucha física de G-D2 y ThreeRT nativo de R13. El experimento WebGPU se limita a un sector. Los autobuses son una simulación local sobre el GTFS estático del CRTM. No se trabajó en fichas ni arquitectura de la línea B.
+
+**Archivos locales**. En la copia se heredaron `PROJECT.md`, `docs/project/{BUILDINGS,DECISIONS,HANDOFF,PILOT,ROADMAP,STATUS,TASKS,FACHADAS,INTERIORES}.md` y `tools/canaveral/{preview.mjs,viewer.js,gamepad.js,gamepad.test.js}`. A amplió los documentos de seguimiento, `preview.mjs` y `viewer.js`, añadió `docs/project/MEDICION.md` y modificó `src/green/mat.js` y `tools/zip.mjs`. Resto del trabajo de A bajo `tools/canaveral/`:
+
+- Banco y entrega · `bench.mjs`, `local.mjs`, `report.mjs`, `measure.js`, `metrics.js`, `metrics.test.js`, `route.js`, `field.js`, `compare-frames.py`, `loading.html`, `assets.mjs`, `leaf-strip.py`, `paving-array.js`, `paving-bc1.py`, `paving-ktx.mjs`.
+- Escena y rendimiento · `detail.js`, `detail-worker.js`, `district-pack.js`, `district-worker.js`, `district-terrain.js`, `inspector.js`, `neighbourhood.js`, `neighbourhood.test.js`, `optics.js`, `quality.js`, `quality.test.js`, `rim.py`, `road-worker.js`, `sector.js`, `sector.mjs`, `sectors.js`, `split-grid.js`, `terrain.js`, `terrain.test.js`, `visibility.js`.
+- Luz y entorno · `ambience-worker.js`, `ambience.js`, `bounce.js`, `daylight.js`, `planting.js`, `probes.js`, `solar.js`, `weather.js`, `fleet.js`, `flow.js`, `flow.test.js`, `mobility.js`, `signals.js`, `transit-check.mjs`, `transit.js`, `transit.py`, `transit.test.js`.
+
+**Verificado**. `node --test tools/canaveral/*.test.js` pasó 30 pruebas con Node 22.24.0 y 26.15.1. `node --test tools/canaveral/windows.test.js` pasó las dos pruebas. Verificadas las vistas nocturnas de frente y en ángulo. En Chrome sin conexión pasaron los auxiliares locales `work/{field,profiles,listen,bus}-portable.mjs`. Los HTML, dependencias locales, capturas y resultados bajo `work` y `node_modules` están fuera de Git. Se usaron dependencias de desarrollo y el entorno de geografía de la copia principal en lectura. Para regenerar los derivados consultar la guía.
+
+## Historial del turno A
+
+## 06:32 · A · R01
+
+En `work/results/noche-observada/desktop-1-30min` se completó otra media hora nocturna. [La incidencia no se reprodujo](MEDICION.md). A las 06:32 comenzó la comparación de meteorología con transporte, usando `--service-day` en `bench.mjs` para que el recorrido normal tenga una fecha dentro de la cobertura del GTFS.
+
+## 06:01 · A · R01
+
+En `work/results/estable/desktop-1-30min` se observó una ventana nocturna de 8,8 FPS. [Detalle y reproducción](MEDICION.md). `bench.mjs` permite repetir solo la noche con observación de tareas y visibilidad. `metrics.js` separa la serie instrumentada. Repetición iniciada a las 06:01.
+
+## 05:31 · A · R01
+
+Escritorio diurno completado con mínimo de 119,4 FPS en cinco segundos y pausa máxima de 35,7 ms. En curso la prueba de escritorio nocturna con la misma compilación de referencia.
+
+## 05:01 · A · R01
+
+Dos pasadas completas de media hora en emulación con la misma huella. [Datos y comandos](MEDICION.md) en `work/results/estable/touch-1-dpr2-30min`. A las 05:00 comenzó la pareja de escritorio sin compartir GPU con el ensayo anterior.
+
+## 04:00 · A · G-D1
+
+Serie bus-ajuste y prueba del panel portátil correctas. [Resultados](MEDICION.md). Siguiente R01, estabilidad con la compilación actual de referencia en las dos franjas y ambos formatos.
+
+## 03:58 · A · R10
+
+Sin diferencias visuales con margen de 12 m. El coste sigue siendo desfavorable en el ensayo acelerado. [Comparación GPU](MEDICION.md). Repetir las cámaras de transporte.
+
+## 03:56 · A · R08
+
+Tras reiniciar la aplicación se comprobó la reserva en 77b6. [54 capturas y dos series HTTP de 24 visitas](MEDICION.md). Conservar las hojas sin pérdida en ambos HTML. Siguiente R10, comprobar el margen de doce metros en Chrome.
+
+## 03:51 · A · Verificación de luz
+
+[Resultados](MEDICION.md) en `work/results/{luz-ejes,luz-ejes-paseo,sondas-ejes}`. 51 coincidencias de píxeles con dos series previas y nueva revisión de día, ocaso y noche en escritorio y táctil simulado. Sigue R08 con las hojas.
+
+
+## 03:49 · A · Quince vueltas completas
+
+[Resultados de media hora](MEDICION.md) en `work/results/mediahora`. Sin cierre ni ventanas bajo 30 FPS, una pausa de 326,5 ms. Emulación sin red. En el visor de campo HTTP, `node work/field-failure.mjs` verificó reintento tras 503 y cancelación de media hora. `node work/control-server.mjs` comprobó 4 161 466 y 300 B e invalidación por giro. Siguiente paso contrastar iluminación, hojas, recorte de viario y tráfico en las capturas del visor.
+
+
+## 03:39 · A · Reproducción del banco
+
+[Guía y comprobaciones](MEDICION.md) al inicio de la medición. `bench.mjs`, `metrics.js`, `metrics.test.js`, `field.js`, `report.mjs`. Node 22.24.0 pasó 30 pruebas, compilación `--pages` e informe de interfaz. `node work/auditoria.mjs` comprobó el rechazo de exportaciones repetidas con distinto nombre, equipo desconocido, serie interrumpida y cobertura insuficiente. La prueba de media hora continúa.
+
+
+## 03:36 · A · Reutilización de índices al caminar
+
+`visibility.js` y `terrain.test.js`. [R10, margen de recorte](MEDICION.md) comprobado en 3 601 poses sobre el viario. Pendiente comprobar imágenes y costes con `--road-groups` tras R01. El experimento sigue sin activarse por defecto.
+
+
+## 03:33 · A · Cálculo de luz compartido
+
+`bounce.js`, `daylight.js`, `probes.js`, `terrain.test.js`. [Medianas de CPU e igualdad de texturas](MEDICION.md) en relieve del distrito y obstáculos sintéticos. 30 pruebas. Pendiente comprobar el visor con capturas fijas tras la medición de R01.
+
+
+## 03:28 · A · Peso de hojas y carga inicial
+
+`leaf-strip.py`, `assets.mjs`, `preview.mjs`, `planting.js`, `viewer.js`. [Color opcional y alfa verificado](MEDICION.md) con 503 904 B menos. Pendientes capturas comparables con `--still` y medición de inicio con y sin `--leaf-light`. Mientras R01 mantiene la GPU, evaluar en R12 el cálculo en CPU del rebote.
+
+
+## 03:25 · A · Tráfico y cambio de hora
+
+`flow.js`, `flow.test.js`, `transit-check.mjs`. [Comparación de 1 367 llegadas](MEDICION.md) en los cruces cargados desde el distrito. 7 pruebas, con regresión de solapamiento en las dos direcciones. Pendiente repetir las capturas `--bus` tras terminar la prueba de media hora de R01 para evitar compartir la GPU.
+
+
+## 03:21 · A · Verificación de caché y prueba de media hora
+
+`field.js`, `metrics.js`, `metrics.test.js`, `report.mjs`, `measure.js`, `route.js`, `bench.mjs` y `viewer.js`. [R01](MEDICION.md) comprueba la caché observada y rechaza duplicados por cronología. 28 pruebas de Node, seis carpetas de R01 y JSON portátil de dos minutos verificados. En ejecución desde las 03:18, `node work/mediahora.mjs` en la versión portátil previa al indicador de caché. Pendiente recoger la serie, volver a generar los HTML y comprobar Reintentar tras un fallo de carga.
+
+
+## 03:16 · A · Medición continua
+
+`route.js`, `measure.js`, `metrics.js`, `metrics.test.js`, `bench.mjs`, `report.mjs`, `field.js` y `viewer.js`. [Dos minutos de día y dos de noche](MEDICION.md) en emulación, sin tramos bajo 30 FPS. En curso comprobación sin conexión y ampliación a media hora con memoria acotada.
+
+
+## 03:10 · A · Actualizaciones de instancias
+
+`quality.js`, `quality.test.js`, `bench.mjs`, `measure.js` y `report.mjs`. [Series subidas](MEDICION.md) con 36–37 % menos bytes en atributos. Sin divergencias en 24 capturas. Siguiente paso R01, extender la medición temporal evitando que instrumentar el paseo sea la causa del consumo de memoria.
+
+
+## 03:06 · A · Tramos y cámara de borde
+
+`visibility.js`, `terrain.test.js`, `measure.js`, `bench.mjs`, `viewer.js`. [Series y comprobaciones de bordes](MEDICION.md). R07 continúa midiendo actualizaciones de matrices y color al cambiar el conjunto de instancias visibles.
+
+
+## 03:01 · A · Controles de inicio
+
+`loading.html`, `viewer.js` y `report.mjs`. [Serie interfaz y diagnóstico](MEDICION.md). Vuelve a R07 para reducir llamadas de terreno sin transferir índices en cada fotograma.
+
+
+## 02:55 · A · Entrega local portátil
+
+[Medianas de 24 pasadas y comandos](MEDICION.md). `preview.mjs`, `assets.mjs` y `viewer.js` generan work/portable/index.html para el paseo con tiempo y transporte, y work/field-portable/index.html para la prueba sin consola, verificados sin conexión. R08 queda pendiente de móvil. R09 vuelve a la pausa de los fotogramas iniciales.
+
+
+## 02:52 · A · Servidor de medición local
+
+`local.mjs`, `bench.mjs`, `sector.mjs`, `field.js`, `metrics.js` y `report.mjs`. [Banco local y resultados](MEDICION.md) en bucle local con HTML comprimido. El teléfono sigue sin probar. En curso, consolidar la serie comprimido en escritorio y táctil simulado.
+
+
+## 02:50 · A · Hojas
+
+`leaf-strip.py`, `preview.mjs`, `assets.mjs`, `planting.js`, `viewer.js` y una línea de `src/green/mat.js` para deducir el número de filas. [Serie hojas](MEDICION.md). Diferencias de filtrado en vegetación. R08 sigue con compresión HTTP y verificación local del banco de campo.
+
+
+## 02:47 · A · Paquete de modelos
+
+`assets.mjs` y `viewer.js` separan los modelos en el formato HTTP. [Serie modelos](MEDICION.md) idéntica en las 27 vistas. R08 sigue con las cuatro celdas usadas del atlas de hojas.
+
+
+## 02:46 · A · Viario en segundo plano
+
+`terrain.js`, `terrain.test.js`, `split-grid.js`, `road-worker.js`, `viewer.js`, `bench.mjs`, `report.mjs` y `metrics.js`. [Series viario y viario2](MEDICION.md). Primer dibujo caliente diurno 1781,6 ms. Verificada la caída a cálculo local. Sigue R08 con modelos repetidos y atlas de hojas.
+
+
+## 02:41 · A · Cielo y diagnóstico de inicio
+
+`viewer.js` añade tiempos por fase y `daylight.js` libera el generador de cielo. [Fases y cielo](MEDICION.md) idénticos en 27 vistas. Se descartó la compilación anticipada de efectos. R09 continúa con el ajuste del viario al MDT en paralelo a la construcción de la escena.
+
+
+## 02:38 · A · Medición aislada
+
+`bench.mjs --fresh` abre Chrome por pareja. [Proceso frente a referencia](MEDICION.md). R01 queda pendiente de terminal. Retomar R09 para medir y adelantar trabajo gráfico de arranque sin alterar el recorrido ni el mapa.
+
+
+## 02:37 · A · Procedencia de R01
+
+`preview.mjs`, `bench.mjs`, `measure.js`, `metrics.js` y `report.mjs`. [Serie referencia y cobertura](MEDICION.md). Doce pasadas verificadas en escritorio y otras doce en emulación DPR 2. Continúa R01 con aislamiento del proceso de Chrome por pareja.
+
+
+## 02:34 · A · Cierre local de G-D2 y vuelta a R01
+
+`planting.js` y `weather.js` comparten viento por posición y hora de animación. [Dos series fijas idénticas y pruebas](MEDICION.md). Pendientes móvil físico y escucha humana. Revisar la procedencia de las series y evitar que el informe combine configuraciones incompatibles.
+
+
+## 02:32 · A · Reflejos de lluvia
+
+G-D2 continúa. `preview.mjs`, `optics.js`, `weather.js` y `viewer.js` permiten comparar lluvia fija y reflejos. [Series mojado, espejo, rasantebase y rasante](MEDICION.md). Siguiente paso, coordinar viento de las copas con la meteorología y verificar el mapa.
+
+
+## 02:30 · A · G-D2 en curso
+
+Mezcla posicional en `ambience.js`, `ambience-worker.js`, `weather.js`, `mobility.js`, `viewer.js` y `flow.test.js`. [Prueba de señal y límites](MEDICION.md). El mapa silencia la salida y el control libera el contexto. Siguiente paso, evaluar reflejos de calzada bajo lluvia.
+
+
+R09 · Codex A, 77b6. [Entrada y salida](MEDICION.md) en tools/canaveral/{optics.js,viewer.js,preview.mjs,bench.mjs,measure.js,report.mjs}. Con --pages --stream --prewarm --map-warm --volume --weather --transit se probaron en Chrome los cuatro perfiles y automático en dos formatos, mapa, plano, 3D, paseo y retorno. work/profiles.mjs comprobó 18 capturas sin error WebGL. Se conserva desde-mapa2. Siguiente G-D2 para verificar y mejorar la mezcla por calle.
+
+
+R10 · Codex A, 77b6. [Resultado de grupos](MEDICION.md) en tools/canaveral/{visibility.js,terrain.test.js,viewer.js,bench.mjs,measure.js,preview.mjs,report.mjs}. 36 capturas fijas idénticas. 32 recorridos con consulta GPU válida. El menor número de triángulos no asegura menor tiempo. Siguiente R09 para medir y resolver el primer mapa.
+
+
+R01 · Codex A, 77b6. [Serie conjunto](MEDICION.md) en tools/canaveral/report.mjs con --sources. Completadas 24 mediciones en dos formatos, sin dispositivo físico. Siguiente R10 para ensayar recorte de grupos de índices del viario.
+
+
+R01 · Codex A, 77b6. [Exportación](MEDICION.md) en tools/canaveral/{field.js,metrics.js,measure.js,quality.js,solar.js,viewer.js,preview.mjs,bench.mjs,report.mjs}. work/field/index.html sin servidor y variante HTTP local probadas por emulación con work/{field,field-http}.mjs. JSON de día, noche y control por HTTP. Pendiente teléfono. Continúa R01 con prueba integrada.
+
+
+G-D1 · Codex A, 77b6. [Transporte](MEDICION.md) en tools/canaveral/{fleet.js,flow.js,flow.test.js,solar.js,transit.js,transit.py,transit.test.js,mobility.js,viewer.js,route.js,measure.js,bench.mjs,preview.mjs}. 22 pruebas correctas y 48 capturas de bus4. Verificado el panel combinado con --weather. Solo tramo del piloto, modelo y tiempos aproximados. Siguiente R01, permitir la exportación local desde teléfono sin consola.
+
+
+G-D1 · Segundo hito en 77b6. tools/canaveral/{transit.py,transit.js,transit.test.js,viewer.js,preview.mjs}. Con work/canaveral/crtm.zip usar python tools/canaveral/transit.py y node tools/canaveral/preview.mjs --pages --transit. Comprobados en Chrome los cuatro selectores de parada con work/bus.mjs en 960 × 540 y 390 × 844. Fecha fuera de muestra, N6 tras medianoche y prueba unitaria de cambio de día correctas. Siguiente simular el tramo entre paradas.
+
+
+R08 · Codex A, 77b6. [KTX2 y WebP reducido](MEDICION.md) en tools/canaveral/{paving-bc1.py,paving-ktx.mjs,paving-array.js,assets.mjs,preview.mjs,daylight.js,viewer.js,bench.mjs,sector.mjs,measure.js,route.js}. Capturas próximas y generales. Comprobados --ktx --small-webp y --no-s3tc en escritorio y táctil simulado, sin errores WebGL en las pruebas instrumentadas. Pendiente hardware móvil. Siguiente G-D1, comprobar fuentes de transporte.
+
+
+R09 · Codex A, 77b6. [Segunda pasada](MEDICION.md) en tools/canaveral/{preview.mjs,viewer.js,optics.js,measure.js}. 20 pruebas correctas. Series viajes, previa2 y calor-{antes,despues}, sin diferencias en 18 capturas con --sight. La precarga reduce la pausa al girar. Pendiente primer mapa. Retomar R08 con BC1 local en KTX2.
+
+
+R13 · Codex A, 77b6. [Banco de sector](MEDICION.md) en tools/canaveral/{measure.js,sector.js,sector.mjs}. Revisadas dos cámaras con WebGL2, compatibilidad, WebGPU y TSL en work/results/sector. Pendiente ThreeRT nativo. Siguiente R09 para aislar las pausas de los saltos.
+
+
+G-D1 · Codex A, 77b6. [Cruce](MEDICION.md) en tools/canaveral/{flow.js,flow.test.js,mobility.js,signals.js,viewer.js,preview.mjs,route.js,measure.js,bench.mjs}. 20 pruebas correctas con node --test tools/canaveral/*.test.js. Revisadas 18 tomas en work/results/cruce y combinación con meteorología y sonido. Quedan rutas y horarios contrastados y revisión de iluminación de vehículos. Siguiente R13.
+
+
+G-D2 · Codex A, 77b6. [Protocolo](MEDICION.md). tools/canaveral/{weather.js,ambience.js,ambience-worker.js,viewer.js,preview.mjs,daylight.js,bench.mjs}. Compilación --weather y pruebas con work/weather-audio.mjs en dos formatos, cuatro estados, reloj, mapa y creación de PCM. Pendientes escucha y rendimiento físicos. Siguiente G-D1.
+
+
+R12 · Codex A, copia 77b6. [Resultados](MEDICION.md) en work/results/{luz-base,sondas,sondas2}. tools/canaveral/{probes.js,daylight.js,preview.mjs,bench.mjs,route.js,compare-frames.py}. Capturas Chrome diurnas, de ocaso y nocturnas y 17 pruebas locales correctas. El acceso comercial pierde lectura con sondas frías. Ajustado el rebote sin activar por defecto. Siguiente G-D2.
+
+
+R10 · Codex A, 77b6. [Resultados y órdenes](MEDICION.md). tools/canaveral/{visibility.js,viewer.js,terrain.test.js,route.js,measure.js,bench.mjs,preview.mjs,compare-frames.py}. Verificadas las series franja, volumen, muros y vista-{base,volume,walls} en Chrome. Sin diferencias de píxeles ni triángulos de sombra en las vistas fijas. Comprobada la recuperación al girar y la exclusión de proyectores. Siguiente R12.
+
+
+G-B3 · Codex A, copia 77b6. [Resultados](MEDICION.md). tools/canaveral/{district-terrain.js,terrain.test.js,rim.py,assets.mjs,neighbourhood.js,viewer.js,preview.mjs,measure.js,bench.mjs,route.js}. Capturas Chrome de día y noche por --limits, --jumps y recorrido. 16 pruebas locales correctas. MDT y límite copiados a work/atlas. Franja generada en work/canaveral/rim.gz. Mantener el límite jugable y el viario original. Siguiente R10.
+
+
+R09 · Codex A, copia 77b6. [Resultados y órdenes](MEDICION.md). tools/canaveral/{district-pack.js,district-worker.js,detail.js,detail-worker.js,viewer.js,neighbourhood.js,neighbourhood.test.js,optics.js,preview.mjs,measure.js,bench.mjs,route.js}. Chrome, work/results/{r09,r09b,saltos,libera}, 16 pruebas locales correctas. Cuatro viajes de ida y vuelta con cancelación y liberación. Corregida la retención del historial de movimiento. Quedan pausas en viajes rápidos y validación física. Siguiente G-B3.
+
+
+R08 · Codex A, copia 77b6. [Protocolo y bytes](MEDICION.md). tools/zip.mjs exporta pack, tools/canaveral/{assets.mjs,bench.mjs,measure.js,report.mjs,preview.mjs,daylight.js,planting.js,neighbourhood.js,viewer.js}. En work/results/r08 están 24 navegaciones y capturas. 72 paquetes equivalentes y 13 recursos externos. CPU y RAM de Chrome en escritorio y táctil simulado. Verificado el visor --pages por file://, plano, 3D y paseo con work/smoke.mjs. Pendiente probar KTX2/Basis y teléfono. Sigue R09.
+
+
+R07 · Codex A, copia 77b6. [Resultados](MEDICION.md) en work/results/{r07,multi,r07b}. tools/canaveral/{sectors.js,viewer.js,quality.js,inspector.js,measure.js,bench.mjs,quality.test.js,neighbourhood.test.js}. Chrome, capturas de día y noche, node --test tools/canaveral/*.test.js (15 correctas), preview.mjs --pages y --bench. De 204,60 a 154,97 llamadas de paseo diurno, 587 a 143 en el retorno al mapa. Pendiente móvil físico. Siguiente R08.
+
+
+A1/R01 · Codex A, 49b3df20 separado, copia 77b6. [Protocolo y equipo](MEDICION.md). Añadidos tools/canaveral/{bench.mjs,measure.js,report.mjs,route.js} y docs/project/MEDICION.md. Cambios sobre preview.mjs y viewer.js heredados. Capturas diurnas y nocturnas en work/results/base/desktop-1, posiciones de las once paradas sin corrección. Medición base en work/results/r01. Pendiente móvil físico. Siguiente R07. Conservado P3-70 y el resto de cambios heredados.
+
+## Historial previo
+
+P3-72 cerrada. Codex, develop 49b3df20, turno libre. Actualizados AGENTS.md y docs/project/{REFERENCES,ROADMAP,DECISIONS,STATUS,TASKS,HANDOFF}.md. Conservados los cambios anteriores de P3-71 y las dos copias nocturnas, ya cerradas. Revisados Google Imágenes, Maps, enlaces relativos y git diff --check. Al integrar B, asociar la foto manual de Loterías con la ficha de Delibes 25 y comprobar el interior actual de Ferrokey. Sin cambios del visor.
+
+P3-71 · Coordinación preparada en develop 49b3df20. Chats A (worktree 77b6, R01) y B (worktree bffc, G-B2) activos en copias independientes. Verificados con git worktree list y lectura de sus reservas. Seguimiento local cada diez minutos hasta las 07:00 de Madrid del 2 de enero de 2027. Para el cierre, leer ambos relevos, distinguir medición física y simulada, resumir evidencias y revisar posibles solapes antes de integrar. Sin publicación ni fusión automática.
+
+Cambios de coordinación en docs/project/{FACHADAS,ROADMAP,STATUS,TASKS,DECISIONS,HANDOFF}.md. Conservados los cambios locales detallados en P3-65. Comprobaciones con git status -sbuall y git diff --check. La reserva de preparación queda libre en la copia principal. El trabajo de las otras dos copias continúa.
+
+P3-70 cerrada. Codex, develop 49b3df20, turno libre. Dos líneas en PROJECT.md y docs/project/{ROADMAP,FACHADAS,STATUS,DECISIONS,TASKS,HANDOFF}.md. Conservados los cambios locales detallados en P3-65. Revisados enlaces, 18 referencias sin duplicar y git diff --check. Pendiente autorización para R01 y ficha G-B2, por turnos. Sin implementación.
+
+P3-69 cerrada. Codex, develop 49b3df20, turno libre. Plan general integrado en PROJECT.md y docs/project/{ROADMAP,FACHADAS,DECISIONS,STATUS,TASKS,HANDOFF}.md. Conservados los cambios locales detallados en P3-65. Revisados enlaces, ocho fases, 18 prioridades y git diff --check. Pendiente autorización para R01 y ficha G-B2. Sin implementación.
+
+P3-68 cerrada. Codex, develop 49b3df20, turno libre. Plan listo para revisión en docs/project/{FACHADAS,INTERIORES,ROADMAP,STATUS,DECISIONS,TASKS,HANDOFF}.md. Conservados los cambios locales detallados en P3-65. Revisados enlaces relativos y git diff --check. Pendiente aprobación para empezar por R01 y G-B2. Sin cambios de juego.
+
+P3-67 cerrada. Codex, develop 49b3df20, turno libre. Criterio por estancia en docs/project/{FACHADAS,INTERIORES,ROADMAP,DECISIONS,TASKS,HANDOFF}.md. Conservados los cambios locales detallados en P3-65. Revisados enlaces locales y git diff --check. Pendiente elegir transición de entrada. Sin implementación.
+
+P3-66 cerrada. Codex, develop 49b3df20, turno libre. Alcance de R11 en docs/project/{FACHADAS,INTERIORES,ROADMAP,STATUS,DECISIONS,TASKS,HANDOFF}.md. Conservados los cambios locales detallados en P3-65. Comprobar con git diff --check y git status -sbuall. Siguiente decisión sobre estancias sin fotos ni planos. Sin implementación.
+
+P3-65 cerrada como actualización documental. Codex, develop 49b3df20, turno libre. [Plan de desarrollo](ROADMAP.md), [resumen](FACHADAS.md), [investigación](INTERIORES.md), TASKS, STATUS, DECISIONS y HANDOFF. Comprobados git diff --check, destinos relativos y correspondencia R01–R13 con el tablero. Documentación sin commit. Se mantienen los cambios anteriores de PROJECT.md, docs/project/{BUILDINGS,DECISIONS,HANDOFF,PILOT,ROADMAP,STATUS,TASKS}.md y tools/canaveral/{gamepad.js,gamepad.test.js,viewer.js,preview.mjs}. Sin cambios de juego en este turno. Siguiente paso de planificación, concretar qué puertas se podrán usar. R01 y las fichas de G-B2 esperan autorización. Sigue pendiente medir en móvil físico.
+
+P3-64 cerrada por Codex en develop, 49b3df20. Turno libre. Objetivo fotográfico documentado en [Proyecto](../../PROJECT.md), [Fidelidad](BUILDINGS.md), ROADMAP, DECISIONS, TASKS y HANDOFF. Enlaces locales, coherencia y git diff --check revisados. Sin cambios de juego. Se conservan los cambios locales de P3-63 enumerados abajo. Cuando se autorice G-B2, reunir fotos del propio bloque por cara y reservar lo genérico para las partes sin datos.
+
+P3-63 cerrada en local. Codex, develop 49b3df20, turno libre. P3-62 publicado y verificado. Sin commit ni publicación de P3-63. Cambios en tools/canaveral/{gamepad.js,gamepad.test.js,viewer.js,preview.mjs} y docs/project/{PILOT,STATUS,TASKS,ROADMAP,DECISIONS,HANDOFF}. npm test (86), node --test tools/canaveral/*.test.js (14), npm run build:canaveral y node tools/canaveral/preview.mjs correctos. Chrome con mando simulado mediante auxiliares locales node work/debug61.mjs y node work/pad63.cjs. Verificados conexión en mapa, giro, zoom, paseo, desconexión, regreso y bloqueo solar. Sigue probar mando físico Xbox y Android.
+
 P3-62 · Codex, develop desde df7fe728. Turno libre. Por petición del usuario se agrupa todo el trabajo local en un commit para origin/develop. Incluye .opencode/agents/nocturno.md, docs/project, docs/research, tools/build_map.py, tools/city.py y tools/canaveral, incluidos atlas, referencias, relieve, inspector y barrio completo. Inventario con git show --stat HEAD. Rama remota comprobada antes de preparar el lote. npm run build:canaveral, npm test (86) y node --test tools/canaveral/*.test.js (11) correctos. Tras el push verificar [Pages](https://volta-canaveral.pages.dev/) buscando «1326 bloques» y «Bloques y cruces». Pendientes iPhone físico y G-B2. Casa Elías sigue incompleto.
 
 P3-61 cerrada. Codex, develop df7fe728, turno libre. Sin commit ni publicación. Mapa y paseo municipal, tres estados fotográficos, cruce y destino libre. B2.1 generado con work/geo/Scripts/python.exe tools/canaveral/district.py y catalog.py. map-check y cells-check conformes. 1 077 referencias, 1 326 bloques, 2 075 piezas. 2934935VK5723D solo aporta una parte de 0,565 m² y se descarta al regularizar. B2.2–B2.5 integrados. neighbourhood.js genera ocho familias con H.storeys de Volta, lotes y salientes por proximidad. viewer.js carga celdas municipales con bordillos, rebajes y colisiones. B2.6–B2.8 integrados en places.js, inspector.js y preview.mjs. Probado el relieve con work/district60.cjs. Chrome work/test61.cjs y work/mobile61.cjs con Igualdad, Cerceda a 1 580 m, destino libre, vuelta al mapa y reloj. 313 cruces y 20 destinos previos. B2.9 verificado con npm test (86), node --test tools/canaveral/*.test.js (11, incluidas las dos de windows.test.js), npm run build:canaveral, node tools/canaveral/preview.mjs y git diff --check. En Chrome, node work/debug61.mjs y node work/verify61.cjs permiten comprobar las vistas nocturnas de frente y en ángulo, las colisiones de los 313 destinos y la selección de baldosa. Ayudantes locales en work, fuera de Git. 1 275 ubicaciones, 51 sin baldosa segura. 1 317 genéricos, 9 parciales, 0 completos. La prueba móvil simulada de Chrome registra unos 61 MB de heap JS y 197 MB de almacenamiento auxiliar tras el recorrido, sin contar toda la GPU.

@@ -67,12 +67,71 @@ export function optics(renderer,sun){
   finish.streaks=false;
   finish.mAir.dispose();
   finish.mAir=air();
-  // The pilot has a single sun and a clear sky, with no weather or colour cast.
+  // La iluminación del cielo y la niebla ya se aplican en daylight.
   const noon=TIMES.noon.look;
   finish.look={...finish.look,...noon,key:.42,con:1.52,cool:0,warm:.65,mist:0};
   let previous=-1;
   const lastDirection=new T.Vector3(),forward=new T.Vector3();
+  function resize(profile){
+    const {width:w,height:h}=renderer.domElement;
+    if(profile!==previous || w!==finish.size.x || h!==finish.size.y){
+      finish.remembers=profile>=2;
+      finish.level=profile===3?2:1;
+      finish.resize(Math.max(2,w),Math.max(2,h),0);
+      finish.fresh=true;
+      previous=profile;
+    }
+  }
+  function prepareEffects(profile){
+    const {mesh,scene,camera}=finish.painter,original=mesh.material;
+    const passes=[finish.mZ,finish.mAO,finish.mBlur,finish.mJoin,finish.mDown,
+      finish.mUp,finish.mEye,finish.mOut];
+    if(profile>=2)passes.push(finish.mSteady);
+    if(profile===3||__WET_REFLECTIONS__)passes.push(finish.mMir,finish.mStreak);
+    if(profile===3)passes.push(finish.mAir,finish.mSoft);
+    try{
+      renderer.setRenderTarget(finish.out);
+      mesh.material=passes;
+      renderer.compile(scene,camera);
+      renderer.setRenderTarget(null);
+      mesh.material=finish.mEnd;
+      renderer.compile(scene,camera);
+    }finally{
+      mesh.material=original;
+      renderer.setRenderTarget(null);
+    }
+  }
   return {
+    async prepare(scene,camera,profile){
+      if(profile>0){
+        resize(profile);
+        prepareEffects(profile);
+        renderer.setRenderTarget(finish.rt);
+      }
+      let compilation;
+      try{compilation=renderer.compileAsync(scene,camera);}
+      finally{renderer.setRenderTarget(null);}
+      await compilation;
+      if(!profile)return;
+      const top=camera.clone();
+      top.position.set(0,400,0);
+      top.rotation.set(-Math.PI/2,0,0);
+      top.aspect=1;
+      top.fov=90;
+      top.updateProjectionMatrix();
+      const target=finish.alike(1,1,0);
+      try{
+        renderer.setRenderTarget(target);
+        renderer.render(scene,top);
+      }finally{
+        renderer.setRenderTarget(null);
+        target.dispose();
+        renderer.shadowMap.needsUpdate=renderer.shadowMap.enabled;
+      }
+    },
+    // Los lotes de detalle se destruyen al salir del sector. No pueden
+    // reaparecer con la misma identidad durante la ventana de Motion.
+    release(mesh){finish.motion.crowds.delete(mesh);},
     reset(){finish.blank=finish.fresh=true;},
     draw(scene,camera,profile){
       if(profile===0){
@@ -85,14 +144,7 @@ export function optics(renderer,sun){
         previous=0;
         return;
       }
-      const {width:w,height:h}=renderer.domElement;
-      if(profile!==previous || w!==finish.size.x || h!==finish.size.y){
-        finish.remembers=profile>=2;
-        finish.level=profile===3?2:1;
-        finish.resize(Math.max(2,w),Math.max(2,h),0);
-        finish.fresh=true;
-        previous=profile;
-      }
+      resize(profile);
       const dir=L.lSun.value;
       dir.set(sun.position.x-sun.target.position.x,sun.position.y-sun.target.position.y,
         sun.position.z-sun.target.position.z,0).normalize();

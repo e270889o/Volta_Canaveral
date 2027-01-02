@@ -4,6 +4,11 @@
 
 Una sola tarea **En curso** en toda la carpeta. La columna de inicio se usa solo durante una reserva. Al cerrar, conservar el responsable y liberar la hora. Estados permitidos: Pendiente, En curso, Pausada, Bloqueada y Hecha.
 
+Las [dos líneas del plan](ROADMAP.md) avanzan por turnos. El orden dentro de cada línea es independiente. Las dos partes de G-B2 comparten la misma fila de reserva.
+
+- Tecnología y rendimiento · R01 → R07 → R08 → R09 → G-B3 → R10 → R12 → G-D2 y G-D1 → R13 experimental.
+- Investigación y arquitectura · G-B2 (ficha) → R02 → R03 → R04 → R05 → R06 → G-B2 (extensión) → R11 → G-C2, G-C1 y G-C3. R11 puede probarse tras R06.
+
 | ID | Tarea | Estado | Responsable | Inicio ISO | Evidencia o condición de cierre |
 | --- | --- | --- | --- | --- | --- |
 | P0-01 | Registrar análisis y plan | Hecha | Codex | — | [Índice](../../PROJECT.md) y referencia completa en STATUS |
@@ -76,13 +81,13 @@ Una sola tarea **En curso** en toda la carpeta. La columna de inicio se usa solo
 | G-A3 | Materiales procedurales | Hecha | Codex | — | Juntas, relieve, asfalto, granito, hormigón, tierra, adoquín y variación de rugosidad |
 | G-A4 | Acabado y estabilidad temporal | Hecha | Codex | — | Finish, tres vistas con foto, cuatro pares en phase-a.html, cinco perfiles y 86 pruebas |
 | G-B1 | Relieve transitable | Hecha | Codex | — | [MDT05](ATLAS.md), cuatro itinerarios, rampas, muros, cubiertas y colisiones en Chrome |
-| G-B2 | Arquitectura fotográfica por bloque y cara | Pendiente | — | — | Inventario de materiales, huecos, miradores, lamas, terrazas, cubiertas, garajes y cierres con LOD y comparativa fotográfica por cara |
-| G-B3 | Horizonte de todo el barrio | Pendiente | — | — | Completar siluetas y suelo lejano sin cortes ni duplicados y validar desde los límites |
-| G-C1 | Seis vehículos y aparcamiento | Pendiente | — | — | Electric, hatch, saloon, small, SUV y furgoneta con LOD, colores y plazas compatibles |
-| G-C2 | Vegetación y mobiliario | Pendiente | — | — | Especies, estaciones, tutores, cipreses, setos, césped, papeleras, contenedores, bolardos, bicicletas y motos según referencias |
-| G-C3 | Detalle urbano y desgaste | Pendiente | — | — | Arquetas, tapas, obras, ventilación, electricidad, parches, manchas, neumáticos e imperfecciones |
-| G-D1 | Tráfico y peatones | Pendiente | — | — | Adaptar rutas, semáforos, pasos y prevención de colisiones a Madrid |
-| G-D2 | Ciclo horario y meteorología | Pendiente | — | — | Reloj realizado en P3-48. Pendientes luz local, nubes variables, niebla, lluvia y superficies mojadas |
+| G-B2 | Arquitectura fotográfica por bloque y cara | Pausada | Codex B | — | Doce bloques estudiados, once recreaciones parciales, pendientes patios, cubiertas y vistas ocultas · Inventario de materiales, huecos, miradores, lamas, terrazas, cubiertas, garajes y cierres con LOD y comparativa fotográfica por cara |
+| G-B3 | Horizonte de todo el barrio | Hecha | Codex A | — | [Sectores y franja exterior](MEDICION.md) |
+| G-C1 | Seis vehículos y aparcamiento | Hecha | Codex B | — | Delibes 25 y corrección de las dos filas en Imperio · Electric, hatch, saloon, small, SUV y furgoneta con LOD, colores y plazas compatibles |
+| G-C2 | Vegetación y mobiliario | Pausada | Codex B | — | 113 posiciones, faltan copas específicas y mobiliario secundario · Especies, estaciones, tutores, cipreses, setos, césped, papeleras, contenedores, bolardos, bicicletas y motos según referencias |
+| G-C3 | Detalle urbano y desgaste | Pausada | Codex B | — | Cruces y sumideros en BOSQUE.md, desgaste parcial · Arquetas, tapas, obras, ventilación, electricidad, parches, manchas, neumáticos e imperfecciones |
+| G-D1 | Tráfico y peatones | Hecha | Codex A | — | [Cruces, horarios y capturas](MEDICION.md) |
+| G-D2 | Ciclo horario y meteorología | Hecha | Codex A | — | [Tiempo, viento, reflejos y audio](MEDICION.md), falta escucha física |
 | P3-48 | Sol, fecha, mapa y teletransporte | Hecha | Codex | — | Solsticios y horario de Madrid verificados, 17 destinos, mapa 3D y plano en Chrome |
 | P3-49 | Calibrar norte y sol | Hecha | Codex | — | PROJ, PyEphem, 35 040 instantes y Chrome |
 | P3-50 | Publicar visor en GitHub | Hecha | Codex | — | a3deb9a4 en develop y Pages verificada |
@@ -99,5 +104,31 @@ Una sola tarea **En curso** en toda la carpeta. La columna de inicio se usa solo
 
 | P3-61 | Barrio completo, fachadas procedurales, estados y navegación | Hecha | Codex | — | B2.1–B2.9 en local, 1 326 bloques, 313 cruces, 1 275 baldosas, Chrome y 86 + 11 pruebas. Pendiente móvil físico |
 | P3-62 | Commit de todos los cambios y publicación en Pages de El Cañaveral | Hecha | Codex | — | Lote completo validado con 86 + 11 pruebas y compilación local. Comprobar la publicación tras el push |
+
+| P3-63 | Mandos de juego para paseo y mapa | Hecha | Codex | — | Chrome simulado y 86 + 14 pruebas. Pendiente hardware físico |
+| P3-64 | Fijar la prioridad fotográfica del barrio | Hecha | Codex | — | [Criterio por cara](BUILDINGS.md) para G-B2. Solo partes sin datos admiten elementos genéricos provisionales |
+| P3-65 | Planificar arquitectura, interiores y rendimiento | Hecha | Codex | — | [Propuesta](FACHADAS.md) y [fuentes](INTERIORES.md). Alcance actualizado en P3-66 |
+| P3-66 | Alcance de interiores | Hecha | Codex | — | R11 incluye todos los espacios reproducibles |
+| P3-67 | Fidelidad de interiores | Hecha | Codex | — | Criterio por estancia |
+| P3-68 | Plan de acceso continuo | Hecha | Codex | — | R11 y criterios de prueba en [Interiores](INTERIORES.md) |
+| P3-69 | Integrar el plan general | Hecha | Codex | — | [Ocho fases y 18 prioridades](ROADMAP.md) |
+| P3-70 | Separar las líneas de trabajo | Hecha | Codex | — | Dos prioridades independientes y cuatro hitos compartidos |
+| P3-71 | Preparar turno nocturno A y B | Hecha | Codex | — | Turnos cerrados e integrados en P3-73 |
+| P3-72 | Fuentes visuales de comercios y Ferrokey | Hecha | Codex | — | [Prioridad del móvil y búsqueda en Google y Maps](REFERENCES.md) |
+| P3-73 | Integración nocturna y comercios | Hecha | Codex | — | [Paseo y galería de 16 cámaras](HANDOFF.md) |
+| P3-74 | Confirmar los 14 locales por sucursal y medir la separación de Loterías | Pendiente | — | — | [Fotos propias, Google Imágenes, Maps e interiores](REFERENCES.md) |
+| R01 | Medir el paseo en móvil y escritorio | Pausada | Codex A | — | [Estabilidad y repetición instrumentada](MEDICION.md), falta móvil físico y contrastar la caída nocturna |
+| R02 | Contrastar alturas y materiales | Pausada | Codex B | — | Inventario de Imperio disponible, faltan cotas absolutas · LiDAR y ortofotos validados por parcela |
+| R03 | Comparar Blender y generador | Pausada | Codex B | — | Tres vueltas y nueve vistas, pendiente coste del paseo en R01 · Misma esquina y cámaras, coste de corrección y renderizado |
+| R04 | Profundidad en viviendas | Hecha | Codex B | — | Perspectiva diurna y nocturna, 219 cristales revisados con LOD · Luz y perspectiva estables por hueco |
+| R05 | Profundidad en escaparates | Hecha | Codex B | — | Ajuste comercial por fotografía · Paralaje continuo entre paños y puerta a escala |
+| R06 | Validar recorridos y LOD | Pausada | Codex B | — | 205 parejas y barrido verificados, faltan Safari, móvil real, revisión independiente y primer giro · Comparativas en movimiento y revisión independiente |
+| R07 | Reducir llamadas de dibujo | Hecha | Codex A | — | [Lotes, tramos y actualizaciones parciales](MEDICION.md) |
+| R08 | Optimizar texturas y datos | Pausada | Codex A | — | [Color y peso verificados](MEDICION.md), falta móvil físico |
+| R09 | Cargar celdas en segundo plano | Hecha | Codex A | — | [Workers, viajes, mapa y controles de inicio](MEDICION.md) |
+| R10 | Evaluar oclusión urbana | Hecha | Codex A | — | [54 capturas y 32 recorridos](MEDICION.md) |
+| R11 | Probar entrada y salida continuas | Pausada | Codex B | — | Dos series de 36 y acceso diferido, pendientes visita real e integración tras R01 · Cruce en ambos sentidos y transición breve solo por rendimiento |
+| R12 | Evaluar sondas de luz | Hecha | Codex A | — | [Rebote verificado, sondas experimentales](MEDICION.md) |
+| R13 | Evaluar ThreeRT por separado | Pausada | Codex A | — | [Banco WebGPU](MEDICION.md), falta ThreeRT nativo |
 
 Para tareas nuevas usa el siguiente número libre de la fase. Una petición de solo lectura no altera el tablero.

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Delibes 25 · Ensayo de acceso</title>
+<style>
+body{margin:0;background:#21363e;color:white;font:16px system-ui;touch-action:none;user-select:none;overflow:hidden}
+header,nav{position:fixed;left:1rem;right:1rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+header{top:1rem;pointer-events:none;flex-wrap:wrap}
+nav{bottom:1rem;justify-content:center}
+span,output,button,label{background:#10232be6;border-radius:10px;padding:.65rem .85rem}
+label{pointer-events:auto;font-size:14px}
+input{font:inherit;color:inherit;background:transparent;color-scheme:dark;border:0}
+@media(max-width:620px){header{font-size:13px}header span{display:none}header label{font-size:13px}}
+button{color:white;font-size:23px;border:1px solid #fff6;width:64px;touch-action:none}
+button:active{background:#156757}
+</style>
+<header><span>Delibes 25 · Prueba de acceso</span>
+<label>Madrid · 15/10/2025 <input aria-label="Hora de Madrid" type="time" value="13:00" required></label>
+<output></output></header>
+<nav><button value="KeyA" aria-label="Izquierda">←</button><button value="KeyW" aria-label="Avanzar">↑</button><button value="KeyS" aria-label="Retroceder">↓</button><button value="KeyD" aria-label="Derecha">→</button></nav>
+<script type="module" src="./threshold25.js"></script>
+</html>

@@ -1,17 +1,21 @@
+import { hardwareDisplay } from './hardware-display.js';
 import * as T from 'three';
 
 // Fronts in street metres. Canvas and joinery share the opening axes.
 // Set the archive opening explicitly so the interactive leaf swings freely.
+// Ejes de elevation25.py. Solo la partición de 2026 con Loterías es provisional.
+const atlasStart=-12;
 const shops=[
-  {x:-15,w:10,door:5.35,label:'Hospital Veterinario   24 H',base:'#edece5',ink:'#298560',trim:0xcacbc6},
-  {x:-5,w:10,door:5,label:'MEGAFRUTA',base:'#50372a',ink:'#ffeed3',trim:0x432d24,
+  {kind:'vet',x:-11.36,w:9.24,door:5.61,half:.57,label:'Mascotiti   Hospital Veterinario   24 H',base:'#edece5',ink:'#298560',trim:0xcacbc6},
+  // El archivo jugable tiene la bisagra en el hueco centrado en u=0.
+  {kind:'fruit',x:-2.12,w:9.26,door:2.12,label:'MEGAFRUTA',base:'#50372a',ink:'#ffeed3',trim:0x432d24,
     shade:0x51382b,legend:'FRUTERÍA Y ALIMENTACIÓN     ·     SERVICIO A DOMICILIO'},
-  {x:6,w:6,door:2.43,label:'Ferrokey',base:'#404149',ink:'#f3f5e8',trim:0x96948c,
+  {kind:'hardware',x:9,w:6,door:2.43,label:'Ferrokey',base:'#404149',ink:'#f3f5e8',trim:0x96948c,
     shade:0x44484a,legend:'F E R R E T E R Í A'},
-  {x:12,w:5,door:2.93,label:'Loterías y Apuestas',base:'#ecece8',ink:'#19366a',trim:0x133978,
+  {kind:'lottery',x:15,w:3.71,door:2.21,label:'Loterías y Apuestas',base:'#ecece8',ink:'#19366a',trim:0x133978,
     shade:0x194484,legend:'Loterías y Apuestas   ·   El Cañaveral'},
-  {x:17,w:7,door:2.48,label:'FARMACIA',base:'#b7c1bd',ink:'#f8fff8',trim:0xb6b8af}
-];
+  {kind:'pharmacy',x:18.71,w:6.05,door:2.46,half:1.095,label:'FARMACIA',base:'#b7c1bd',ink:'#f8fff8',trim:0xb6b8af}
+].map(s=>({half:.83,...s,u:s.x-atlasStart}));
 
 export function shopRow(){
   const group=new T.Group();
@@ -34,18 +38,18 @@ function atlas(ctx,rect){
   rect('#363636',0,0,4096,450);
   // Exposed dark brick pier on the left of the hardware shop.
   for(let i=0;i<64;i++){
-    rect('#bcb7a9',2000,i*7,100,1);
-    for(let j=0;j<4;j++)rect('#bcb7a9',2000+25*j+i%2*12,i*7,1,7);
+    rect('#bcb7a9',1914,i*7,186,1);
+    for(let j=0;j<8;j++)rect('#bcb7a9',1914+25*j+i%2*12,i*7,1,7);
   }
-  rect('#cbd824',2011,155,78,130);
-  rect('#494636',2020,172,60,8);
-  for(let i=0;i<8;i++)rect('#626323',2020,197+i*8,54-i%3*6,2);
+  rect('#cbd824',1968,155,78,130);
+  rect('#494636',1977,172,60,8);
+  for(let i=0;i<8;i++)rect('#626323',1977,197+i*8,54-i%3*6,2);
   for(const shop of shops){
-    const {x,w,door,base,ink,label,shade,legend}=shop;
-    const vet=x===-15,fruit=x===-5,hardware=x===6,lottery=x===12,pharmacy=x===17;
+    const {kind,u,w,door,half,base,ink,label,shade,legend}=shop;
+    const vet=kind==='vet',fruit=kind==='fruit',hardware=kind==='hardware',lottery=kind==='lottery',pharmacy=kind==='pharmacy';
     const width=w*100,mid=width/2;
     ctx.save();
-    ctx.translate((x+15)*100,0);
+    ctx.translate(u*100,0);
     rect(base,0,0,width,450);
     if(fruit)for(let y=0;y<450;y+=13){
       rect('#10090199',0,y,width,2);
@@ -94,33 +98,82 @@ function atlas(ctx,rect){
       for(let k=0;k<4;k++)rect('#17202647',j+6,y+8+23*k,74,10);
     }
     if(vet){
-      rect('#a9d1cce8',0,top,width,405-top);
-      for(let j=18;j<404;j+=21)for(let k=top;k<405;k+=21){
+      rect(base,0,top,width,405-top);
+      for(let j=18;j<396;j+=21)for(let k=top;k<405;k+=21){
         rect('#425557',j,k,20,20);
         rect('#96a7a5',j+3,k+3,16,15);
         rect('#dce2e0',j+3,k+3,10,2);
       }
-      ctx.fillStyle=ink;ctx.font='bold 33px system-ui';ctx.fillText('Mosco Mutua',800,250,265);
+      rect('#728785',719,top,187,258);
+      rect('#a5b8bc',726,top+7,173,244);
+      ctx.fillStyle='#426851';ctx.font='bold 20px system-ui';ctx.fillText('Mosco Mutua',813,201,146);
+      rect('#485754',419,218,58,87);
+      rect('#eeeae0',421,220,54,83);
+      rect('#33765a',432,231,32,5);
+      for(let j=0;j<6;j++)rect('#5a6762',428,244+j*8,34+j%3*3,2);
+      rect('#171b19',636,251,19,32);
+      rect('#687e75',640,256,11,6);
+    }
+    if(pharmacy){
+      // Estantes claros y mostrador detrás del paño derecho.
+      for(let y=222;y<400;y+=38)rect('#edf3ebad',364,y+17,230,4);
+      rect('#e8e7db',382,323,193,52);
+      rect('#80a899',382,327,193,5);
+      rect('#354341',494,298,42,25);
+      rect('#e6f4f591',383,195,192,180);
     }
     if(lottery){
-      rect('#162348',37,194,138,199);
-      ctx.fillStyle='white';ctx.font='bold 25px system-ui';ctx.fillText('LOTERÍAS',106,264,120);
-      ctx.font='bold 58px system-ui';ctx.fillText('25',106,339);
+      rect('#162348',24,194,108,199);
+      ctx.fillStyle='white';ctx.font='bold 25px system-ui';ctx.fillText('LOTERÍAS',78,264,100);
+      // No se ha verificado el número en el escaparate.
+      for(let i=0;i<5;i++)rect(['#3985bb','#e96145','#eacd55','#72a657','#3985bb'][i],42+15*i,296,11,38);
+      rect('#e6e9e1',308,193,44,170);
+      for(let i=0;i<4;i++)rect('#25568e',311,204+i*38,38,10);
     }
     ctx.restore();
     // Only the archive has a playable door. No false handle behind it.
-    const d=door*100;
-    rect('#172121',d-83,172,166,278);
+    const d=door*100,r=half*100;
+    rect('#172121',d-r,172,2*r,278);
     if(!fruit){
-      rect('#324144',d-78,183,156,255);
-      rect('#728787',d-78,217,156,65);
-      rect('#222c2d',d-78,371,156,67);
-      rect('#cfdcd94d',d-78,290,156,7);
+      rect('#324144',d-r+5,183,2*r-10,255);
+      rect('#728787',d-r+5,217,2*r-10,65);
+      rect('#222c2d',d-r+5,371,2*r-10,67);
+      rect('#cfdcd94d',d-r+5,290,2*r-10,7);
     }
-    if(pharmacy)rect('#547268bc',0,38,width,104);
+    if(lottery){
+      rect('#add1dc',d-72,191,144,177);
+      rect('#284666',d-66,207,132,94);
+      for(let j=0;j<2;j++)rect('#a9c2c8',d-61+j*64,214,58,81);
+      rect('#f1ece2',d-72,299,144,11);
+      rect('#194484',d-72,310,144,57);
+      rect('#dae9eb77',d-72,195,59,228);
+    }
+    if(pharmacy){
+      // 1-001 y 1-002. Vidrio superior sobre el acceso, vinilos en el
+      // escaparate estrecho y rótulo solo sobre el escaparate derecho.
+      rect('#38453f',137,46,218,62);
+      rect('#a4b3b0',146,52,198,50);
+      rect('#b7c1bd',137,108,218,65);
+      rect('#27332f',365,48,222,84);
+      rect('#315585',30,170,89,52);
+      rect('#f1ece2',33,225,83,153);
+      for(let j=0;j<7;j++)rect('#86a5a1',39,237+j*14,69-j%3*8,5);
+      for(let i=0;i<5;i++)for(let j=0;j<4;j++){
+        ctx.fillStyle=(i+j)%3?'#af282b':'#f1e8de';
+        ctx.beginPath();ctx.arc(462+i*14,145+j*14,8,0,Math.PI*2);ctx.fill();
+      }
+    }
     ctx.fillStyle=ink;
-    ctx.font=pharmacy?'800 72px system-ui':'bold 42px system-ui';
-    ctx.fillText(label,hardware?mid-66:mid,pharmacy?115:95,hardware?250:width-46);
+    if(vet){
+      ctx.font='800 52px system-ui';ctx.fillText('Mascotiti',229,86,328);
+      ctx.font='bold 33px system-ui';ctx.fillText('Hospital Veterinario',594,78,349);
+      ctx.fillText('24 H',594,117);
+    }else if(pharmacy){
+      ctx.font='800 64px system-ui';ctx.fillText(label,476,110,211);
+    }else{
+      ctx.font='bold 42px system-ui';
+      ctx.fillText(label,hardware?mid-66:mid,95,hardware?250:width-46);
+    }
     if(hardware){
       ctx.font='600 25px system-ui';
       ctx.fillText('El Cañaveral',431,94,153);
@@ -156,68 +209,83 @@ function atlas(ctx,rect){
     rect('#aaa89d',3788,i*7,112,1);
     for(let j=0;j<4;j++)rect('#aaa89d',3788+25*j+i%2*12,i*7,1,7);
   }
-  rect('#fbfafa',3620,456,270,54);
-  rect('#1f3864',3623,459,264,48);
-  ctx.fillStyle='#fff';
-  ctx.font='bold 21px system-ui';
-  ctx.fillText('AVENIDA DE',3755,479);
-  ctx.fillText('MIGUEL DELIBES',3755,501);
 }
 
-export function storefronts(group,parts,paint){
-  group.userData.shops=shops.map(({x,door,label})=>({
-    name:x===-15?'Veterinario':x===12?'Loterías':label,point:new T.Vector3(x+door,0,.03)
+export function storefronts(group,parts,paint,entrance=null){
+  group.userData.shops=shops.map(({kind,x,door,label})=>({
+    name:kind==='vet'?'Veterinario':kind==='lottery'?'Loterías':label,point:new T.Vector3(x+door,0,.03)
   }));
-  group.userData.shops.unshift({name:'Galerna',point:new T.Vector3(-24,0,.05)});
+  group.userData.shops.unshift({name:'Galerna',point:new T.Vector3(-20.52,0,.05)});
   const material=paint(4096,512,atlas);
-  function face(x,y,z,w,h,u,v,pw,ph){
-    const g=new T.PlaneGeometry(w,h),uv=g.attributes.uv;
+  const hardware=shops.find(s=>s.label==='Ferrokey');
+  if(!entrance)hardwareDisplay(material,hardware);
+  function face(x,y,z,w,h,u,v,pw,ph,segments=1){
+    const g=new T.PlaneGeometry(w,h,segments,segments>1?3:1),uv=g.attributes.uv;
     for(let i=0;i<uv.count;i++)uv.setXY(i,(u+uv.getX(i)*pw)/4096,1-(v+(1-uv.getY(i))*ph)/512);
     const mesh=new T.Mesh(g,material);
-    mesh.position.set(x,y,z);
+    // Anclar rótulo y soporte a la misma rasante, incluso por encima de 2,8 m.
+    g.translate(0,y,0);
+    mesh.position.set(x,0,z);
     group.add(mesh);
     return mesh;
   }
-  face(4.5,2.25,.025,39,4.5,0,0,3900,450);
+  if(entrance){
+    // Escena de prueba R11. Cortar solo el hueco de la ferretería en el atlas.
+    const {x,w,door}=hardware, d=x+door;
+    const piece=(a,b,bottom,top)=>face((a+b)/2,(bottom+top)/2,.025,b-a,top-bottom,
+      (a-atlasStart)*100,(4.5-top)*100,(b-a)*100,(top-bottom)*100);
+    piece(atlasStart,x+.18,0,4.5);
+    piece(x+w-.18,24.76,0,4.5);
+    piece(x+.18,x+w-.18,3.02,4.5);
+    piece(x+.18,d-.83,0,.435);
+    piece(d+.83,x+w-.18,0,.435);
+    entrance(hardware);
+  }else{
+    const panel=face(6.38,2.25,.025,36.76,4.5,0,0,3676,450,40);
+    panel.userData.storefront=true;
+  }
   const add=(...p)=>parts.push(p);
-  for(let i=0;i<8;i++)add(4.5,4.13+i*.05,.088,39,.027,.145,0xa6a7a4);
-  for(let i=0;i<9;i++)add(5.5,.44+i*.068,.065,.84,.042,.087,0xa7aaa8);
-  for(const {x,w,trim,door,shade} of shops){
+  if(entrance)for(let i=0;i<8;i++)add(6.38,4.13+i*.05,.088,36.76,.027,.145,0xa6a7a4);
+  for(let i=0;i<9;i++)add(8.07,.44+i*.068,.065,.84,.042,.087,0xa7aaa8);
+  for(const {kind,x,u,w,trim,door,half,shade} of shops){
     const center=x+w/2,d=x+door;
-    const top=x===17?3.04:3.02;
-    if(x===6)for(let i=0;i<6;i++)add(d,2.794+i*.037,.075,1.58,.021,.075,0xa9aba9);
-    for(const [a,b] of [[x+.18,d-.83],[d+.83,x+w-.18]]){
-      const n=x===-15||x===12?1:Math.max(1,Math.ceil((b-a)/1.65));
+    const top=kind==='pharmacy'?3.94:3.02;
+    if(kind==='vet'){
+      add(d,2.95,.104,1.22,.35,.15,0x646563);
+      for(const u of [x+3.99,x+7.13])add(u,1.68,.105,.065,2.6,.118,trim);
+    }
+    if(kind==='hardware')for(let i=0;i<6;i++)add(d,2.794+i*.037,.075,1.58,.021,.075,0xa9aba9);
+    for(const [a,b] of [[x+.18,d-half],[d+half,x+w-.18]]){
+      const n=kind==='vet'||kind==='lottery'||kind==='pharmacy'?1:Math.max(1,Math.ceil((b-a)/1.65));
       for(let i=0;i<=n;i++)add(a+(b-a)*i/n,(top+.45)/2,.094,.058,top-.45,.125,trim);
       add((a+b)/2,.435,.115,b-a,.075,.19,trim);
     }
-    add(center,top,.09,w-.28,.069,.12,trim);
-    if(x!==-5){
+    if(kind==='pharmacy'){
+      add(d,3.075,.193,2*half,.51,.156,trim);
+      for(const s of [-1,1])add(d+s*half,3.35,.203,.087,1.24,.15,trim);
+    }else add(center,top,.09,w-.28,.069,.12,trim);
+    if(kind!=='fruit'){
       for(const s of [-1,1]){
-        add(d+s*.817,1.43,.107,.079,2.68,.16,trim);
-        add(d+s*.085,1.15,.149,.025,.5,.049,0xb6b7b0);
+        add(d+s*(half-.013),1.43,.107,.079,2.68,.16,trim);
+        if(kind!=='vet'&&(!entrance||x!==hardware.x))add(d+s*.085,1.15,.149,.025,.5,.049,0xb6b7b0);
       }
-      add(d,1.43,.093,.045,2.65,.115,trim);
-      add(d,2.745,.102,1.72,.1,.15,trim);
+      if(kind==='vet')add(d+.44,1.15,.149,.025,.5,.049,0xb6b7b0);
+      else if(!entrance||x!==hardware.x)add(d,1.43,.093,.045,2.65,.115,trim);
+      add(d,2.745,.102,2*half+.06,.1,.15,trim);
     }
     if(shade){
       add(center,3.185,.53,w-.03,.077,1.05,shade,.18);
       add(center,2.966,1.04,w-.03,.255,.059,shade);
-      face(center,2.966,1.073,w-.04,.25,(x+15)*100,461,w*100,50);
+      face(center,2.966,1.073,w-.04,.25,u*100,461,w*100,50);
       for(const s of [-1,1])add(center+s*(w/2-.17),3.12,.46,.042,.045,.93,0x939597,.22);
     }
   }
-  add(14.93,.132,.43,1.86,.015,.76,0xb62426);
-  add(23.44,2.06,.165,1.12,3.97,.11,0x393a3b);
-  face(23.44,2.06,.225,1.12,3.97,3789,1,110,397);
-  add(23.29,4.78,.115,1.31,.28,.2,0xd1cdc3);
-  face(23.29,4.78,.22,1.3,.26,3620,456,270,54);
-  add(23.43,1.47,.23,.7,1.19,.08,0x474a4a);
-  for(let i=0;i<18;i++)add(23.43,.93+i*.064,.29,.69,.038,.07,0xa7aaa8);
+  add(17.21,.132,.43,1.86,.015,.76,0xb62426);
+  face(25.85,2.06,.285,2.18,3.97,3789,1,110,397);
   for(const [x,y,z,w,h,color,v,pixels] of [
-    [5.51,3.52,.62,.68,.62,0x303137,342,170],
-    [16.87,3.6,.68,.78,.62,0x19366a,192,150],
-    [23.55,3.31,.91,1,1,0x273b34,0,192]
+    [8.07,3.52,.62,.68,.62,0x303137,342,170],
+    [18.58,3.6,.68,.78,.62,0x19366a,192,150],
+    [26.48,3.8,1.47,1,1,0x273b34,0,192]
   ]){
     add(x,y,z/2,.085,.095,z,0x494848);
     function blade(a,b,left,top,pw,ph){

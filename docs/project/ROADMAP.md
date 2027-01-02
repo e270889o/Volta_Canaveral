@@ -1,5 +1,119 @@
 # Plan de desarrollo
 
+## P3-73 · Integración del 2 de enero de 2027
+
+Paseo unificado y [recorrido de comercios](REFERENCES.md). Doce bloques estudiados, once parciales. Los resultados de rendimiento nocturnos corresponden a las copias originales.
+
+1. Tecnología · retomar R01 y R08 en el modelo integrado. Medir el primer giro, la carga, las caídas nocturnas y la memoria en móvil físico y Safari.
+2. Arquitectura · P3-74 y G-B2. Identificar la foto manual de la administración, medir la medianera y los fondos, cerrar las búsquedas por local y revisar cada cara. Completar R02, R03 y R06 con las mismas cámaras.
+3. Hito común R11 · contrastar entrada y salida continuas con el presupuesto medido antes de incorporarlas al paseo. R13 sigue experimental.
+
+## Cierres originales de las dos copias · historial anterior a la integración
+
+## B1 · Cierre local del 02/01/2027
+
+[Doce bloques estudiados](BUILDINGS.md#fichas-por-inmueble--b1), once con geometría parcial. Hechas G-C1, R04 y R05 en el alcance del piloto. Pausadas G-B2, G-C2, G-C3, R02, R03, R06 y R11. El [comparador](DELIBES25.md) reúne 205 vistas diurnas y sus parejas nocturnas. Quedan la revisión independiente por cara, cotas fiables, zonas ocultas, detalle vegetal y desgaste. Contrastar el primer giro en móvil y el coste con R01 antes de decidir sobre la integración del interior. La continuación depende del coordinador.
+
+[Historial de la línea B](BITACORA_B.md#roadmap) · 02/01/2027.
+
+## Avance de la línea A · 2 de enero de 2027
+
+[Resultados, comandos y series](MEDICION.md) · [Tablero](TASKS.md) · [Historial de la copia](HANDOFF.md)
+
+| Hito | Resultado local | Pendiente o decisión |
+|---|---|---|
+| R01 | Once cámaras, banco portátil, cobertura por configuración y recorridos de dos y treinta minutos | Repetir en móvil físico y contrastar la caída nocturna puntual en escritorio |
+| R07 | Lotes por material, tramos de terreno, listas de cámara y sombras, actualización parcial | Mantener el inspector y la selección por parcela |
+| R08 | LDN2 verificado, modelos comprimidos, atlas reducido, WebP y BC1 en KTX2 | Verificados dos HTML autónomos. Elegir presupuesto con móvil físico |
+| R09 | Celdas y corte del viario en segundo plano, liberación y precarga gráfica | Preparar también la interfaz reduce pausas iniciales |
+| G-B3 | Terreno por sectores, franja exterior y transición de siluetas | Sin ampliar el área transitable |
+| R10 | Pruebas de volumen, pared y grupos de índices de viario con margen de recorte | Mantener el recorte de viario opcional por su coste de CPU |
+| R12 | Sondas a cuatro alturas, día, ocaso y noche, cálculo de rebote por ejes | Mantener el rebote original por defecto |
+| G-D2 | Viento, cuatro estados de tiempo, audio posicional y reflejos opcionales | Señal medida. Pendiente escucha física |
+| G-D1 | Circulación, prioridad de paso y tres líneas de EMT con 1 367 llegadas simuladas | Sin predicción de llegadas reales |
+| R13 | Sector aislado en WebGL2 y WebGPU con TSL y fusión de mallas | Mantener la web y evaluar ThreeRT nativo por separado |
+
+## Historial previo
+
+## Plan general de El Cañaveral
+
+El turno nocturno terminó el 2 de enero de 2027. Consultar el [estado integrado](STATUS.md) y el [tablero](TASKS.md) antes de retomar las dos líneas.
+
+El paseo ya cubre 10,57 km². Las fases describen el producto completo. Las 18 actuaciones se distribuyen en dos líneas independientes con hitos compartidos.
+
+Las fases ordenan dependencias. Los criterios sirven para decidir si ampliar el alcance. Las cifras de [rendimiento](PERFORMANCE.md) se revisarán con evidencia.
+
+| Fase | Entregable y trabajo | Criterio para avanzar |
+| --- | --- | --- |
+| 0 · Preparación | Documentar referencia, coordinar asistentes, revisar Git y despliegue, preparar herramientas, arrancar Volta y registrar costes | Relevo comprobado, referencia recuperable, desarrollo independiente y medición reproducible |
+| 1 · Móvil mínimo | Entrada ligera, escena pequeña, cámara, joystick, movimiento a pie, celdas, resolución dinámica y métricas | Control táctil y 30 FPS sostenidos sin cierres en un teléfono identificado |
+| 2 · Geografía | Seleccionar recorte de 512 × 512 m, integrar Catastro, OSM, relieve, aceras, volúmenes y excepciones | Coordenadas contrastadas, calles continuas y zona básica recorrible y regenerable |
+| 3 · Arquitectura | Fotos por cara, medidas, comparación de Blender y generador, profundidad de ventanas y escaparates (02–07), promociones, terrazas, portales, garajes, cierres y referencias singulares | Comparativas guardadas y reconocimiento de cruces y promociones sin mapa |
+| 4 · Optimización | Ajustar ventana, niveles de detalle, shaders, texturas, oclusión, precarga y liberación | Recorrido de 30 minutos estable en móvil y sin pérdida de identidad visual |
+| 5 · Expansión | Extender las fachadas por sectores (13) con genéricos solo donde falten datos. Completar avenidas, rotondas, parques, arbolado, obras y parcelas | Cada sector supera controles de bordes, parecido y rendimiento |
+| 6 · Sandbox | Movimiento completo, conducción, entrada continua a todos los espacios reproducibles (14), tráfico, peatones, interacción, guardado, mapa, horario y actividad propia | Cruzar y volver por la misma puerta con transición breve solo si el rendimiento lo requiere. Recorrido a pie y en vehículo con progreso recuperable |
+| 7 · Producto | Evaluar personalización, economía y multijugador. Estudiar web instalable, Android e infraestructura propia | Alcance elegido, licencias revisadas, pruebas de dispositivos y publicación autorizada por separado |
+
+## Dos líneas de trabajo para el barrio completo
+
+P3-65 · [El Cañaveral a pie de calle](FACHADAS.md) · [Tablero](TASKS.md) · [Investigación de Blender y de interiores](INTERIORES.md)
+
+El objetivo es reconocer cada inmueble desde la calle. Empezar por una manzana con comercios y viviendas, propuesta en Miguel Delibes 25. Repetir el ciclo por promociones, priorizando referencias disponibles y calles contiguas. Un lateral sin fotos no bloquea la fachada principal. Los datos conocidos prevalecen sobre cualquier plantilla.
+
+Cada línea tiene su propia prioridad, de arriba abajo. Los números 01–18 identifican las actuaciones originales y se conservan para consultar las fuentes. Se puede pasar de una línea a otra sin esperar a que termine la anterior. En la copia compartida se reserva una sola tarea por turno, según el [protocolo](COORDINATION.md).
+
+### Tecnología y rendimiento
+
+Empezar con el visor actual. Tras medir, priorizar el coste dominante entre dibujo, memoria y descarga. Repetir el recorrido al cambiar cada sistema y comprobar que conserva los rasgos documentados.
+
+| Ref. | Tarea | Entrega y comprobación |
+|---|---|---|
+| 01 | R01 · Medición reproducible | Grabar paseo desde Ferrokey, pasaje, esquina, vuelta y mapa. Tres pasadas en frío y en caliente, día y noche, en móvil físico y escritorio. Registrar tiempo hasta caminar, descarga, preparación de geometría y shaders, FPS, tiempo de fotograma p99, peor pausa, memoria disponible para medir, llamadas y triángulos por pasada. Aislar sombras, vegetación, fachadas y efectos. Objetivo de 30 FPS sostenidos en el móvil de referencia. |
+| 08 | R07 · Llamadas de dibujo | Omitir capas vacías, agrupar por sector y material e instanciar piezas compatibles. Comparar BatchedMesh con los lotes actuales en WebGL2. Separar listas de cámara, sombras y reflejos, reutilizar sombras estáticas y escalonar pasadas lejanas. Conservar selección por bloque y sombras de objetos fuera de cámara. |
+| 09 | R08 · Descarga y memoria | Separar pavimentos y vegetación del HTML, probar caché, atlas, KTX2/Basis y formatos compatibles ASTC o BC, con alternativa. Comparar LDN2 y gzip con el paquete actual verificando igualdad de datos. Cuantizar donde sea preciso, liberar duplicados recuperables y ajustar textura por presupuesto de memoria. Medir bytes transferidos, pico y retorno al mapa. |
+| 10 | R09 · Celdas y Workers | Preparar geometría fuera del navegador cuando compense. Reutilizar la lógica de Volta para descomprimir y preparar celdas en segundo plano. Priorizar inicio y dirección del paseo, cancelar pedidos obsoletos, repartir subidas a GPU y liberar sectores. Verificar giros, viajes rápidos, vuelta y ausencia de bloqueos o crecimiento continuo. |
+| 11 | G-B3 · Horizonte y transiciones | Mantener mapa y siluetas ligeras durante 10. Ajustar distancia al perfil y tamaño en pantalla. Conservar la versión previa hasta disponer del detalle, comparar transición tramada y umbrales distintos de entrada y salida. Sin huecos, duplicados ni cambios de identidad. |
+| 12 | R10 · Visibilidad urbana | Tras 10–11, descartar sectores por volumen y ensayar horizonte de alturas conservador en calles cerradas. Comparar con el descarte desactivado desde avenida, patios, azoteas y mapa. Descartar la técnica si oculta objetos visibles o cuesta más de lo que ahorra. |
+| 15 | R12 · Luz indirecta | Comparar el rebote actual con sondas precalculadas por zona y altura, interpoladas entre día, ocaso y noche. Limitar datos residentes, medir fugas de luz en pasajes y portales, exposición, reflejos y memoria. |
+| 17 | G-D2 y G-D1 · Entorno y movimiento | Compartir reloj solar, viento, nubes, lluvia, niebla, humedad, luces y sonido según calle. Añadir tráfico, pasos peatonales y transporte con rutas y horarios contrastados. Probar simulación en Worker si bloquea la cámara. Verificar coherencia horaria y cruces. |
+| 18 | R13 · Experimento ThreeRT | Solo con una referencia WebGL2 estable. Comparar en el mismo sector WebGPU, materiales TSL, agrupación automática, geometría virtual por grupos de triángulos y luz híbrida nativa. Documentar equipo, precarga, resolución y compatibilidad. Mantener el acceso web móvil. |
+
+### Investigación y reproducción arquitectónica
+
+En G-B2, R05 y R11, aplicar la [prioridad de las fotos del móvil y la doble búsqueda por negocio](REFERENCES.md) antes de modelar o actualizar fachadas e interiores.
+
+Empezar con la ficha fotográfica sin esperar a las optimizaciones. Avanzar con las medidas contrastadas aunque falte LiDAR reciente. Si falta una medición de rendimiento, conservar la comparación visual y dejar abierta la evaluación técnica.
+
+| Ref. | Tarea | Entrega y comprobación |
+|---|---|---|
+| 02 | G-B2 · Ficha fotográfica | Por bloque y cara, reunir fecha, procedencia, uso permitido, fotos frontal y oblicua, huella, alturas, huecos, balcones, portales y locales. Separar observado, inferido y pendiente. Contrastar silueta y accesos antes del detalle. Registrar cuántas caras pasan la comparación, además del total de edificios. |
+| 03 | R02 · Alturas y materiales | Sobre las fichas, revisar fecha, coordenadas y cobertura de LiDAR, MDT y MDS con puntos conocidos. Contrastar altura de edificios y copas. Si fallan las muestras, conservar la incertidumbre. Extraer de ortofoto colores interiores de cubiertas sin sombras ni bordes y clasificar suelos sin datos. Verificar sobre parcelas conocidas y generalizar la rasante calzada, bordillo, acera y terreno respetando pasos a distinto nivel. |
+| 04 | R03 · Edificio de referencia | Con 02 y las medidas fiables de 03, comparar generador y Blender en la misma esquina. Revisar desde tres cámaras y contra fotos. Elegir por fidelidad, facilidad de corregir, tamaño y coste frente a 01. Conservar módulos repetibles, materiales con relieve y detalle propio por cara. |
+| 05 | R04 · Ventanas de vivienda | Extender la habitación con perspectiva a huecos documentados. Comprobar persianas, profundidad al caminar y luz estable por hueco en ambos sentidos del cambio de detalle. Ver [prueba de cristales](INTERIORES.md). |
+| 06 | R05 · Local a pie de calle | A partir de 02, probar un escaparate con fondo, producto, expositores, rotulación y puerta a escala. Compartir perspectiva entre paños. Validar de frente, desde ambos lados y de noche. Puede avanzar independientemente de 05. |
+| 07 | R06 · Control visual | Repetir 01 con 04–06. Comparar vistas cargadas y en movimiento, giro de 180°, ida y vuelta, parada de 30 s y cambio automático de perfil. Registrar saltos de nivel de detalle (LOD), luces, colisiones y tiempos. Revisar en Chrome y Safari. Conservar capturas, diferencias y recorrido de referencia. |
+| 13 | G-B2 · Extensión por manzanas | Repetir 02–07 con presupuesto de 01. Reutilizar piezas solo si encajan con las fotos. Revisar patios, laterales, cubiertas, garajes, comercios y cierres. Publicar en el inventario local el estado por cara y sustituir provisionales al obtener evidencia. Puede comenzar tras 07 si se cumple el presupuesto. |
+| 14 | R11 · Entrada continua preferente | Tras 06–07, probar una estancia bajo demanda y extender el acceso a todos los espacios reproducibles según el [alcance acordado](FACHADAS.md). Inventariar por estancia las referencias, las conexiones y los elementos genéricos provisionales. Sustituir solo estos últimos con las nuevas referencias y comprobar la coherencia desde fuera y desde dentro. Entrar, salir y volver a entrar por la misma puerta con tacto, teclado y mando. Comprobar el giro en el umbral y la vuelta sin cortes. Reservar la [transición breve](INTERIORES.md) para límites medidos de rendimiento. No condiciona la extensión de fachadas. |
+| 16 | G-C2, G-C1 y G-C3 · Calle | Contrastar arbolado, alcorques y mobiliario con fotos, después vehículos y plazas, luego desgaste, manchas bajo salientes, pavimento, terrazas comerciales y obras. Verificar paso libre, escala, orientación y coste por categoría. |
+
+### Hitos compartidos
+
+| Hito | Qué se contrasta | Resultado esperado |
+|---|---|---|
+| Referencia de Delibes | R01 y ficha G-B2 | Vincular las fotos con las cámaras y horarios del recorrido. Registrar equipo, tiempos y mediciones pendientes. |
+| Edificio piloto | R03–R06 y la versión medida del visor | Comparar una vivienda y un local de día, de noche y en movimiento. Si se pierde detalle o rendimiento, identificar la causa antes de replicar esa solución. Las fichas de otras promociones pueden continuar. |
+| Ampliación por sectores | G-B2 con carga y visibilidad del visor | Comprobar bordes, continuidad, memoria y 30 FPS sostenidos durante 30 minutos en móvil físico. Repetir al incorporar sectores. |
+| Acceso transitable | R11 y el recorrido R01 tras validar el piloto | Medir el cruce en ambos sentidos y comprobar el interior desde la calle. Probarlo sin esperar a terminar el barrio. La entrada no bloquea la extensión de fachadas. |
+
+### Fuentes y control de cada entrega
+
+- [Zaragoza](https://x.com/arafo93/status/2138670883946332417) inspira 02–03 y 08–17. [Dartmouth](https://github.com/fagellalex-glitch/build-your-campus-in-3d/tree/main/prompts) aporta el ciclo de fotos, modelo, pruebas de rendimiento, móvil y revisión independiente. El revisor reproduce las pruebas sin corregir en el mismo turno. Para turnos nocturnos autorizados, acotar tarea y dejar relevo. Antes de una entrega, revisar regresiones, licencias, comprobaciones y, si conviene, un vídeo del recorrido. Respetar la [coordinación local](COORDINATION.md).
+- [TokyoRT](https://github.com/threert/TokyoRT) orienta 10–11 y 18. [The Great Library](https://github.com/threert/the-great-library) y la [prueba de Workers](https://x.com/ThreeRT3D/status/2138592162669642087) orientan 09–10 y 17. Las [reglas de agrupación de ThreeRT](https://github.com/meshy-dev/ThreeRT/blob/main/packages/three/src/batching/rules.ts) excluyen varios materiales personalizados. Las cifras de las demos externas no son objetivos de rendimiento del barrio.
+
+## Historial del visor
+
+P3-63 · Mandos integrados en local junto a teclado, ratón y gestos. Pendiente validar hardware físico.
+
 P3-61 entregada en local · B2.1 inventario, B2.2 familias, B2.3 envolventes, B2.4 calles y colisiones, B2.5 carga por proximidad, B2.6 estados y baldosas, B2.7 contornos y filtros, B2.8 destinos y cruces, B2.9 verificación. Verificados Igualdad y Cerceda. Pendiente comprobar 30 FPS sostenidos en móvil físico. G-B2 conserva la revisión fotográfica por fachada.
 
 P3-60 cerrada · Relieve de G-B1 ampliado al límite municipal completo, incluidas las áreas sin edificios. Los 65 sectores se han verificado con el atlas y se pueden consultar cotas en el visor.
@@ -56,6 +170,7 @@ Complementa las fases generales. Ultra por defecto. Comparar cámaras idénticas
 - G-A4 · Acabado y estabilidad temporal. Exposición, contraste, brillo, atmósfera solar, acumulación estable, comparativas fijas y perfiles.
 - G-B1 · Relieve transitable. Depurar MDT, adaptar pendientes, rampas, muros, rasantes, edificios y colisiones en Delibes e Imperio.
 - G-B2 · Arquitectura fotográfica por bloque y cara. Inventario de materiales, huecos, miradores, lamas, terrazas, cubiertas, garajes y cierres con LOD y comparativa fotográfica por cara.
+  Priorizar las fotos de cada edificio en todo el barrio. Registrar qué caras siguen sin datos y revisar los elementos genéricos provisionales al obtener referencias. Aplicar el [criterio de fidelidad](BUILDINGS.md).
 - G-B3 · Horizonte de todo el barrio. Completar siluetas y suelo lejano sin cortes ni duplicados y validar desde los límites.
 - G-C1 · Seis vehículos y aparcamiento. Electric, hatch, saloon, small, SUV y furgoneta con LOD, colores y plazas compatibles.
 - G-C2 · Vegetación y mobiliario. Especies, estaciones, tutores, cipreses, setos, césped, papeleras, contenedores, bolardos, bicicletas y motos según referencias.
@@ -77,18 +192,6 @@ P3-43 completada. Galería de 35 fotos propias en MappeoBarrio. Pendiente aplica
 
 [Proyecto](../../PROJECT.md) · [Tareas actuales](TASKS.md)
 
-Las fases ordenan dependencias. Los criterios sirven para decidir si ampliar el alcance. Las cifras de [rendimiento](PERFORMANCE.md) se revisarán con evidencia.
-
-| Fase | Entregable y trabajo | Criterio para avanzar |
-| --- | --- | --- |
-| 0 · Preparación | Documentar referencia, coordinar asistentes, revisar Git y despliegue, preparar herramientas, arrancar Volta y registrar costes | Relevo comprobado, referencia recuperable, desarrollo independiente y medición reproducible |
-| 1 · Móvil mínimo | Entrada ligera, escena pequeña, cámara, joystick, movimiento a pie, celdas, resolución dinámica y métricas | Control táctil y 30 FPS sostenidos sin cierres en un teléfono identificado |
-| 2 · Geografía | Seleccionar recorte de 512 × 512 m, integrar Catastro, OSM, relieve, aceras, volúmenes y excepciones | Coordenadas contrastadas, calles continuas y zona básica recorrible y regenerable |
-| 3 · Arquitectura | Inventario autorizado, componentes por material y fachada documentada, promociones, terrazas, portales, garajes, cierres y referencias singulares | Comparativas guardadas y reconocimiento de cruces y promociones sin mapa |
-| 4 · Optimización | Ajustar ventana, niveles de detalle, shaders, texturas, oclusión, precarga y liberación | Recorrido de 30 minutos estable en móvil y sin pérdida de identidad visual |
-| 5 · Expansión | Añadir sectores, avenidas, rotondas, parques, arbolado, obras y parcelas | Cada sector supera controles de bordes, parecido y rendimiento |
-| 6 · Sandbox | Movimiento completo, conducción, entrada y salida, tráfico, peatones, interacción, guardado, mapa, horario y actividad propia | Recorrido jugable a pie y en vehículo con progreso recuperable |
-| 7 · Producto | Evaluar interiores, personalización, economía y multijugador. Estudiar web instalable, Android e infraestructura propia | Alcance elegido, licencias revisadas, pruebas de dispositivos y publicación autorizada por separado |
 
 La interacción táctil es prioritaria por decisión del usuario. Toda mecánica nueva debe poder usarse sin teclado, en vertical y horizontal. Validar también en teléfono físico. P1-01 y P1-02 se adelantaron en el piloto.
 

@@ -1,5 +1,20 @@
 # El Cañaveral · barrio completo
 
+## Mandos · P3-63
+
+Conecta el mando al dispositivo, vuelve al visor y pulsa un botón. La ayuda cambia cuando el navegador detecta el mando. Si la página pierde el foco o abres un panel, suelta los controles antes de reanudar.
+
+| Control estándar | Paseo | Mapa |
+| --- | --- | --- |
+| Stick izquierdo o cruceta | Andar | Desplazar |
+| Stick derecho | Mirar | Girar e inclinar |
+| A | Interactuar | Ir a pie a la selección o continuar |
+| B | Cerrar ficha o volver al mapa | Cerrar ficha |
+| LT y RT | — | Alejar y acercar |
+| Menú | Volver al mapa | Continuar |
+
+La asignación completa requiere que el navegador identifique un mando estándar. Para mandos sin asignación se usan los dos primeros ejes y los botones 0 y 1. Se admite la cámara si hay exactamente cuatro ejes. Los controles táctiles y el teclado siguen disponibles.
+
 ## Paseo municipal · P3-61
 
 El [visor local](../../tools/canaveral/preview.mjs) conserva el inicio en Ferrokey y los 20 destinos. En Mapa abre **Bloques y cruces → Ver todo el barrio**. Pulsa una agrupación para acercarte, un distintivo para consultar el bloque, un signo + para seleccionar un cruce o el suelo para encontrar una acera. **Ir a pie** solo aparece si se encuentra un destino dentro del barrio y libre de colisiones. El buscador admite términos sin tildes y combina fragmentos de las calles del cruce.

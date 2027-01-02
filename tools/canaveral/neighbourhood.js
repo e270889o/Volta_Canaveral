@@ -1,8 +1,10 @@
+import {loadBinary} from './district-pack.js';
 import * as T from 'three';
 import {H} from '../../src/facade/layout.js';
 import {grade} from './terrain.js';
 import {daylightFactor} from './daylight.js';
 import {decodeBase64} from '../../src/base64.js';
+import {describeBays,instances,detailQueue} from './detail.js';
 import survey from './survey.json' with {type:'json'};
 
 export function reviewState(faces){
@@ -11,9 +13,9 @@ export function reviewState(faces){
   return {faces,done,pending,state:done.length?(pending.length?1:2):0};
 }
 
-export async function district(encoded){
-  const stream=new Blob([decodeBase64(encoded)]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const data=await new Response(stream).json();
+export async function district(encoded,external=false,createWorker){
+  const data=external?await loadBinary(encoded,createWorker):await new Response(
+    new Blob([decodeBase64(encoded)]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
   for(const b of data.blocks){
     const seed=b.seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))&65535,0);
     b.style=b.use==='industrial'?7:b.use==='3_publicServices'?6:
@@ -33,14 +35,65 @@ export async function district(encoded){
 // Una cara solo se acredita con una recreación y una referencia explícita.
 const partial=(face,source)=>({[face]:source,laterales:null,posterior:null});
 const reviews={
-  '2433404VK5723C-452324-4473027':partial('Delibes 25','P3-03 · fronts.js y shops.js'),
-  '2433405VK5723C-452258-4473071':partial('Delibes · gimnasio','avenue.js · esquina del pasaje'),
-  '2331206VK5723A-452161-4472969':partial('Alto del Esparragal','delibes-001 · 28–34'),
-  '2331206VK5723A-452198-4472944':partial('Pasaje','delibes-001 · 01–14'),
-  '2331203VK5723A-452148-4472910':partial('Imperio Argentina','delibes-001 · 15–27'),
-  '2331204VK5723A-452213-4472865':partial('Imperio Argentina','delibes-001 · 15–27'),
-  '2230108VK5723A-452124-4472874':partial('Imperio Argentina','delibes-001 · 15–27'),
-  '2230109VK5723A-452188-4472829':partial('Imperio Argentina','delibes-001 · 15–27'),
+  '2433404VK5723C-452324-4473027':{
+    'Delibes 25':'delibes25.js y shops.js · dir1 000, dir2 054',
+    'Pasaje de Galerna':'delibes25.js y galerna.js · dir2 002–005, 058 y 060',
+    Igualdad:'delibes25.js y avenue.js · dir1 005–007',
+    'Fondo desde Igualdad':'delibes25.js · dir1 007–009',
+    'Patios y extremos ocultos':null
+  },
+  '2433405VK5723C-452258-4473071':partial('Delibes · gimnasio','avenue.js · dir2 005, 007 y 062'),
+  '2331206VK5723A-452212-4473004':{
+    'Delibes 30':'avenue.js · dir2 007, 059 y 062',
+    'Alto del Esparragal':'avenue.js · dir1 069 y 071',
+    'Pasaje hacia Casa Elías':null,
+    'Fondo al patio':null
+  },
+  '2331206VK5723A-452161-4472969':{
+    'Alto del Esparragal':'cross-streets.js · dir1 074, 075 y 077',
+    'Hacia Delibes':'cross-streets.js · delibes-001 028',
+    'Hacia Imperio':null,
+    Patio:null
+  },
+  '2331206VK5723A-452198-4472944':{
+    Pasaje:'cross-streets.js · delibes-001 005, 009 y 012',
+    'Hacia Delibes':'cross-streets.js · delibes-001 005',
+    'Hacia Imperio':'cross-streets.js · delibes-001 020',
+    Patio:null
+  },
+  '2331203VK5723A-452148-4472910':{
+    'Imperio Argentina 3, 5 y 7':'fuentes.js · Imperio dir1 004 y 007–009',
+    Pasaje:'fuentes.js · delibes-001 015, 021 y 027',
+    'Alto del Esparragal':'fuentes.js · Delibes dir2 015 y 016',
+    Piscina:'fuentes.js · delibes-001 015 y Prygesa p. 6',
+    'Bajos del patio y cubierta':null
+  },
+  '2331204VK5723A-452213-4472865':{
+    'Imperio Argentina':'pelabravo.js · Imperio dir1 012, 013 y 014',
+    Pasaje:'pelabravo.js · delibes-001 017, 021 y 026',
+    Piscina:'pelabravo.js · delibes-001 017 y Prygesa p. 6',
+    'José Escobar y Saliente':'pelabravo.js · Escobar dir1 013 en obra',
+    'Acabado de Escobar y paso bajo las viviendas':null
+  },
+  '2331204VK5723A-452277-4472958':{
+    'Delibes 46':'delibes.js y market.js · dir2 000, 057 y dir1 003',
+    'Pasaje hacia Redpiso':'pelabravo.js · delibes-001 002, 003 y 007',
+    'José Escobar y Saliente':'pelabravo.js · dir2 046 y 047 en obra',
+    'Fondo al patio':'pelabravo.js · delibes-001 004 y dir2 044 en obra',
+    'Acabado de Escobar y bajos del patio':null
+  },
+  '2230108VK5723A-452124-4472874':{
+    'Imperio Argentina':'jardines.js · Imperio 004, 006–009',
+    'Alto del Esparragal':'jardines.js · Alto 017 y 019',
+    Pasaje:'jardines.js · Imperio 011 y 013',
+    'Patio y cubierta':null
+  },
+  '2230109VK5723A-452188-4472829':{
+    'Imperio Argentina':'jardines.js · Imperio 012–015',
+    Pasaje:'jardines.js · Imperio 010 y 011',
+    'José Escobar':'jardines.js · Escobar dir1 017 y dir2 048',
+    'Patio y cubierta':null
+  },
   '2331204VK5723A-452227-4472924':Object.fromEntries(Object.entries(survey.faces)
     .map(([k,f])=>[k,k==='patio'?null:[survey.collection,...f.photos]]))
 };
@@ -96,8 +149,9 @@ function facade(){
 }
 
 // Un lote por celda. La misma cuadrícula de huecos gobierna el vidrio y los salientes.
-export function housing(scene,sources){
+export function housing(scene,sources,createWorker,release,{horizon=false,dither=false}={}){
   const material=facade(), chunks=[], trim=new T.MeshLambertMaterial({color:0xbcb9b2});
+  const silhouette=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true});
   const plain=new T.MeshLambertMaterial({side:T.DoubleSide});
   plain.onBeforeCompile=s=>{
     s.vertexShader='attribute vec3 planColor; varying vec3 tint;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n tint=planColor;');
@@ -161,34 +215,50 @@ export function housing(scene,sources){
     }
     return {add,finish};
   }
-  function decorate(chunk){
-    const matrices=[],owners=[];
-    for(const {a,c,cols,rise,n,y,b} of chunk.bays){
-      const angle=Math.atan2(a.y-c.y,c.x-a.x),width=a.distanceTo(c)/cols;
-      for(let j=0;j<cols;j++)for(let f=1;f<n;f++){
-        const p=a.clone().lerp(c,(j+.5)/cols);
-        const m=new T.Matrix4().makeRotationY(angle);
-        m.scale(new T.Vector3(width*.65,.12,b.style===3?.85:.34));
-        m.setPosition(p.x,y+rise*(f+.18),p.y);
-        matrices.push(m);owners.push(b);
-      }
-    }
-    const mesh=new T.InstancedMesh(new T.BoxGeometry(),trim,matrices.length);
-    matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
-    mesh.userData.blockAt=hit=>owners[hit.instanceId];
+  function decorate(chunk,{matrices,owners}){
+    const surface=dither?trim.clone():trim;
+    surface.alphaHash=dither;
+    const mesh=new T.InstancedMesh(new T.BoxGeometry(),surface,0);
+    mesh.instanceMatrix=new T.InstancedBufferAttribute(matrices,16);
+    mesh.count=owners.length;
+    mesh.userData.blockAt=hit=>chunk.bays[owners[hit.instanceId]].b;
     scene.add(mesh);sources.set(mesh,'neighbourhood.js');
-    return mesh;
+    chunk.trim=mesh;
   }
-  return {cell,update(point,walk,plan){
+  const queue=createWorker&&detailQueue(createWorker,decorate);
+  return {cell,stats:queue?.stats,update(point,walk,plan,direction,reach=80){
+    const candidates=[];
     for(const chunk of chunks){
       const d=chunk.sphere.distanceToPoint(point);
-      chunk.mesh.visible=!walk||d<420;
-      chunk.mesh.material=plan?plain:material;
-      if(walk&&d<80&&!chunk.trim)chunk.trim=decorate(chunk);
-      if(chunk.trim&&(!walk||d>125)){
-        const mesh=chunk.trim;
-        scene.remove(mesh);sources.delete(mesh);mesh.geometry.dispose();mesh.dispose();chunk.trim=null;
+      // La niebla ya cubre la fachada a 350 m. Reutilizar su silueta y
+      // propietario sin superponer otro volumen ni cambiar la selección.
+      chunk.mesh.visible=horizon||!walk||d<420;
+      const far=horizon&&walk&&d>(chunk.mesh.material===silhouette?370:420);
+      chunk.mesh.material=plan?plain:far?silhouette:material;
+      if(walk&&d<reach&&!chunk.trim&&chunk.bays.length){
+        if(queue){
+          const center=chunk.sphere.center;
+          const ahead=direction&&(center.x-point.x)*direction.x+(center.z-point.z)*direction.z>0;
+          chunk.priority=d-(ahead?30:0);
+          candidates.push(chunk);
+        }else decorate(chunk,instances(describeBays(chunk.bays)));
       }
+      if(chunk.trim&&dither)chunk.trim.material.opacity=1-T.MathUtils.smoothstep(d,reach-24,reach);
+      if(chunk.trim&&(!walk||d>reach+45)){
+        const mesh=chunk.trim;
+        scene.remove(mesh);
+        sources.delete(mesh);
+        release?.(mesh);
+        mesh.geometry.dispose();
+        if(dither)mesh.material.dispose();
+        mesh.dispose();
+        chunk.trim=null;
+        if(queue)queue.stats.released++;
+      }
+    }
+    if(queue){
+      queue.update(candidates.sort((a,b)=>a.priority-b.priority));
+      if(!walk)queue.stop();
     }
   },meshes:()=>chunks.map(c=>c.mesh)};
 }

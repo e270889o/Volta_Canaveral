@@ -26,6 +26,19 @@ function storefront(){
       rect('#ffedc5',x,153,206,7);
       rect('#f7d99a33',x-4,148,214,18);
     }
+    // Cajas inclinadas de producto en la zona baja del vidrio.
+    for(let i=0;i<8;i++){
+      const x=16+i*124;
+      rect('#684229',x,399,117,78);
+      for(let j=0;j<40;j++){
+        ctx.fillStyle=goods[(i+j%2)%5];
+        ctx.beginPath();
+        ctx.arc(x+8+j%10*11,410+Math.floor(j/10)*14,7,0,Math.PI*2);
+        ctx.fill();
+      }
+      rect('#bc8c5a',x,455,117,22);
+      rect('#efe8cd',x+38,451,40,18);
+    }
     rect('#11262891',0,115,1010,533);
     // Broad reflection of the opposite block, interrupted by mullions.
     for(let i=0;i<8;i++){
@@ -33,7 +46,7 @@ function storefront(){
       rect('#c4d2d331',x,y,130,165);
       for(let j=0;j<4;j++)rect('#20353a44',x+5,y+11+j*37,117,18);
     }
-    rect('#304641d9',0,370,1010,278);
+    rect('#304641d9',0,479,1010,169);
     rect('#d3ded7a8',0,360,1010,5);
     rect('#26312e',1010,112,810,536);
     // A green produce motif on the closed half, inspired by the supplied photo.

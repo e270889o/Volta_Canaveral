@@ -1,77 +1,69 @@
 // Delibes metres. Survey references in docs/project/CALLES.md.
-// 2331204, eastern end. Local horizontal increases towards Imperio.
-export function escobarEnd(f,opening,ink,coal,chalk){
+// 2331206. ALTO.md, tomas 074 y 075, fotos propias 005, 009, 012, 020 y 028.
+// La planta del mapa permanece en Catastro. El paseo comparte un único lote.
+export function creamWing({side,box,elevation,opening,cream,coal,ink}){
+  const alto=side<0,x=alto?-103.28:-59.39,z=124.93;
+  const start=alto?8.55:5.8,step=3.046,roof=start+3.5*step;
+  const front=elevation(x+7.3*side,z,-side*Math.PI/2);
+  const local=(v,y,t,w,h,d,c,role)=>front(side*(v-z),y,t,w,h,d,c,role);
+  // Tres tramos dejan el entrante central de 2,60 m hacia el patio.
+  for(const s of [-1,1])box(x,roof/2,z+s*12.9,14.6,roof,18.5,cream);
+  box(x+side*1.3,roof/2,z,12,roof,7.3,cream);
+  const base=start-step/2;
+  local(z,base/2,.045,44.3,base,.1,coal);
+  for(const v of [105,112,119,126,133,140,145])
+    local(v,base-1.6,.12,1.87,1.14,.095,ink);
+  const shade=alto?106.1:143.76;
+  local(shade,(base+roof)/2,.027,6.79,roof-base,.065,coal);
+  const bays=[105.47,114.18,135.68,144.39];
+  const axes=[108,110.61,116.77,119.35,121.91,124.95,127.68,130.4,137.4,140.03];
+  for(let i=0;i<4;i++){
+    const y=start+i*step;
+    axes.forEach((v,j)=>opening(local,v,y,30+3*i+j,false,.09));
+    bays.forEach((v,j)=>{
+      const scale=(j===0||j===3) ? .92 : .74;
+      const bay=(u,h,t,w,...rest)=>local(v+u*scale,h,t,w*scale,...rest);
+      opening(bay,0,y,17+3*j+i,true,.09);
+    });
+  }
+  // Sexta planta con los dos hombros a 1,61 m del frente.
+  box(x,roof+1.53,z,14.6,3.06,18.52,coal);
   for(const s of [-1,1]){
-    f(s*7.65,11.86,.13,3.38,23.72,.32,chalk);
-    f(s*7.65,12.85,.32,1.98,19,.09,coal);
-    f(s*7.65,23.74,.17,3.5,.1,.42,coal);
-    for(let i=0;i<6;i++)opening(f,s*7.65,5.75+i*3,8+i+s,false,.39);
+    box(x-side*.8,roof+1.53,z+s*12.64,12.98,3.06,6.76,coal);
+    box(x-side*.8,roof+1.53,z+s*16.835,6.3,3.06,1.63,coal);
+    local(z+s*15.7,roof+.44,.03,12.86,.87,.09,coal);
+    local(z+s*15.7,roof+.94,.03,12.86,.06,.12,ink);
+    for(const d of [11.1,14.4])opening(local,z+s*d,roof+1.51,Math.round(d),false,-1.59);
+  }
+  for(const [j,v] of axes.slice(2,8).entries())opening(local,v,roof+1.51,j+12,false,.03);
+  local(z,roof+3.09,0,18.54,.085,.24,ink);
+  // Cada testero combina mampostería ciega con dos huecos, uno de ellos
+  // retranqueado en las terrazas abiertas. No iluminar el pretil ni la reja.
+  for(const s of [-1,1]){
+    const end=elevation(x,z+s*22.15,s>0?Math.PI:0);
+    end(-4.96,roof/2,.035,4.88,roof,.1,coal);
+    end(0,roof-.31,.06,14.6,.62,.12,coal);
+    end(0,base/2,.047,5.08,base,.12,coal);
     for(let i=0;i<4;i++){
-      const y=5.75+i*3;
-      opening(f,s*3.64,y,9+3*i+s,true,.05);
-      // Deep loggia, with a separate guard outside the door.
-      f(s*1.09,y,.08,2.1,2.67,.18,0x35373b);
-      opening(f,s*1.09,y,12+i+s,false,.18);
-      for(let j=0;j<12;j++)f(s*(.16+.17*j),y-.82,.89,.032,.98,.04,ink);
-      f(s*1.09,y-.32,.89,2.13,.052,.065,ink);
-      f(s*1.09,y-1.42,.51,2.18,.19,1.04,chalk);
+      const y=start+i*step;
+      end(0,y,-.015,5.08,step,.16,coal);
+      for(const dir of [-1,1]){
+        const u=dir*1.26;
+        let open=dir<0&&i!==1;
+        if(alto&&s<0)open=i===3 ? dir<0 : i===2&&dir>0;
+        if(!alto&&s>0)open=i===1||i===2&&dir<0;
+        if(open)end(u,y,.105,2.38,2.66,.08,0x35373b);
+        opening(end,u,y,16+i+dir,false,open ? .17 : .32);
+        end(u,y-.89,.63,2.48,1.01,.12,ink);
+        end(u,y-.36,.63,2.51,.055,.16,coal);
+      }
+      end(0,y-1.45,.34,5.1,.16,.73,coal);
+      end(0,y,.34,.15,step,.72,coal);
     }
-    f(s*2.15,17.92,.17,4.2,3.28,.38,coal);
-    opening(f,s*2.15,17.75,8+s,false,.38);
+    if(alto){
+      for(const u of [-4,0,4])end(u,roof+.65,-1.3,.09,1.3,.09,ink);
+      end(0,roof+1.31,-1.3,8.12,.1,.11,ink);
+      if(s<0)end(0,roof+1.26,-2.81,8,.07,3,0xb4aea4);
+    }
   }
-  f(0,10.25,.48,.21,12.16,1,chalk);
-  f(0,16.3,.46,10.5,.27,1.13,chalk);
-  f(0,19.65,.43,10.5,.08,.08,ink);
-  for(let i=-5;i<=5;i++)f(i,19.16,.43,.045,.97,.05,ink);
-  f(0,2,.02,23.9,4,.09,0x35373b);
-  for(const u of [-11,-6,0,6,11])f(u,2,.37,.45,4,.66,chalk);
-  f(0,.62,.76,26,1.23,.23,chalk);
-  for(let i=-6;i<=6;i++)f(i*2,1.83,.77,1.93,1.26,.1,ink);
-}
-
-// Imperio Argentina. The two sides have different plinths and closures.
-export function imperioBase(f,ochre,entry,ink,coal,chalk,clay){
-  if(ochre){
-    f(0,2,.025,58.96,4,.06,0x252629);
-    f(0,.51,.18,58.98,1.02,.37,clay);
-    for(let i=-9;i<=9;i++)f(i*3.1,2.4,.15,.28,2.84,.27,clay);
-    for(let i=-146;i<=146;i++)f(i*.2,2.28,.32,.076,2.54,.18,coal);
-    f(0,3.56,.31,58.96,.09,.19,ink);
-    return;
-  }
-  f(0,2,.04,58.96,4,.1,0x302f30);
-  f(0,3.93,.56,59,.52,1.22,chalk);
-  for(let i=-6;i<=6;i++)f(i*4.68,1.92,.35,.44,3.84,.61,coal);
-  for(let i=-14;i<=14;i++){
-    const u=i*2;
-    f(u,4.69,1.12,1.96,1,.05,0x829193);
-    f(u-1,4.69,1.13,.05,1,.07,ink);
-    if(Math.abs(u-entry)<2.9)continue;
-    f(u,.61,.89,2,1.21,.26,chalk);
-    for(let k=-5;k<=5;k++)f(u+k*.18,1.84,.93,.035,1.3,.052,ink);
-    for(const y of [1.24,2.47])f(u,y,.93,2,.06,.065,ink);
-  }
-  f(0,5.2,1.12,58,.056,.075,ink);
-  f(entry,1.52,.23,5.9,3,.25,ink);
-  for(const s of [-1,1])f(entry+s*2.76,1.51,.68,.44,3.02,1.15,chalk);
-  f(entry,3.04,.81,6.12,.19,1.66,chalk);
-  f(entry+.96,1.46,.39,1.68,2.82,.08,0x515c60);
-  f(entry+.29,1.42,.46,.046,.74,.08,0xcacccd);
-}
-
-// 2331206. Four stacks of bays with an inset darker top storey.
-export function altoFront(f,opening,cream,coal,ink){
-  f(0,10.05,.035,44.94,18.86,.08,cream);
-  f(0,2.02,.11,44.98,4.04,.12,coal);
-  for(const u of [-20,-13,-6,1,8,15,20])f(u,2.48,.2,2.25,1.2,.11,ink);
-  for(const u of [-20.7,-14,10.9,20.55]){
-    f(u,11.75,.11,3.32,15.52,.14,coal);
-    for(let i=0;i<5;i++)opening(f,u,5.8+2.99*i,20+i+Math.round(u+1),true,.19);
-  }
-  for(const u of [-17.36,-10.65,-7.6,-4.42,-1.23,1.98,5.18,8.05,14.18,17.35]){
-    for(let i=0;i<5;i++)opening(f,u,5.8+2.99*i,30+i*3+Math.round(u),false,.09);
-  }
-  f(0,19.46,.22,45,.13,.51,coal);
-  f(-1,20.79,-1.48,24.3,2.65,3.1,coal);
-  for(let i=-3;i<=3;i++)opening(f,i*3-1,20.8,i+5,false,.09);
 }

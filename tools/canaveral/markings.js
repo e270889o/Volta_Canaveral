@@ -7,12 +7,22 @@ import { hash } from '../../src/data.js';
 export function crossingBars(paint,{x,z,c,s,w,side}){
   const [a,b]=side.map(r=>r?.t??w/2);
   const count=Math.floor(a+b);
+  // Delibes 25 junto a Igualdad, dir1 pos002 h330. La calzada del lado de
+  // la farmacia lleva dos hileras discontinuas y una línea de detención.
+  const pharmacy=Math.hypot(x+82.576,z+31.655)<.45;
+  if(pharmacy){
+    const shift=(b-a)/2;
+    paint.mark(x-s*shift-2.17*c,z+c*shift-2.17*s,-s,c,a+b-.56,.33,undefined,.31);
+  }
   for(let i=0;i<count;i++){
     const d=(b-a+i*2-count+1)/2;
     const u=x-s*d,v=z+c*d;
     if(side.some(r=>r && (u-r.x)*r.nx+(v-r.z)*r.nz+
       1.5*Math.abs(c*r.nx+s*r.nz)+.25*Math.abs(c*r.nz-s*r.nx)>-.15))continue;
-    paint.mark(u,v,c,s,3,.5,undefined,.18+.12*hash(i,Math.round(z)));
+    const wear=.18+.12*hash(i,Math.round(z));
+    if(pharmacy){
+      for(const sign of [-1,1])paint.mark(u+sign*c*1.25,v+sign*s*1.25,c,s,.48,.5,undefined,wear);
+    }else paint.mark(u,v,c,s,3,.5,undefined,wear);
   }
 }
 

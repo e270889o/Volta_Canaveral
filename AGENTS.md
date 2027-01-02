@@ -9,6 +9,8 @@ Este directorio contiene la base de Volta y el proyecto de El Cañaveral. Trabaj
 
 ## Fachadas de El Cañaveral
 
+Da siempre prioridad a las fotografías que el usuario sube manualmente desde su teléfono. Al mapear cada negocio, busca fotos de fachada e interior en Google Imágenes y Google Maps, incluidas las del negocio y la comunidad. Sigue el [procedimiento de referencias](docs/project/REFERENCES.md). Las fotos antiguas solo completan detalles compatibles con las del usuario.
+
 Al crear o modificar un edificio, asigna en el generador el rol `window` solo a cristales de vivienda y `room` a los que además simulan el interior. En `facadeBatch` deja sin rol de emisión las barandillas de vidrio, petos, lamas, marcos, persianas, escaparates y muros. Mantén una única decisión de luz por hueco al mover la cámara o cambiar de LOD. Comprueba en el visor la fachada de noche, de frente y en ángulo, y ejecuta `node --test tools/canaveral/windows.test.js`.
 
 Para documentación comprueba enlaces, coherencia y diferencias. Las instrucciones de prueba siguientes corresponden a cambios del juego.

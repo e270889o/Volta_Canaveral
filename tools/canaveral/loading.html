@@ -1,5 +1,8 @@
 <style>
-body.loading>:not(#loader){visibility:hidden}
+body.loading:not(.painting)>:not(#loader){visibility:hidden}
+/* Dejar que el navegador rasterice los controles bajo la portada durante
+   la compilación. Si la capa es opaca, Chrome aplaza ese trabajo. */
+body.painting #loader{opacity:.996}
 body.loading{background:#09252f}
 #loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:auto;color:#f6faf8;background:radial-gradient(ellipse at 50% 40%,#174b54,transparent 70%),#09252f;padding:24px 0}
 #loader main{width:min(82vw,355px)}
@@ -47,6 +50,7 @@ window.pilotLoading=(()=>{
   const panel=document.getElementById('loader'),slow=document.getElementById('slow');
   const label=panel.querySelector('b'),count=panel.querySelector('span'),bar=panel.querySelector('.track div');
   let timer,failed=false;
+  const locked=[];
   slow.querySelector('button').onclick=()=>location.reload();
   function watch(){
     clearTimeout(timer);
@@ -75,13 +79,22 @@ window.pilotLoading=(()=>{
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     },
     fail,
+    paint(){
+      for(const node of document.body.children){
+        if(node===panel||node.inert)continue;
+        node.inert=true;
+        locked.push(node);
+      }
+      document.body.classList.add('painting');
+    },
     ready(){
       if(failed)return;
       clearTimeout(timer);
       bar.style.transform='scaleX(1)';
       window.removeEventListener('error',fail);
       window.removeEventListener('unhandledrejection',fail);
-      document.body.classList.remove('loading');
+      document.body.classList.remove('loading','painting');
+      for(const node of locked)node.inert=false;
       panel.remove();
       delete window.pilotLoading;
     }

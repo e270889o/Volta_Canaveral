@@ -58,13 +58,20 @@ test('one car tier in range, reversible automatic changes and manual lock', t=>{
   const view=quality(group,{shadowMap,getPixelRatio:()=>1,setPixelRatio(){}},()=>{});
   const camera=new T.PerspectiveCamera();
   const draw=()=>view.update(now+=16,camera.position,camera);
+  const version=lamps.instanceMatrix.version;
   view.mode(true);
   draw();
+  assert.equal(lamps.count,1);
+  lamps.onBeforeShadow();
   assert.equal(lamps.count,2);
+  lamps.onAfterShadow();
+  assert.equal(lamps.count,1);
   shadowMap.needsUpdate=false;
   draw();
   assert.equal(lamps.count,1);
   assert.equal(lamps.userData.sourceIndices[0],0);
+  // El prefijo original sigue intacto al reducir solo el contador.
+  assert.equal(lamps.instanceMatrix.version,version);
   camera.rotation.y=Math.PI;
   draw();
   const tint=new T.Color();
@@ -72,7 +79,11 @@ test('one car tier in range, reversible automatic changes and manual lock', t=>{
   assert.equal(lamps.count,1);
   assert.ok(tint.equals(colors[1]));
   assert.equal(lamps.userData.sourceIndices[0],1);
+  assert.deepEqual(lamps.instanceMatrix.updateRanges,[{start:0,count:16}]);
+  assert.deepEqual(lamps.instanceColor.updateRanges,[{start:0,count:3}]);
+  lamps.instanceMatrix.addUpdateRange(16,16);
   view.mode(false);
   assert.equal(lamps.count,2);
   assert.deepEqual([...lamps.userData.sourceIndices],[0,1]);
+  assert.deepEqual(lamps.instanceMatrix.updateRanges,[{start:0,count:32}]);
 });

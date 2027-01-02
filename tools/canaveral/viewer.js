@@ -1,9 +1,22 @@
 import { restoreStock } from './stock-shaders.js';
+import { measure, multiDraw } from './measure.js';
+import { groupBlocks } from './sectors.js';
+import {pavingArrays} from './paving-array.js';
+import {timetable} from './transit.js';
+import {fieldSession} from './field.js';
+import { visibility } from './visibility.js';
+import { weather } from './weather.js';
+import { mobility } from './mobility.js';
+import AmbienceWorker from './ambience-worker.js?worker&inline';
+import DetailWorker from './detail-worker.js?worker&inline';
+import DistrictWorker from './district-worker.js?worker&inline';
+import RoadWorker from './road-worker.js?worker&inline';
 import { clock, trueNorth } from './solar.js';
+import {controller,steerMap} from './gamepad.js';
 import { mapTouch } from './map-touch.js';
-import { grade, drape, settleBlock, settleObjects, bounds, datum } from './terrain.js';
+import { grade, drape, roadQueue, settleBlock, settleObjects, bounds, datum } from './terrain.js';
 import {places} from './places.js';
-import { districtTerrain } from './district-terrain.js';
+import { districtTerrain,terrainSectors,outerTerrain } from './district-terrain.js';
 import { optics } from './optics.js';
 import { district, contains, housing } from './neighbourhood.js';
 import { FlatPaint } from '../../src/road/flat-paint.js';
@@ -13,7 +26,7 @@ import { footway, tactile, KERB as kerbHeight } from './pavement.js';
 import { crossOf, rampTiles, cutRamps, Kerbs } from '../../src/road/kerb.js';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { unpack } from '../../src/data.js';
+import { unpack,packOf } from '../../src/data.js';
 import { Streets } from '../../src/streets.js';
 import { archive, doorway } from './room.js';
 import { fronts, shops25 } from './fronts.js';
@@ -31,6 +44,8 @@ const loading=window.pilotLoading;
 await loading.stage(2,'Preparando el visor 3D…');
 restoreStock();
 const data = JSON.parse(document.querySelector('#map').textContent);
+document.querySelector('#map').remove();
+const imageURL=raw=>data.external?raw:'data:image/webp;base64,'+raw;
 // Volta stores indirect light in the alpha channel of its offscreen
 // targets. Never let the browser composite that value as page transparency.
 const display=document.createElement('canvas');
@@ -41,6 +56,10 @@ document.body.prepend(renderer.domElement);
 
 renderer.setClearColor(0xe4ebe8);
 const scene = new T.Scene(), camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 16000);
+const sources3D=new Map();
+const field=__FIELD__?fieldSession():null;
+const bench=__BENCH__?measure(renderer,data.start,scene,sources3D,field):null;
+bench?.mark('context');
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.maxPolarAngle = Math.PI * .46;
 controls.minZoom = .065;
@@ -53,8 +72,8 @@ const film=optics(renderer,sun);
 scene.add(sun, new T.HemisphereLight(0xd8ebff, 0xe7cdb5, 1.65));
 
 const half = data.side / 2;
-const sources3D=new Map();
-const houses=housing(scene,sources3D);
+const houses=housing(scene,sources3D,__STREAM__?()=>new DetailWorker():null,film.release,
+  {horizon:__HORIZON__,dither:__DITHER__});
 const plane = new T.Mesh(new T.PlaneGeometry(data.side, data.side,data.side/8,data.side/8), new T.MeshLambertMaterial({color:0xf9f7ee}));
 // Separate the base from the street even with a 16-bit depth buffer
 // and the long orthographic clipping range used by the map.
@@ -65,16 +84,48 @@ plane.receiveShadow=true;
 drape(plane);
 const roads = new T.Group(), blocks = new T.Group();
 scene.add(roads, blocks);
-const decode = raw => unpack([new TextEncoder().encode(raw)],'canaveral');
-const area=await district(data.district);
+const decode=raw=>raw.head?packOf(raw.buffer,raw.head,raw.base):
+  unpack([typeof raw==='string'?new TextEncoder().encode(raw):raw],'canaveral');
+await loading.stage(3,'Cargando texturas y pavimentos…');
+const land=new T.MeshLambertMaterial({color:0xb6c4a0,side:T.DoubleSide});
+async function loadModels(){
+  if(!data.models)return;
+  const response=await fetch(data.models);
+  if(!response.ok)throw Error('Mobiliario HTTP '+response.status);
+  const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
+  const {hatch,furniture}=await new Response(stream).json();
+  data.hatch=hatch;
+  data.furniture=furniture;
+  bench?.mark('models');
+}
+const [area,pavement,rim,leafImage]=await Promise.all([
+  district(data.district,data.external,__STREAM__?()=>new DistrictWorker():null).then(area=>{
+    bench?.mark(area.streets.head?'worker':'district');
+    return area;
+  }),
+  paving(renderer,data.paving.map(imageURL),data.pavingSize,
+    __KTX__?pavingArrays(renderer,data.arrays,data.pavingSize):null).then(material=>{
+    bench?.mark('paving');
+    return material;
+  }),
+  data.rim?outerTerrain(data.rim,land):null,
+  new T.ImageLoader().loadAsync(imageURL(data.leafAtlas)).then(image=>{
+    bench?.mark('leafImage');
+    return image;
+  }),
+  loadModels()
+]);
 delete data.district;
+delete data.paving;
+delete data.arrays;
+delete data.rim;
+delete data.models;
+delete data.leafAtlas;
 const streetPack = await decode(area.streets);
+delete area.streets;
 const streets = new Streets(streetPack, streetPack.head);
 const materials = [0x93c8c0,0x4c9f99,0x246e77].map(color => new T.MeshLambertMaterial({color}));
 const surfaces = [[2,0x596568],[6,0xc0bbb3],[10,0xaac7a0],[14,0xd1bb93]];
-await loading.stage(3,'Cargando texturas y pavimentos…');
-const pavement=await paving(renderer,data.paving);
-delete data.paving;
 const {curbMaterial,paintMaterial}=roadMaterials();
 const pathHeight=footway(), tactileSides=[];
 const levels={2:0,6:kerbHeight,10:kerbHeight+.015,14:kerbHeight+.005};
@@ -90,6 +141,7 @@ function nearbyKerbs(p){
       // Kerbs.mesh consumes L. Retain the source polylines for a return trip.
       const k=Object.assign(new Kerbs(),entry.kerbs);
       entry.mesh=k.mesh(curbMaterial,kerbHeight);
+      if(__BENCH__)entry.mesh.userData.kerb=true;
       drape(entry.mesh);
       roads.add(entry.mesh);
     }else if(d>110&&entry.mesh){
@@ -105,6 +157,8 @@ scene.add(shopSigns);
 const trees = [], lamps = [];
 const paint=new FlatPaint();
 await loading.stage(4,'Construyendo calles y edificios…');
+bench?.mark('geometry');
+const roadJobs=__STREAM__?roadQueue(()=>new RoadWorker()):null;
 let lastYield=performance.now();
 for (const [index,raw] of area.cells.entries()) {
   if(performance.now()-lastYield>70){
@@ -155,17 +209,19 @@ for (const [index,raw] of area.cells.entries()) {
         xyz.push(x+(v[k]-2000)/100,levels[layer],z+(v[k+1]-2000)/100);
       }
     }
+    if(!xyz.length)continue;
     const g = new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
     if(layer===6)pathHeight.add(g.attributes.position.array);
-    const uv=[];
-    for(let j=0;j<xyz.length;j+=3){
+    const uv=new Float32Array(xyz.length/3*2);
+    for(let j=0,k=0;j<xyz.length;j+=3){
       const x=xyz[j], z=xyz[j+2];
-      uv.push((x*.825+z*.565)/4.8,(z*.825-x*.565)/4.8);
+      uv[k++]=(x*.825+z*.565)/4.8;
+      uv[k++]=(z*.825-x*.565)/4.8;
     }
-    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-    g.computeVertexNormals();
+    g.setAttribute('uv',new T.BufferAttribute(uv,2));
     const surface=new T.Mesh(g,groundMaterials.get(layer));
+    roadJobs?.add(surface);
     surface.userData.layer=layer;
     surface.receiveShadow=true;
     roads.add(surface);
@@ -208,7 +264,9 @@ for (const [index,raw] of area.cells.entries()) {
 
 roads.add(tactile(tactileSides));
 const traffic=signals(crossings.values(),streets);
-const plant=await planting(data.leafAtlas);
+bench?.mark('leafStart');
+const plant=planting(leafImage,data.leafTiles);
+bench?.mark('leafEnd');
 const avenueFront=avenue(),commercialFront=shops25();
 for(const [obj,label] of [
   [plane,'Terreno'],[roads,'Vía'],[blocks,'Edificio'],
@@ -223,21 +281,30 @@ for(const [group,source] of [
   sources3D.set(group,source);
   shopSigns.add(group);
 }
+delete data.hatch;
+delete data.furniture;
 await loading.stage(5,'Calculando la luz y las sombras…');
+bench?.mark('lighting');
 heights.finish(shopSigns);
+bench?.mark('bounce');
 // Drain the incremental builder once for the static pilot.
 const markings=new T.Group();
 sources3D.set(markings,'Marcas viales');
 const showMarkings=document.querySelector('#roads');
 roads.add(markings);
 for(const _ of paint.build(paintMaterial,mesh=>markings.add(mesh))){}
+bench?.mark('markings');
 plant(shopSigns,trees.map(({x,z,size})=>({x,z,y:pathHeight.height(x,z),scale:.86+size*.12})));
 const lightPosts=new T.Group();
 scene.add(lightPosts);
 lights(lightPosts,lamps,pathHeight);
 sources3D.set(lightPosts,'planting.js');
 for(const group of [lightPosts,shopSigns,blocks])settleObjects(group);
-roads.traverse(obj=>{if(obj.isMesh&&!obj.isInstancedMesh)drape(obj);});
+bench?.mark('settled');
+const adjusted=await roadJobs?.finish();
+bench?.mark('roadWorker');
+roads.traverse(obj=>{if(obj.isMesh&&!obj.isInstancedMesh&&!adjusted?.has(obj))drape(obj);});
+bench?.mark('roads');
 roads.updateMatrixWorld(true);
 roads.traverse(obj=>{if(obj.isInstancedMesh)settleObjects(obj);});
 const walkHeight=(x,z)=>grade(x,z)+pathHeight.height(x,z);
@@ -266,8 +333,19 @@ shopSigns.traverse(obj=>{
   overview.add(batch);
 });
 scene.add(overview);
-const setDaylight=daylight(renderer,scene,sun,roads);
-const graphics=quality(scene,renderer,setDaylight);
+bench?.mark('overview');
+const switchBlocks=groupBlocks(blocks,switchFronts,
+  __BENCH__ && new URLSearchParams(location.search).has('multi')?multiDraw:undefined);
+if(__BENCH__&&window.benchWeather&&window.benchWeather!=='clear'){
+  if(!__WEATHER__)throw Error('Compila con --weather para cambiar la meteorología');
+  document.querySelector('#weather').value=window.benchWeather;
+}
+const conditions=__WEATHER__?weather(scene,lamps,data.side,()=>new AmbienceWorker(),bench?.still):null;
+bench?.mark('groups');
+const setDaylight=daylight(renderer,scene,sun,roads,conditions);
+bench?.mark('sky');
+const graphics=quality(scene,renderer,setDaylight,field?'1':undefined);
+const movement=__TRAFFIC__?mobility(scene,sources3D,shopSigns,crossings.values(),walkHeight):null;
 const roadBounds=roads.children.filter(m=>m.userData.layer).map(m=>{
   m.geometry.computeBoundingBox();
   return [m,m.geometry.boundingBox];
@@ -283,8 +361,11 @@ const reliefScene=new T.Scene();
 const reliefButton=document.querySelector('#relief');
 const [west,north,east,south]=bounds;
 const spot=document.querySelector('#spot');
-let terrain,study=false,selectedGround,reliefMaterial;
-const land=new T.MeshLambertMaterial({color:0xb6c4a0,side:T.DoubleSide});
+let terrain,terrainTiles,filterSectors,study=false,selectedGround,reliefMaterial;
+if(rim){
+  sources3D.set(rim,'rim.py');
+  scene.add(rim);
+}
 function mapTerrain(active){
   study=active;
   selectedGround=null;
@@ -299,7 +380,16 @@ function mapTerrain(active){
     sources3D.set(terrain,'terrain.py');
   }
   (study?reliefScene:scene).add(terrain);
-  terrain.visible=true;
+  if(walking&&!terrainTiles){
+    terrainTiles=terrainSectors(terrain.geometry,land);
+    sources3D.set(terrainTiles,'terrain.py');
+    scene.add(terrainTiles);
+    if(__VOLUME__)filterSectors=visibility(terrainTiles,rim,roadBounds,blocks,__WALLS__,
+      __ROAD_GROUPS__?kerbTiles:null,bench?.separateTiles);
+  }
+  terrain.visible=!walking;
+  if(rim)rim.visible=walking;
+  if(terrainTiles)terrainTiles.visible=walking;
   terrain.material=study?reliefMaterial:land;
   reliefMaterial.uniforms.study.value=study;
   terrain.geometry.setDrawRange(0,study?terrain.geometry.index.count:terrain.geometry.userData.exterior);
@@ -408,7 +498,22 @@ function stick(id) {
   return {axis,release};
 }
 const move = stick('move'), look = stick('look');
+const pollPad=controller(bench?()=>[]:undefined);
+const solarPanel=document.querySelector('#solar'),districtPanel=document.querySelector('#district');
+const placePanel=document.querySelector('#place');
+function readPad(){
+  const blocked=document.hidden||!document.hasFocus()||inspect.open||opening||
+    solarPanel.open||districtPanel.open;
+  const pad=pollPad(!!blocked);
+  document.body.classList.toggle('gamepad',pad.connected);
+  if(pad.back&&!placePanel.hidden){
+    placePanel.hidden=true;
+    return {...pad,back:false};
+  }
+  return pad;
+}
 function stopInput() {
+  pollPad(true);
   clearTouches();
   move.release();
   look.release();
@@ -444,12 +549,17 @@ function interact() {
   }
 }
 prompt.onclick = interact;
+function locationLabel(p,s,c,passage){
+  if(inside)return 'Archivo ficticio · '+(found?'Secreto descubierto: la estrella del barrio':'Busca una luz entre los libros');
+  const name=passage?'Pasaje Delibes – Imperio Argentina':streets.where(p.x,p.z,s,-c).street||'El Cañaveral';
+  return name+' · '+Math.round(Math.hypot(p.x-start.x,p.z-start.z))+' m del inicio';
+}
 function focusMap(x,z,zoom){
   const next=new T.Vector3(x,grade(x,z),z);
   camera.position.sub(controls.target).add(next);
   controls.target.copy(next);
   camera.zoom=T.MathUtils.clamp(zoom,controls.minZoom,controls.maxZoom);
-  camera.updateProjectionMatrix();controls.update();draw();
+  updateMapCamera();
 }
 document.querySelector('#whole').onclick=()=>{
   reset(true);
@@ -460,10 +570,15 @@ let frame, started = false;
 function walkMode(on,plan=false,relief=false) {
   cancelAnimationFrame(frame);
   walking = on;
+  if(movement)movement.group.visible=on;
   mapTerrain(relief);
   destinations.mode(on,study);
-  if(!on){nearbyKerbs(null);for(const [surface] of roadBounds)surface.visible=true;}
-  houses.update(eye.position,on,plan);
+  if(!on){
+    nearbyKerbs(null);
+    filterSectors?.restore();
+    for(const [surface] of roadBounds)surface.visible=true;
+  }
+  if(!on)houses.update(eye.position,false,plan);
   renderer.setClearColor(on ? 0xb9dbef : 0xe4ebe8);
   film.reset();
   graphics.mode(on);
@@ -482,13 +597,17 @@ function walkMode(on,plan=false,relief=false) {
   document.querySelector('#info').textContent=study?'Pulsa el terreno para ver su cota':
     plan?'Selecciona un volumen':'Pulsa un destino para ir a pie';
   shopSigns.visible = on;
-  for (const change of switchFronts) change(!plan);
+  switchBlocks(!plan);
   controls.enabled = !on;
   pin.hidden = document.querySelector('#legend').hidden = on;
   document.querySelector('#help').hidden = !on;
   document.querySelector('#walk').textContent = on ? 'Mapa' : started ? 'Continuar' : 'A pie';
   stopInput();
-  if (!on) return;
+  if (!on){
+    last=performance.now();
+    frame=requestAnimationFrame(mapPad);
+    return;
+  }
   if (!started) {
     eye.position.copy(start);
     eye.position.y = 1.65+walkHeight(start.x,start.z);
@@ -499,10 +618,47 @@ function walkMode(on,plan=false,relief=false) {
   last = performance.now();
   frame = requestAnimationFrame(step);
 }
+// El mapa permanece en reposo cuando no hay ningún mando conectado.
+function wakeMap(){
+  if(!walking&&!preparing&&frame==null){
+    last=performance.now();
+    frame=requestAnimationFrame(mapPad);
+  }
+}
+window.addEventListener('gamepadconnected',wakeMap);
+window.addEventListener('focus',wakeMap);
+function mapPad(now){
+  if(walking)return;
+  const pad=readPad();
+  if(!pad.connected){frame=null;return;}
+  if(pad.action||pad.menu){
+    const travel=document.querySelector('#travel');
+    if(pad.action&&!placePanel.hidden&&!travel.hidden)travel.click();
+    else walkMode(true);
+    return;
+  }
+  steerMap(pad,frameDelta(now),camera,controls,bounds);
+  last=now;
+  frame=requestAnimationFrame(mapPad);
+}
+// El sello del primer RAF puede preceder a performance.now() al terminar
+// una compilación larga. Un paso negativo amplifica el error de la rasante.
+function frameDelta(now){
+  return T.MathUtils.clamp((now-last)/1000,0,.05);
+}
 function step(now) {
   if (!walking) return;
+  if(bench){
+    const pose=bench.next();
+    eye.position.set(pose.x,(pose.height??1.65)+walkHeight(pose.x,pose.z),pose.z);
+    yaw=pose.yaw;
+    pitch=pose.pitch;
+  }
+  const pad=readPad();
+  if(pad.back||pad.menu){reset(false,true);return;}
+  if(pad.action)interact();
   if(inspect.open){last=now;frame=requestAnimationFrame(step);return;}
-  if (!inside) traffic.update(now);
+  if (!inside&&!movement) traffic.update(bench?.height?1000:now);
   if (opening) {
     const t = T.MathUtils.clamp((now-opening)/450,0,1);
     hinge.rotation.y = -1.35*t*t*(3-2*t);
@@ -518,14 +674,14 @@ function step(now) {
     frame = requestAnimationFrame(step);
     return;
   }
-  const dt = Math.min(.05,(now-last)/1000);
+  const dt=frameDelta(now);
   last = now;
   const down = (...codes) => Number(codes.some(c => keys.has(c)));
   yaw += (down('ArrowRight')-down('ArrowLeft'))*dt*1.7;
-  yaw += look.axis.x*dt*2.2;
-  pitch = T.MathUtils.clamp(pitch-look.axis.y*dt*1.6,-1.2,1.2);
-  const forward = down('KeyW','ArrowUp')-down('KeyS','ArrowDown')-move.axis.y;
-  const side = down('KeyD')-down('KeyA')+move.axis.x;
+  yaw += (look.axis.x+pad.turn)*dt*2.2;
+  pitch = T.MathUtils.clamp(pitch-(look.axis.y+pad.tilt)*dt*1.6,-1.2,1.2);
+  const forward = down('KeyW','ArrowUp')-down('KeyS','ArrowDown')-move.axis.y-pad.y;
+  const side = down('KeyD')-down('KeyA')+move.axis.x+pad.x;
   // Keep the inner half of the stick precise, then ramp up to 7 m/s.
   const strength = Math.hypot(forward,side);
   const boost = T.MathUtils.smoothstep(strength,.5,1);
@@ -539,32 +695,48 @@ function step(now) {
     p.z = T.MathUtils.clamp(p.z,-3.95,4.25);
     room.star.rotation.y = now*.002;
   } else {
-    streets.resolve(p,.35);
+    if(!bench?.height)streets.resolve(p,.35);
     if(!contains(area.edge,p.x,p.z)){p.x=oldX;p.z=oldZ;}
-    houses.update(p,true,false);
+    if(movement)traffic.update(movement.move(p,oldX,oldZ,dt,bench?.trafficTime));
+    // Umbral aproximado de 1,7 píxeles para un saliente de 34 cm.
+    const focal=canvas.height/(2*Math.tan(eye.fov*Math.PI/360));
+    const reach=__HORIZON__?T.MathUtils.clamp(focal*.2,50,profiles[graphics.index].far):80;
+    houses.update(p,true,false,{x:s,z:-c},reach);
     for(const [surface,box] of roadBounds)surface.visible=box.distanceToPoint(p)<385;
     nearbyKerbs(p);
     destinations.walk(p);
-    p.y=T.MathUtils.damp(p.y,1.65+walkHeight(p.x,p.z),22,dt);
+    if(!bench?.height)p.y=T.MathUtils.damp(p.y,1.65+walkHeight(p.x,p.z),22,dt);
   }
   eye.rotation.set(pitch,-yaw,0,'YXZ');
-  const address = streets.where(p.x,p.z,s,-c);
+  if(!inside&&filterSectors){
+    const rejected=filterSectors(eye,canvas);
+    bench?.hidden(rejected);
+  }
   const u=(p.x+92.79)*.825+(p.z+53.374)*.565,v=(p.z+53.374)*.825-(p.x+92.79)*.565;
   const passage=Math.abs(u+41.5)<5.5 && v>55 && v<194;
-  street.textContent = (passage?'Pasaje Delibes – Imperio Argentina':address.street || 'El Cañaveral')+' · '+Math.round(Math.hypot(p.x-start.x,p.z-start.z))+' m del inicio';
-  if (inside) street.textContent = 'Archivo ficticio · '+(found?'Secreto descubierto: la estrella del barrio':'Busca una luz entre los libros');
-  const label = action();
-  prompt.hidden = !label;
-  prompt.textContent = (touch.matches ? '' : 'E · ')+label;
+  conditions?.sound(!inside,passage,movement,u,v,yaw);
+  const location=locationLabel(p,s,c,passage);
+  if(street.textContent!==location)street.textContent=location;
+  const label=action(),hidden=!label;
+  if(prompt.hidden!==hidden)prompt.hidden=hidden;
+  if(label){
+    const text=(pad.connected?'A · ':touch.matches ? '' : 'E · ')+label;
+    if(prompt.textContent!==text)prompt.textContent=text;
+  }
   if(inside) graphics.reset();
   else graphics.update(now,eye.position,eye);
   if(inside){film.reset();renderer.render(room.scene,eye);}
-  else film.draw(scene,eye,graphics.index);
+  else {
+    conditions?.frame(now,dt,eye,canvas,graphics.index);
+    if(bench?.still)film.reset();
+    film.draw(scene,eye,graphics.index);
+  }
   inspect.frame(inside?room.scene:scene,eye,renderer.clippingPlanes,inside?'Archivo':'Paseo',profiles[graphics.index].name);
+  if(bench)return bench.finish(eye.position,()=>reset(false,true),()=>{frame=requestAnimationFrame(step);},houses.stats);
   frame = requestAnimationFrame(step);
 }
 window.addEventListener('keydown', e => {
-  if(inspect.open)return;
+  if(bench||inspect.open)return;
   if (!walking || e.target.matches?.("input,select")) return;
   if (e.code === 'KeyE' && !e.repeat) interact();
   if (e.code === 'Escape') reset(false,true);
@@ -657,8 +829,15 @@ function reset(plan, focus = false,relief=false) {
     camera.zoom=Math.max(controls.minZoom,Math.min(
       1.82*camera.right/(east-west),1.25*camera.top/(south-north)));
   }
+  updateMapCamera();
+}
+function updateMapCamera(){
   camera.updateProjectionMatrix();
+  // OrbitControls puede emitir change durante update. Dibujar una sola vez,
+  // incluso cuando solo haya cambiado la capa del mapa.
+  controls.removeEventListener('change',draw);
   controls.update();
+  controls.addEventListener('change',draw);
   draw();
 }
 controls.addEventListener('change',draw);
@@ -699,30 +878,79 @@ canvas.addEventListener('click', e => {
     draw();
     return;
   }
-  destinations.select(ray,e,[...blocks.children,...houses.meshes(),plane,terrain]);
+  destinations.select(ray,e,[...blocks.children.filter(m=>m.visible),...houses.meshes(),plane,terrain]);
 });
 await loading.stage(6,'Dibujando la primera vista…');
 resize();
 let clockFrame;
-clock(state=>{
+const schedule=__TRANSIT__?timetable(data.transit):null;
+if(conditions)document.querySelector('#weather').onchange=()=>{
+  graphics.mode(walking);
+  film.reset();
+  draw();
+};
+// El reloj en vivo reiniciaría los autobuses cada minuto de la prueba
+// al volver a leer la fecha fija del GTFS.
+const serviceDay=__BENCH__&&new URLSearchParams(location.search).has('service-day');
+clock((state,{ms,live})=>{
+  if(schedule){
+    const runs=schedule(document.querySelector('#date').value+'T'+document.querySelector('#time').value);
+    movement.schedule(runs,ms,live);
+  }
   const renderTime=()=>{
     setDaylight.time(state);
+    if(preparing)bench?.mark('solar');
     film.reset();
     draw();
   };
   cancelAnimationFrame(clockFrame);
   if(preparing)renderTime();
   else clockFrame=requestAnimationFrame(renderTime);
-});
-const firstWalk=matchMedia('(pointer: coarse)').matches;
-if(firstWalk)walkMode(true);
-else reset(false,true);
+},field?.instant??(serviceDay?Date.now():undefined));
+bench?.mark('prepared');
+const firstWalk=bench?!bench.fromMap:matchMedia('(pointer: coarse)').matches;
+if(firstWalk||__PREWARM__){
+  if(__MAP_WARM__){
+    reset(false,true);
+    // Preparar solo el material visible en el mapa. Mantener los objetos
+    // en sus grupos originales para conservar jerarquía e inspección.
+    const pass=new T.Group();
+    pass.traverse=cb=>scene.traverseVisible(cb);
+    renderer.compile(pass,camera,scene);
+    bench?.mark('mapPrograms');
+  }
+  walkMode(true);
+  if(__PREWARM__){
+    cancelAnimationFrame(frame);
+    if(firstWalk){
+      street.textContent=locationLabel(eye.position,Math.sin(yaw),Math.cos(yaw),false);
+      loading.paint();
+    }
+    await film.prepare?.(scene,eye,graphics.index);
+    bench?.mark('compiled');
+    last=performance.now();
+    if(firstWalk)frame=requestAnimationFrame(step);
+    else started=false;
+  }
+}
+if(!firstWalk)reset(false,true);
 preparing=false;
-if(!firstWalk)draw();
+if(!firstWalk){
+  draw();
+  bench?.mark('initialMap');
+  if(bench?.fromMap)requestAnimationFrame(()=>{
+    bench.mark('walkRequested');
+    walkMode(true);
+  });
+}
 // The walking loop submitted its first frame before the second callback.
 requestAnimationFrame(()=>requestAnimationFrame(()=>{
   if(renderer.getContext().isContextLost())loading.fail();
-  else loading.ready();
+  else {
+    loading.ready();
+    field?.lock();
+    bench?.mark('ready');
+  }
 }));
 }
 show().catch(error => {

@@ -1,5 +1,33 @@
 # Estado de El Cañaveral
 
+## P3-73 · Integrado en develop · 02/01/2027
+
+Visor local conjunto de A y B con [14 negocios](REFERENCES.md) en Delibes 15, 25, 30 y 46. Ferrokey y Loterías conservan puertas y superficies independientes. El [tablero](TASKS.md) recoge los estados de ambas líneas. Pendientes la comprobación fotográfica por local, el teléfono físico, Safari y el acceso continuo en el paseo. Los cierres siguientes documentan el estado anterior.
+
+## Cierres originales de las dos copias · historial anterior a la integración
+
+B1 · Cierre local en la copia aislada B. Doce bloques con ficha, once con geometría parcial y uno genérico (Escobar 75–81), sin aprobación completa. [Delibes 25](DELIBES25.md), [15](DELIBES15.md), [30](DELIBES30.md), [46](DELIBES46.md), [José Escobar 75–81](ESCOBAR75.md) y dos alas de [Alto y pasaje](ALTO.md), más [los bloques de bandas e Imperio Argentina](PELABRAVO.md), [Fuentes del Bosque](BOSQUE.md) y [dos bloques de ladrillo](JARDINES.md). Inventario de 41 árboles en Delibes, 31 en Alto y 27 en el parque sur e Imperio Argentina y 14 junto a Jardines y Escobar. Total de 113 posiciones municipales.
+
+El 25 tiene 219 cristales de vivienda, escaparates ajustados por fotografía e inicio junto a Ferrokey. Se conservan 20 destinos. Umbral del comercio solo en ensayo independiente. R01, Safari, móvil real y revisión independiente pendientes. Los hitos previos se conservan debajo.
+
+## 2 de enero de 2027 · Copia A, tecnología y rendimiento
+
+Trabajo local separado en 77b6 desde 49b3df20. [Mediciones y reproducción](MEDICION.md) en escritorio y táctil simulado. Preparado el ensayo sin consola para el teléfono físico. Probados lotes, texturas, carga en segundo plano, terreno, visibilidad, luz, meteorología, transporte y compatibilidad WebGPU. Se conserva WebGL2. La simulación de autobuses se limita a Miguel Delibes. Siguen pendientes el teléfono, la escucha física y el motor nativo ThreeRT. Sin publicación ni cambios de arquitectura.
+
+Cierre de la copia A a partir de las 06:45. Los HTML autónomos de paseo y medición se comprobaron sin red. En las cuatro pasadas HTTP de media hora hubo una ventana de cinco segundos de 8,8 FPS en escritorio de noche. Otra media hora con observación adicional no reprodujo el descenso. Conservar ambas series y repetir en el dispositivo objetivo. [Relevo y archivos](HANDOFF.md).
+
+## Historial previo
+
+P3-72 · [Referencias comerciales](REFERENCES.md) actualizadas. Turnos A y B cerrados el 2 de enero de 2027 en copias independientes. Pendiente integrar ambas líneas y aplicar el criterio de fuentes a sus fichas.
+
+P3-70 · [Dos líneas independientes](ROADMAP.md) con hitos compartidos. R01 y G-B2 siguen pendientes de autorización.
+
+P3-69 · El [plan general](ROADMAP.md) integra las decisiones de P3-64 a P3-68. Pendiente autorización para iniciar R01 y la ficha G-B2.
+
+P3-65 · [Plan de arquitectura y rendimiento](ROADMAP.md) en revisión. La profundidad visible desde la calle forma parte del objetivo fotográfico. La entrada por puerta es secundaria. P3-66 amplía R11 a todos los espacios reproducibles. P3-68 fija el cruce continuo como primera opción. El plan está listo para revisión. Sigue pendiente la prueba en móvil físico. Sin cambios en el visor durante esta planificación.
+
+P3-63 · [Mandos](PILOT.md) disponibles en local. Verificados en Chrome por simulación. Queda probar mandos físicos. Pages sigue en 49b3df20.
+
 P3-62 · Versión del barrio completo preparada para [Pages de El Cañaveral](https://volta-canaveral.pages.dev/) desde develop. El resultado público se comprueba después del push.
 
 P3-61 terminada en local. El [paseo y el mapa](PILOT.md) ya cubren el barrio de 10,57 km² con 1 326 bloques, 313 cruces con destino seguro, 20 destinos anteriores y selección libre de acera. 1 317 genéricos, 9 parciales y 0 con todas las caras acreditadas. 1 275 ubicaciones de baldosa. Pendientes las pruebas en iPhone físico y las comprobaciones fotográficas de G-B2. Sin publicación.

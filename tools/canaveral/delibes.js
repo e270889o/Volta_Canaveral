@@ -1,5 +1,6 @@
 import { facadeBatch } from './daylight.js';
 import * as T from 'three';
+import { pelabravo46 } from './pelabravo.js';
 import { groundFloor } from './market.js';
 import { gradeBoxes } from './terrain.js';
 
@@ -83,7 +84,8 @@ export function delibesFront(cells,streets,roads) {
       box(s*x,13.7,55.05,2.96,11.72,1.32,frame);
       // The first storey opens onto a continuous terrace below the bays.
       box(s*x,6.12,55.22,2.32,2.38,.22,frame);
-      for(const dx of [-.54,.54])box(s*x+dx,6.12,55.08,1.02,2.15,.08,glass,'window');
+      box(s*x,6.12,55.08,2.1,2.15,.08,glass,'window');
+      box(s*x,6.12,55.015,.065,2.15,.05,frame);
       for(let i=1;i<5;i++) {
         const y=6.38+i*2.95;
         const closed=i===3&&s>0 || i===2&&x<3&&s<0;
@@ -138,32 +140,8 @@ export function delibesFront(cells,streets,roads) {
     box(x,6.3,55.27,.09,.055,1.1,frame);
     box(x,5.45,54.71,.065,1.7,.065,frame);
   }
-  // Return facing the pedestrian passage. Two projecting stacks align
-  // with the short cadastral projections in the side elevation.
-  box(-29.58,4.03,59.15,.44,1.22,8.52,white);
-  box(-29.61,1.75,59.3,.28,3.4,8.34,0x454549);
-  box(-29.62,1.73,55.63,.4,3.38,1.24,shutter);
-  box(-29.63,12.08,68.55,.18,15.2,15.1,white);
-  for(const z of [64.8,72.4]){
-    box(-30.02,11.83,z,.86,14.55,2.82,frame);
-    for(let i=0;i<5;i++){
-      const y=5.96+i*2.95;
-      box(-30.48,y,z,2.6,2.04,.09,0x788589,'room',Math.PI/2);
-      for(const offset of [-.56,.19])box(-30.56,y,z+offset,.09,2.1,.08,frame);
-      box(-30.55,y-.26,z,.08,.08,2.65,frame);
-      box(-30.06,y-1.25,z,1.12,.12,2.98,0x292b31);
-      for(const side of [-1,1])box(-30.03,y,z+side*1.42,.66,2,.06,glass);
-    }
-  }
-  for(let i=0;i<5;i++){
-    const y=5.96+i*2.95;
-    for(const z of [67.28,69.86]){
-      box(-29.76,y,z,.12,2.03,1.95,frame);
-      box(-29.85,y,z,.08,1.82,1.73,glass,'window');
-      box(-29.93,y,z,.09,1.9,.07,frame);
-      for(let k=0;k<6;k++)box(-30,y-.91+k*.135,z,.055,.036,2,frame);
-    }
-  }
+  // Los testeros ya están medidos desde el origen de la avenida.
+  pelabravo46((x,...parts)=>box(x+2.2,...parts));
   // Low masonry and open railing, kept clear of the pedestrian corridor.
   const railGroup=new T.Group();
   railGroup.position.copy(origin);
@@ -193,6 +171,12 @@ export function delibesFront(cells,streets,roads) {
     mesh.setMatrixAt(i,matrix.makeRotationY(turn).scale(new T.Vector3(w,h,d)).setPosition(x-2.2,y,z));
     mesh.setColorAt(i,new T.Color(color));
   });
+  // Un paño transparente en la cota del edificio, ajeno al lote emisor.
+  const terrace=new T.Mesh(new T.BoxGeometry(43.02,.91,.032),new T.MeshStandardMaterial({
+    color:0x9cadb8,transparent:true,opacity:.37,roughness:.27,depthWrite:false
+  }));
+  terrace.position.set(.03,5.02,81.95);
+  mesh.add(terrace);
   if(store)mesh.add(store);
   mesh.position.copy(origin);
   mesh.rotation.y=angle;

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { Front } from '../../src/facade/layout.js';
-import survey from './survey.json';
+import survey from './survey.json' with {type:'json'};
 
 // Volta measures from the left as seen from outside. Our detail offsets
 // increase to the left from the centre, with positive depth outwards.
@@ -21,75 +21,88 @@ export function stripedWing({box,root,ink,coal,steel,chalk,opening}){
   const side=wall(vial,box);
   // Keep frames and sills close to the brickwork on this flush elevation.
   const flush=(f,base)=>(u,y,o,w,h,d,c,role)=>f(u,y,base+o*.37,w,h,d*.37,c,role);
-  // The substrate stops behind the reveals. Fill the space between openings
-  // with brick, so the reveal casts a real shadow even at an oblique angle.
-  // Photo 011: daylight is visible through a passage just right of centre.
-  for(const z of [112.5,136.5])box(-23.88,1.8,z,15.76,3.6,21,coal);
-  box(-23.88,3.32,124.5,15.76,.56,3,coal);
-  box(-23.88,.085,124.5,15.76,.17,3,0x928779);
-  for(const z of [123.1,125.9])box(-23.88,1.51,z,15.76,3.02,.12,0x847970);
-  box(-23.88,11.3,124.5,15.76,vial.height-3.6,33,chalk);
-  const graphiteWidth=16.5;
-  for(const [u,w,c] of [[0,graphiteWidth,graphite],[-12.375,8.25,chalk],[12.375,8.25,chalk]]){
-    for(let i=0;i<=5;i++){
-      const bottom=i?5.8+(i-1)*3:3.6,top=i===5?vial.height:4.4+i*3;
-      side(u,(top+bottom)/2,-.12,w,top-bottom,.24,c);
-    }
-  }
-  for(const [i,drops] of vial.shutters.entries()){
-    const y=5.1+3*i;
-    for(const [j,group] of vial.groups.entries()){
-      const center=j===1||j===2;
-      const left=[-16.5,-8.25,0,8.25][j];
+  // El paño central retrocede 36 cm respecto de los blancos (Catastro).
+  // Ejes y paso interior según la foto 011, calculados con rectify11.py.
+  const half=8.15, outer=16.65, centerZ=(vial.line[1]+vial.line[3])/2;
+  const central=(u,y,o,...rest)=>side(u,y,o-.36,...rest);
+  const passage=4.2, clear=1.96;
+  const fill=(a,b,y,h,c)=>box(-23.775,y,centerZ+(a+b)/2,14.81,h,b-a,c);
+  for(const [a,b] of [[-22.5,passage-clear/2],[passage+clear/2,22.5]])
+    fill(a,b,1.8,3.6,coal);
+  fill(passage-clear/2,passage+clear/2,3.32,.56,coal);
+  fill(passage-clear/2,passage+clear/2,.085,.17,0x928779);
+  for(const s of [-1,1])fill(passage+s*.93-.05,passage+s*.93+.05,1.51,3.02,0x847970);
+  fill(-outer,outer,(3.6+vial.height)/2,vial.height-3.6,chalk);
+  const first=5.45, step=3.07;
+  for(const [j,group] of vial.groups.entries()){
+    const center=j===1||j===2;
+    const left=[-outer,-half,0,half][j],right=[-half,0,half,outer][j];
+    const add=center?central:side;
+    const body=center?graphite:chalk, band=center?chalk:graphite;
+    const depth=center?.24:.6;
+    const brick=(a,b,y,h,c)=>add(-(a+b)/2,y,-depth/2,b-a,h,depth,c);
+    let base=3.6;
+    for(const [i,drops] of vial.shutters.entries()){
+      const y=first+step*i;
+      brick(left,right,(base+y-.7)/2,y-.7-base,body);
+      base=y+.7;
       let last=left;
       for(const [k,axis] of group.entries()){
-        const u=-axis, gap=axis-.82-last;
-        const fill=center?chalk:graphite;
-        if(gap>0)side(-last-gap/2,y,-.12,gap,1.4,.24,k?fill:center?graphite:chalk);
+        // En 010, 011 y 013 la banda alta termina antes del último eje.
+        if(i===4 && !center && Math.abs(axis)>14)continue;
+        const u=-axis;
+        brick(last,axis-.82,y,1.4,last===left?body:band);
         last=axis+.82;
         const drop=1.28*(center?drops[(j-1)*3+k]:[.8,.24,.63,1,.38][(i+j+k)%5]);
-        side(u,y,-.183,1.64,1.4,.12,ink);
-        side(u,y,-.11,1.52,1.28,.025,0x687379,'room');
-        side(u,y,-.08,.055,1.28,.04,ink);
-        if(drop)side(u,y+.64-drop/2,-.05,1.54,drop,.034,0x35373b);
-        side(u,y-.68,-.06,1.66,.047,.21,0x646469);
+        add(u,y,-.183,1.64,1.4,.12,ink);
+        add(u,y,-.11,1.52,1.28,.025,0x687379,'room');
+        add(u,y,-.08,.055,1.28,.04,ink);
+        if(drop)add(u,y+.64-drop/2,-.05,1.54,drop,.034,0x35373b);
+        add(u,y-.68,-.06,1.66,.047,.21,0x646469);
       }
-      side(-(last+left+8.25)/2,y,-.12,left+8.25-last,1.4,.24,center?graphite:chalk);
+      brick(last,right,y,1.4,center?body:band);
     }
+    brick(left,right,(base+vial.height)/2,vial.height-base,body);
   }
-  // Ground floor passage and glazed bays, photo 011.
-  for(let i=-5;i<=5;i++){
-    if(!i)continue;
-    side(i*2.9,1.78,-.19,2.88,3.53,.1,ink);
-    side(i*2.9,1.72,-.12,2.64,3.2,.045,0x536573);
-    side(i*2.9,1.72,-.08,.065,3.2,.065,ink);
-    side(i*2.9,2.76,-.08,2.68,.06,.065,ink);
+  // El hueco izquierdo queda en sombra. Solo se ve el patio por el derecho.
+  for(const [a,b] of [[-half,-5.62],[5.18,half]])
+    central(-(a+b)/2,1.8,-.12,b-a,3.6,.24,graphite);
+  central(4.68,1.54,-.22,1.88,3.08,.04,0x191b21);
+  central(4.68,3.34,-.12,1.88,.52,.24,graphite);
+  central(-passage,3.34,-.12,clear,.52,.24,graphite);
+  for(let i=0;i<4;i++){
+    const u=3.74-(i+.5)*1.74;
+    central(u,1.8,-.19,1.74,3.6,.1,ink);
+    central(u,1.65,-.12,1.66,2.85,.045,0x536573);
+    central(u,2.76,-.08,1.68,.06,.065,ink);
   }
-  for(const u of [-15.95,15.95])side(u,1.8,-.12,.8,3.6,.24,coal);
-  // Slightly recessed joint between paired stacks. Keep the centre line
-  // continuous at every level and retain it when small fittings drop out.
-  side(0,11.3,.005,.038,15.38,.014,coal);
-  side(0,19.04,0,33.1,.08,.23,steel);
-  for(let j=-9;j<=9;j++)side(j*1.78,19.51,-.14,.046,.95,.055,ink);
-  side(0,19.99,-.14,32.1,.057,.063,ink);
+  for(const s of [-1,1])side(s*(half+outer)/2,1.8,-.3,outer-half,3.6,.6,coal);
+  central(0,11.3,.005,.038,15.38,.014,coal);
+  central(0,19.04,0,16.3,.08,.23,steel);
+  for(let j=-5;j<=5;j++)central(j*1.6,19.51,-.14,.046,.95,.055,ink);
+  central(0,19.99,-.14,16.3,.057,.063,ink);
+  for(const s of [-1,1]){
+    side(s*12.4,19.38,-.3,8.5,.76,.6,chalk);
+    side(s*12.4,19.79,-.3,8.55,.065,.66,steel);
+  }
   // The penthouse steps back again behind the upper terrace.
-  box(-24.4,20.36,124.5,7.2,2.72,28,chalk);
-  box(-24.4,21.79,124.5,7.38,.14,28.15,steel);
+  box(-24.4,20.36,centerZ,7.2,2.72,28,chalk);
+  box(-24.4,21.79,centerZ,7.38,.14,28.15,steel);
   for(const dir of [-1,1]){
     const spec=dir<0?delibes:imperio, z=spec.line[1], inward=-dir;
     const at=t=>z+inward*t;
     const face=wall(spec,box);
-    const front=(x,y,o,w,h,d,c)=>face(inward*(x+24),y,o,w,h,d,c);
-    const edge=(t,y,o,w,h,d,c)=>side(124.5-at(t),y,o,w,h,d,c);
+    const front=(x,...parts)=>face(inward*(x+24.075),...parts);
+    const edge=(t,...parts)=>side(centerZ-at(t),...parts);
     // Recesses for two stacks of louvres and the open end loggia.
-    box(-22.2,8.35,at(3.21),12.4,9.5,5.58,chalk);
-    box(-30.2,8.35,at(4.4),3.6,9.5,3.2,chalk);
-    for(const [x,w] of [[-26.27,4.26],[-21.7,.42],[-17.69,3.38]]){
+    box(-22.385,8.35,at(3.135),12.03,9.5,5.43,chalk);
+    box(-30.09,8.35,at(4.325),3.38,9.5,3.05,chalk);
+    for(const [x,w] of [[-26.27,4.26],[-21.7,.42],[-17.875,3.01]]){
       front(x,8.35,-.2,w,9.5,.44,chalk);
     }
-    front(-22.2,12.61,-.18,12.4,.98,.46,chalk);
-    front(-22.2,3.81,-.18,12.4,.42,.46,chalk);
-    front(-22.2,13.13,-.15,12.49,.065,.63,steel);
+    front(-22.385,12.61,-.18,12.03,.98,.46,chalk);
+    front(-22.385,3.81,-.18,12.03,.42,.46,chalk);
+    front(-22.385,13.13,-.15,12.12,.065,.63,steel);
     for(const x of [-22.95,-20.45]){
       front(x,8.08,-.32,2.12,8,.24,graphite);
       for(let i=0;i<3;i++){
@@ -103,12 +116,14 @@ export function stripedWing({box,root,ink,coal,steel,chalk,opening}){
     }
     for(let i=0;i<3;i++){
       const y=5.1+i*3,deck=y-1.42;
-      for(const x of [-26.75,-17.9])opening(flush(face,.024),inward*(x+24),y,i+(x<-25?1:4));
+      for(const x of [-26.75,-17.9])opening(flush(face,.024),inward*(x+24.075),y,i+(x<-25?1:4));
       edge(4.4,y,.04,3.2,1.44,.11,graphite);
-      opening(flush(side,.11),124.5-at(4.45),y,i+4);
+      opening(flush(side,.11),centerZ-at(4.45),y,i+4);
       // Sliding doors behind the slab, recessed into the shaded corner.
       front(-30.2,y-.12,-2.74,3.58,2.62,.15,ink);
-      for(const dx of [-.8,.8])front(-30.2+dx,y-.14,-2.64,1.49,2.35,.07,0x536573,'window');
+      // Una sola decisión nocturna para las dos hojas de la corredera.
+      front(-30.2,y-.14,-2.64,3.09,2.35,.07,0x536573,'window');
+      front(-30.2,y-.14,-2.59,.11,2.35,.05,ink);
       box(-30.2,deck,at(1.39),3.62,.22,2.86,limestone);
       box(-31.74,deck+1.5,at(.25),.21,3,.21,limestone);
       if(i<2 || !spec.enclosedTop){

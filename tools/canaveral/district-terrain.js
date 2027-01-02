@@ -85,3 +85,61 @@ export function districtTerrain(half){
   mesh.userData.datum=datum;
   return mesh;
 }
+
+// Los sectores usan exactamente los mismos vértices, normales e índices
+// que el mapa. Reordenar solo las caras exteriores, sin alterar el piloto.
+export function terrainSectors(g,material){
+  const index=g.index.array,p=g.attributes.position,point=new T.Vector3();
+  const groups=new Map(),end=g.userData.exterior;
+  for(let i=0;i<end;i+=3){
+    const first=index[i];
+    const key=Math.floor(p.getX(first)/512)+','+Math.floor(p.getZ(first)/512);
+    if(!groups.has(key))groups.set(key,{indices:[],box:new T.Box3()});
+    const {indices,box}=groups.get(key);
+    for(let k=i;k<i+3;k++){
+      const j=index[k];
+      indices.push(j);
+      box.expandByPoint(point.fromBufferAttribute(p,j));
+    }
+  }
+  const group=new T.Group();
+  let offset=0;
+  for(const [key,{indices,box}] of groups){
+    index.set(indices,offset);
+    const part=new T.BufferGeometry();
+    part.setIndex(g.index);
+    part.setAttribute('position',p);
+    part.setAttribute('normal',g.attributes.normal);
+    part.setDrawRange(offset,indices.length);
+    part.boundingBox=box;
+    part.boundingSphere=box.getBoundingSphere(new T.Sphere());
+    const tile=new T.Mesh(part,material);
+    tile.userData={sector:key,background:true,datum:datum+.15};
+    tile.receiveShadow=true;
+    group.add(tile);
+    offset+=indices.length;
+  }
+  g.index.needsUpdate=true;
+  group.position.y=-.15;
+  return group;
+}
+
+// Franja del MDT05 sin colisión ni destinos. Solo en el paseo.
+export async function outerTerrain(url,material){
+  const response=await fetch(url);
+  if(!response.ok)throw Error('Franja exterior HTTP '+response.status);
+  const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
+  const [points,indices]=await new Response(stream).json();
+  const positions=new Float32Array(points.length*3);
+  for(const [i,[x,h,z]] of points.entries()){
+    positions.set([x,h===null?grade(x,z):h-datum,z],3*i);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.BufferAttribute(positions,3));
+  g.setIndex(indices);
+  g.userData.exterior=indices.length;
+  g.computeVertexNormals();
+  const group=terrainSectors(g,material);
+  group.name='Franja exterior · MDT05 IGN';
+  return group;
+}

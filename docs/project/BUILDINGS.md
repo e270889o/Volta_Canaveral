@@ -2,6 +2,12 @@
 
 [Proyecto](../../PROJECT.md) · [Fachadas de Volta](../FACADES.md) · [Fuentes](DATA_SOURCES.md)
 
+## Criterio por edificio y por cara
+
+Buscar fotografías del propio edificio y contrastarlas con su huella, alturas y demás datos disponibles. Si solo hay fotos de la fachada principal, reproducirla y conservar los datos conocidos de laterales, patios y trasera. Usar elementos genéricos únicamente para las partes sin datos. Marcarlas como provisionales y sustituirlas cuando aparezcan referencias.
+
+Comparar cada cara con su fotografía desde un punto de vista equivalente. Una tipología vecina no acredita la fachada. Al reducir detalle por distancia o rendimiento, conservar los rasgos que identifican el edificio.
+
 ## Qué reutilizar
 
 [buildings.js](../../src/buildings.js) genera envolventes y cubiertas a partir de huellas. Reutiliza buffers tipados y ajusta la base al terreno. El sistema distingue partes de un mismo edificio catastral. Conservar su identidad y sus patios.
@@ -74,3 +80,15 @@ En 2331206VK5723A se fusionaba un retorno de 5,1 × 1,2 m de una planta con el c
 Se revisaron 29 JPEG de cuatro series. Todos tenían cabecera EXIF, ninguno aportó etiquetas GPS. No se incorporaron imágenes ni metadatos personales al repositorio. Registrar por serie los puntos de referencia y distinguir siempre posición de cámara, dirección de la toma y parcela. Conservar los originales en un ZIP privado si se quiere comprobar geolocalización en otra entrega.
 
 Se revisaron frente, laterales cercanos y esquinas de Casa Elías y Redpiso. Los laterales de Casa Elías usan blanco, carpintería oscura y zócalo continuo. Los huecos siguen siendo aproximados. Comprobar el 25 y el gimnasio desde el paso lateral en la siguiente revisión.
+
+## Fichas por inmueble · B1
+
+- [Miguel Delibes 25](DELIBES25.md), [15](DELIBES15.md), [30](DELIBES30.md) y [46](DELIBES46.md).
+- [José Escobar y Saliente 75 a 81](ESCOBAR75.md).
+- [Alto y pasaje del 30 al 44](ALTO.md), dos alas de 2331206.
+
+- [Jardín de Pelabravo](PELABRAVO.md), tres bloques de 2331204 con ficha de bandas, Imperio y Delibes 46.
+- [Fuentes del Bosque](BOSQUE.md), 2331203 en Imperio Argentina 3, 5 y 7.
+- [Jardines del Cañaveral y bloque de Escobar](JARDINES.md), 2230108 y 2230109.
+
+Cierre B · 02/01/2027. El inventario de la compilación local contiene 1326 bloques, 24 en el piloto. De los doce estudiados, once tienen geometría parcial y Escobar 75–81 conserva el volumen genérico. El visor registra 33 grupos de caras con evidencia y geometría y otros 14 pendientes entre esos once bloques. Los grupos pueden incluir tramos de dos calles. Ningún inmueble tiene aprobación integral.

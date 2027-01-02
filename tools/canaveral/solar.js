@@ -56,10 +56,11 @@ export function instants(local){
   return [2,1].map(h=>utc-h*3600000).filter(ms=>Number.isFinite(ms)&&localMinute(ms)===local);
 }
 
-export function clock(update){
+export function clock(update,initial){
   const el=id=>document.getElementById(id);
   const date=el('date'),time=el('time'),range=el('minutes'),late=el('late');
-  let live=true;
+  let live=initial===undefined;
+  if(!live)[date.value,time.value]=localMinute(initial).split('T');
   function refresh(){
     let ms=Date.now();
     if(live)[date.value,time.value]=localMinute(ms).split('T');
@@ -79,7 +80,7 @@ export function clock(update){
     el('angles').textContent=(state.elevation<=0?'Sin sol directo · ':'')+'Altura '+state.elevation.toFixed(1)+'° · Azimut '+state.azimuth.toFixed(1)+'°';
     const shadow=(state.azimuth+180)%360;
     if(state.elevation>0)el('angles').textContent+=' · Sombra hacia '+shadow.toFixed(1)+'°';
-    update(state);
+    update(state,{ms,live});
   }
   for(const input of [time,date,late,range])input.oninput=()=>{
     live=false;

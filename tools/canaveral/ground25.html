@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delibes · Muestras de suelo</title>
+<style>
+body{margin:2rem auto;padding:0 1rem;max-width:1060px;background:#f8f6ee;color:#192f39;font:16px/1.5 system-ui}
+main{display:grid;grid-template-columns: minmax(0,1fr) 19rem;gap:2rem}
+canvas{width:100%;image-rendering:pixelated;display:block;cursor:crosshair}
+figure{position:relative;margin:0;align-self:start;background:#e6e7df}
+img{position:absolute;inset:0;width:100%;pointer-events:none}
+#pin{position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:10px;height:10px;border:2px solid white;box-shadow:0 0 0 2px #993f21;border-radius:50%}
+select,button{padding:.5rem;font:inherit;color:inherit;background:white;border:1px solid #819095;border-radius:4px}
+input{vertical-align:middle;width:60%} output{display:block;font-variant-numeric:tabular-nums}
+li{display:flex;align-items:center;gap:.6rem}b{width:1rem;height:1rem}ul{padding:0}
+span{margin-left:auto;font-variant-numeric:tabular-nums}
+footer,small{font-size:.84rem}a{color:#19647a}h1{line-height:1.15}
+@media(max-width:740px){main{grid-template-columns:1fr;gap:1rem}body{margin:1rem auto}}
+</style>
+<h1>Suelos de Miguel Delibes</h1>
+<p>512 × 512 m · Norte arriba · Cada celda representa 4 m². Compara los vuelos antes de aceptar una propuesta.</p>
+<main>
+<figure><canvas width="256" height="256" tabindex="0" aria-label="Mapa de clasificación. Usa las flechas para consultar una celda."></canvas><img alt="" hidden><i id="pin"></i></figure>
+<aside>
+<label>Capa
+<select id="layer"><option>PNOA 2023</option><option>Madrid 2025</option><option selected>Coincidencias</option></select></label>
+<ul></ul>
+<label>Ortofoto <input type="range" min="0" max="100" value="0"></label>
+<p><small>La capa de coincidencias usa la ortofoto de 2025. Mueve el puntero o pulsa las flechas sobre el mapa.</small></p>
+<output></output>
+<p>Los edificios incluyen un margen de 2 m. Revisa las sombras y las superficies mixtas. El color por sí solo puede inducir a error.</p>
+<a href="suelo.csv">Datos en CSV</a> · <a href="control.json">Controles</a>
+</aside>
+</main>
+<footer>ETRS89 / UTM 30N · Fuentes del atlas local · IGN / PNOA, Ayuntamiento y Comunidad de Madrid 2025, Catastro y © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>.</footer>
+<script>
+const data=/*DATA*/null;
+const find=q=>document.querySelector(q);
+const canvas=find('canvas'), ctx=canvas.getContext('2d'), photo=find('img');
+const labels=['Sin confirmar','Edificación','Asfalto','Pavimento claro','Tierra','Vegetación'];
+const colors=['#dcded6','#263942','#657d90','#f8f5e3','#c78e4c','#177970'];
+let x=76,y=104;
+function inspect(){
+  find('#pin').style.left=((x+.5)/256*100)+'%';
+  find('#pin').style.top=((y+.5)/256*100)+'%';
+  const [a,b]=data.codes.map(layer=>labels[layer[256*y+x]]);
+  find('output').innerText='E '+(data.origin[0]+2*x)+' · N '+(data.origin[1]-2*y)+'\n2023 · '+a+'\n2025 · '+b;
+}
+function draw(){
+  const layer=find('select').selectedIndex, count=labels.map(()=>0);
+  for(let i=0;i<65536;i++){
+    const code=data.codes[layer][i];
+    ctx.fillStyle=colors[code];ctx.fillRect(i%256,Math.floor(i/256),1,1);
+    count[code]++;
+  }
+  find('ul').innerHTML=labels.map((label,i)=>'<li><b style="background:'+colors[i]+'"></b>'+label+'<span>'+
+    (count[i]*4).toLocaleString('es-ES')+' m²</span></li>').join('');
+  photo.src=data.images[Math.min(1,layer)];
+  inspect();
+}
+find('select').onchange=draw;
+find('input').oninput=e=>{
+  photo.hidden=!Number(e.target.value);
+  photo.style.opacity=e.target.value/100;
+};
+const clamp=v=>Math.max(0,Math.min(255,Math.floor(v)));
+canvas.onpointerdown=canvas.onpointermove=e=>{
+  const r=canvas.getBoundingClientRect();
+  x=clamp(256*(e.clientX-r.left)/r.width);y=clamp(256*(e.clientY-r.top)/r.height);inspect();
+};
+canvas.onkeydown=e=>{
+  if(!e.key.startsWith('Arrow'))return;
+  e.preventDefault();
+  x=clamp(x+(e.key==='ArrowRight')-(e.key==='ArrowLeft'));
+  y=clamp(y+(e.key==='ArrowDown')-(e.key==='ArrowUp'));inspect();
+};
+if(data)draw();
+</script>
+</html>

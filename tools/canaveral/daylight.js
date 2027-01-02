@@ -1,33 +1,44 @@
 import * as T from 'three';
-import { Around } from '../../src/light/around.js';
 import { RES } from '../../src/light/town.js';
 import { TIMES } from '../../src/light/hours.js';
 import { grade } from './terrain.js';
+import {bounceGrid,bounceHeights} from './bounce.js';
+import {bakeProbes,probeTime,bindProbes,probeLight} from './probes.js';
+import {climate} from './weather.js';
+
+const probes=typeof __PROBES__!=='undefined'&&__PROBES__;
+const weatherEnabled=typeof __WEATHER__!=='undefined'&&__WEATHER__;
 
 import { LAYER, TILE } from '../../src/road/stone.js';
 
 // Volta's dirt layer is a wear mask, not a soil albedo.
-export async function paving(renderer,images) {
+export async function paving(renderer,images,size=1024,compressed=null) {
   const maps={tStone:{value:null},tStoneN:{value:null}};
   const layers=[LAYER.smooth,LAYER.slab,LAYER.sett,LAYER.granite,LAYER.mastic,LAYER.dirt];
   const canvas=document.createElement('canvas');
-  canvas.width=canvas.height=1024;
+  canvas.width=canvas.height=size;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
-  for(const [part,map] of Object.values(maps).entries()){
-    const pixels=new Uint8Array(1024*1024*4*layers.length);
-    for(let i=0;i<layers.length;i++){
+  const arrays=compressed&&await compressed;
+  async function decode(part){
+    const depth=layers.length-part;
+    const stride=size*size*4;
+    const pixels=new Uint8Array(stride*depth);
+    for(let i=0;i<depth;i++){
       const img=new Image();
-      img.src='data:image/webp;base64,'+images[part*layers.length+i];
+      img.src=images[part*layers.length+i];
       await img.decode();
-      ctx.drawImage(img,0,0);
-      pixels.set(ctx.getImageData(0,0,1024,1024).data,i*1024*1024*4);
+      ctx.drawImage(img,0,0,size,size);
+      pixels.set(ctx.getImageData(0,0,size,size).data,i*stride);
     }
-    const texture=new T.DataArrayTexture(pixels,1024,1024,layers.length);
+    return new T.DataArrayTexture(pixels,size,size,depth);
+  }
+  for(const [part,map] of Object.values(maps).entries()){
+    const texture=arrays?arrays[part]:await decode(part);
     texture.wrapS=texture.wrapT=T.RepeatWrapping;
     texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
     texture.magFilter=T.LinearFilter;
     texture.minFilter=T.LinearMipmapLinearFilter;
-    texture.generateMipmaps=true;
+    texture.generateMipmaps=!arrays;
     if(!part)texture.colorSpace=T.SRGBColorSpace;
     texture.needsUpdate=true;
     map.value=texture;
@@ -38,6 +49,7 @@ export async function paving(renderer,images) {
     material.defines={PILOT_LAYER:index};
     material.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,maps,{town:district,bounceMap:bounce,scaleMetres:{value:TILE[layers[index]]}});
+      if(weatherEnabled)Object.assign(shader.uniforms,climate);
       shader.vertexShader='varying vec2 worldXZ;\n'+shader.vertexShader.replace(
         '#include <begin_vertex>','#include <begin_vertex>\nworldXZ=(modelMatrix*vec4(position,1.)).xz;');
       shader.fragmentShader=`
@@ -45,6 +57,7 @@ export async function paving(renderer,images) {
         uniform highp sampler2DArray tStone,tStoneN;
         uniform sampler2D town,bounceMap;
         uniform float scaleMetres;
+        ${weatherEnabled?'uniform float wetRoad,lampPower; uniform sampler2D lampField;':''}
       `+shader.fragmentShader
         .replace('#include <map_fragment>',`
           vec2 metres=mat2(.825,-.565,.565,.825)*worldXZ;
@@ -77,6 +90,11 @@ export async function paving(renderer,images) {
           #endif
           diffuseColor.rgb*=1.-dot(wear,vec4(.18,.19,.26,.12));
           grain.b=clamp(grain.b+.1*wear.b,.4,1.);
+          ${weatherEnabled?`
+          float wet=wetRoad*(.7+.3*bed);
+          diffuseColor.rgb*=1.-.33*wet;
+          grain.b=mix(grain.b,.14,wet);
+          `:''}
           vec2 mapUV=worldXZ/uTownSize+.5;
           float foot=texture(town,mapUV).g;
           float closeWall=0.,skyLoss=0.;
@@ -96,6 +114,10 @@ export async function paving(renderer,images) {
           vec2 lightAtFoot=texture(bounceMap,mapUV).rg;
           reflectedLight.indirectDiffuse*=.62+.38*lightAtFoot.r;
           reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.066,.055,.041)*lightAtFoot.g;
+          ${weatherEnabled?`
+          float pool=texture(lampField,mapUV).r*lampPower;
+          reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.92,.68,.38)*pool;
+          `:''}
           reflectedLight.indirectSpecular*=1.-contact;
         `)
         .replace('#include <roughnessmap_fragment>','float roughnessFactor=grain.b;')
@@ -120,42 +142,20 @@ export const daylightFactor={value:1};
 let refreshBounce;
 function bakeBounce(ctx,side){
   const size=ctx.canvas.width, pixels=ctx.getImageData(0,0,size,size).data;
-  const n=Math.ceil(side/RES), step=side/n, data=new Uint8Array(n*n*4);
+  const n=Math.ceil(side/RES), data=new Uint8Array(n*n*4);
   // Blue stores local grade in [-16,16] metres. Red remains height above grade.
   for(let j=0;j<size;j++)for(let i=0;i<size;i++){
     const y=grade(((i+.5)/size-.5)*side,((j+.5)/size-.5)*side);
     pixels[4*(j*size+i)+2]=Math.round((y+16)*255/32);
   }
   ctx.putImageData(new ImageData(pixels,size,size),0,0);
-  const index=(x,z)=>4*(Math.floor(z*size/side)*size+Math.floor(x*size/side));
-  const ground=k=>pixels[k+2]*32/255-16;
-  const height=(x,z,y)=>{
-    if(x<0||x>=side||z<0||z>=side)return 0;
-    const k=index(x,z);
-    return pixels[k]*64/255+ground(k)-y;
-  };
   const rays=Array.from({length:12},(_,i)=>[Math.cos(i*Math.PI/6),Math.sin(i*Math.PI/6)]);
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    const x=(i+.5)*step,z=(j+.5)*step;
-    const y=ground(index(x,z));
-    let open=0;
-    for(const [a,b] of rays){
-      let slope=0;
-      for(let d=1.5;d<64;d*=1.53)slope=Math.max(slope,height(x+d*a,z+d*b,y)/d);
-      open+=1/(1+slope*slope);
-    }
-    data.set([Math.round(open*255/rays.length),0,0,255],4*(j*n+i));
-  }
+  const heights=bounceHeights(pixels);
+  const grid=bounceGrid(side,size,n,heights,data);
+  grid.sky(rays);
+  if(probes)bakeProbes(side,size,n,rays,heights);
   refreshBounce=power=>{
-    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-      const x=(i+.5)*step,z=(j+.5)*step;
-      const y=ground(index(x,z));
-      let lit=power;
-      for(let d=1;lit && d<110;d+=2){
-        if(height(x+sunlight.x*d,z+sunlight.z*d,y)>sunlight.y*d)lit=0;
-      }
-      data[4*(j*n+i)+1]=Math.round(255*lit);
-    }
+    grid.sun(power,sunlight);
     map.needsUpdate=true;
   };
   const map=new T.DataTexture(data,n,n);
@@ -258,8 +258,10 @@ const wallLight=`
     float foot=1.-smoothstep(.12,1.3,above);
     reflectedLight.indirectDiffuse*=vec3(1.02,1.055,1.11)-blocked*vec3(.18,.17,.15);
     vec2 groundLight=texture2D(bounceMap,origin+aim*4.).rg;
-    float returnLight=.23+.37*groundLight.r+.95*groundLight.g;
-    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.114,.092,.069)*low*returnLight;
+    ${probes?probeLight:`
+      float returnLight=.23+.37*groundLight.r+.95*groundLight.g;
+      reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.114,.092,.069)*low*returnLight;
+    `}
     reflectedLight.indirectDiffuse*=1.-.52*foot;
     reflectedLight.directDiffuse*=1.-.24*foot;
   }
@@ -277,11 +279,12 @@ export function wallMaterial(options){
       '#include <begin_vertex>\nstreetPos=(modelMatrix*vec4(position,1.)).xyz;');
     shader.fragmentShader=vary+'uniform sampler2D town,bounceMap; uniform float uTownSize,daylightFactor;\n'+
       shader.fragmentShader.replace('#include <aomap_fragment>',wallLight);
+    if(probes)bindProbes(shader);
   };
   return material;
 }
 
-export function daylight(renderer,scene,sun,roads) {
+export function daylight(renderer,scene,sun,roads,weather) {
   // Mid-morning sidelight across the avenue, using Volta's day palette.
   const light=TIMES.noon;
   const direction=sunlight;
@@ -307,11 +310,11 @@ export function daylight(renderer,scene,sun,roads) {
   });
   const sky=new T.Mesh(new T.SphereGeometry(880,32,16),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,
-    uniforms:{energy:{value:1.72},zenith:{value:new T.Color(light.zen)},horizon:{value:new T.Color(light.hor)},
+    uniforms:{...climate,energy:{value:1.72},zenith:{value:new T.Color(light.zen)},horizon:{value:new T.Color(light.hor)},
       glow:{value:new T.Color(light.glow)},sunDir:{value:direction}},
     vertexShader:`varying vec3 ray;
     void main(){ray=position; gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}`,
-    fragmentShader:`uniform float energy; uniform vec3 zenith,horizon,glow,sunDir;
+    fragmentShader:`uniform float energy,windTime,cloudCover; uniform vec3 zenith,horizon,glow,sunDir;
     varying vec3 ray;
     float haze(vec2 p){
       vec2 i=floor(p),f=fract(p);
@@ -325,9 +328,12 @@ export function daylight(renderer,scene,sun,roads) {
       vec3 col=mix(horizon,zenith,pow(max(d.y,0.),.65));
       vec2 p=d.xz/max(.09,d.y);
       p=vec2(p.x+.6*p.y,p.y-.6*p.x)*vec2(2.8,6.);
+      p.x-=windTime*.035;
       float cirrus=haze(p)*.54+haze(p*2.7)*.29+haze(p*7.)*.17;
       col=mix(col*vec3(.75,.87,1.05),vec3(.91,.94,1.),.21*smoothstep(.5,.91,cirrus)*smoothstep(.06,.32,d.y));
-      gl_FragColor=vec4(col*energy+glow*(.32*pow(s,9.)+1.3*pow(s,220.)+14.*pow(s,4200.)),1.);
+      float cover=cloudCover*smoothstep(.04,.64,cirrus+.24*cloudCover);
+      col=mix(col,mix(horizon,vec3(.28,.32,.38),.6)*(.62+.45*cirrus),cover);
+      gl_FragColor=vec4(col*energy+glow*(1.-cover)*(.32*pow(s,9.)+1.3*pow(s,220.)+14.*pow(s,4200.)),1.);
       #include <colorspace_fragment>
     }`
   }));
@@ -336,7 +342,11 @@ export function daylight(renderer,scene,sun,roads) {
   if(renderer.extensions.has('EXT_color_buffer_float')){
     const dome=new T.Scene();
     dome.add(sky);
-    new Around(renderer,scene).take(dome);
+    // Solo se conserva la textura final. Liberar el cubo de captura y
+    // los programas de convolución tras generar la única vista de cielo.
+    const maker=new T.PMREMGenerator(renderer);
+    try{scene.environment=maker.fromScene(dome,.02,.1,9000).texture;}
+    finally{maker.dispose();}
   }
   scene.add(sky);
   const hemi=scene.children.find(o=>o.isHemisphereLight);
@@ -377,6 +387,8 @@ export function daylight(renderer,scene,sun,roads) {
       sun.intensity+=.52*power;
     }
     daylightFactor.value=.035+.965*twilight;
+    weather?.apply(walking,twilight,fog,sun,hemi);
+    if(probes)probeTime(h);
     for(const level of horizons)level.value=daylightFactor.value;
     for(const lamp of lamps)lamp.emissive.setHex(0xffda92).multiplyScalar(3*(1.-twilight));
     sun.position.copy(sun.target.position).addScaledVector(direction,reach);
@@ -442,6 +454,7 @@ export function facadeBatch(colors,opening,finish=()=>0) {
     }),1));
   const material=new T.MeshStandardMaterial({roughness:.82});
   material.onBeforeCompile=shader=>{
+    if(probes)bindProbes(shader);
     shader.uniforms.town=district;
     shader.uniforms.daylightFactor=daylightFactor;
     shader.uniforms.bounceMap=bounce;
@@ -497,7 +510,19 @@ export function facadeBatch(colors,opening,finish=()=>0) {
           float joints=1.-smoothstep(.03,.16,pix.x);
           float mortar=max(joints*smoothstep(.455,.495,seam.x),smoothstep(.38,.49,seam.y));
           float tone=fract(sin(dot(mod(floor(brick),128.),vec2(4.7,1.3)))*1234.);
-          if(isGlass<-.5){
+          if(isGlass< -2.5){
+            // Ladrillo tostado de Imperio. Atenuar primero las juntas
+            // horizontales que se pierden al ver la pared en escorzo.
+            float rows=1.-smoothstep(.012,.036,pix.y);
+            float bed=smoothstep(.39,.5,seam.y)*rows;
+            float head=smoothstep(.462,.5,seam.x)*joints*rows;
+            float fleck=smoothstep(.83,1.,tone);
+            vec3 tint=mix(vec3(.71,.74,.78),vec3(1.13,1.08,1.02),tone);
+            tint=mix(tint,vec3(.69,.87,1.28),fleck*.55);
+            diffuseColor.rgb*=mix(vec3(1.),tint,joints*(1.-smoothstep(.016,.052,pix.y)));
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.59,.53,.42),max(head,bed)*.68);
+            rim=sign(fract(brick)-.5)*vec2(head,bed)*.55;
+          }else if(isGlass<-.5){
             float pitch=isGlass< -1.5? .09:.042;
             float slat=smoothstep(.73,.97,fract(wall.y/pitch));
             diffuseColor.rgb*=1.-.44*slat*(1.-smoothstep(.01,pitch,pix.y));
@@ -513,6 +538,8 @@ export function facadeBatch(colors,opening,finish=()=>0) {
       `)
       .replace('#include <aomap_fragment>',wallLight)
       .replace('#include <opaque_fragment>',`
+        bool occupied=windowCoord.z>.68;
+        float roomShade=1.;
         if(isGlass>.5){
           vec3 view=normalize(vViewPosition);
           vec3 ray=inverseTransformDirection(reflect(-view,normal),viewMatrix);
@@ -527,19 +554,24 @@ export function facadeBatch(colors,opening,finish=()=>0) {
           vec3 street=vec3(.052,.069,.083)+.035*max(ray.y,0.);
           float fresnel=pow(1.-abs(dot(view,normal)),3.);
           vec3 reflection=mix(street,sky,skyline)*daylightFactor;
-          if(isGlass>1.5 && bayView.z>0. && distance(cameraPosition,streetPos)<90.){
-            vec3 room=lookInside(bayCoord,bayView)*daylightFactor;
-            outgoingLight=mix(room,reflection,.245+.58*fresnel);
-          }else{
-            outgoingLight=mix(outgoingLight,reflection,.43+.4*fresnel);
+          outgoingLight=mix(outgoingLight,reflection,.43+.4*fresnel);
+          if(isGlass>1.5 && bayView.z>0.){
+            float detail=1.-smoothstep(65.,90.,length(bayView));
+            if(detail>0.){
+              float shade;
+              vec3 room=lookInside(bayCoord,bayView,shade);
+              vec3 nearPane=mix(room*daylightFactor,reflection,.245+.58*fresnel);
+              outgoingLight=mix(outgoingLight,nearPane,detail);
+              roomShade=mix(1.,shade,detail);
+            }
           }
         }
-        if(windowCoord.z>.68){
+        if(occupied){
           vec2 uv=windowCoord.xy;
           float warmth=fract(windowCoord.z*17.);
           vec3 lamp=mix(vec3(.48,.255,.112),vec3(.38,.315,.238),warmth);
           float reveal=1.-.35*smoothstep(.35,.50,max(abs(uv.x),abs(uv.y)));
-          outgoingLight+=(1.-daylightFactor)*lamp*reveal*(.85+.36*uv.y);
+          outgoingLight+=(1.-daylightFactor)*lamp*reveal*(.85+.36*uv.y)*roomShade;
         }
         #include <opaque_fragment>
       `);
@@ -552,7 +584,7 @@ export function facadeBatch(colors,opening,finish=()=>0) {
 // Adapted from roomLook (src/facade/shader.js). A single room spans the
 // mullions of a bay. Only the opaque front pane runs this intersection.
 const bayRoom=`
-vec3 lookInside(vec3 panePos,vec3 sight){
+vec3 lookInside(vec3 panePos,vec3 sight,out float shade){
   float seed=panePos.z;
   vec3 start=vec3(panePos.xy*baySize,0.);
   vec3 ray=sight/max(.05,sight.z);
@@ -562,13 +594,23 @@ vec3 lookInside(vec3 panePos,vec3 sight){
   vec3 hit=start+k*ray;
   vec3 paint=mix(vec3(.29,.245,.204),vec3(.18,.22,.235),seed);
   vec3 room=paint*.43;
+  // La misma intersección gobierna la pared de día y el relieve de noche.
+  // El plafón solo modula la luz que ya corresponde a este hueco.
+  shade=.46+.14*seed;
   if(k==t.y){
     room=hit.y>0.?paint*.78:vec3(.076,.056,.043);
+    vec2 delta=hit.xz-vec2((seed-.5)*.64,1.52);
+    float r=dot(delta,delta);
+    float disc=1.-smoothstep(.032,.054,r);
+    shade=hit.y>0.?.54+.67/(1.+r*1.72)+disc*1.36:.35;
+    if(hit.y>0.)room=mix(room,vec3(.31,.30,.275),disc);
     // Edge shadow and ceiling return at the back wall.
     room*=.63+.37*smoothstep(0.,.42,bounds.z-hit.z);
   }else if(k==t.z){
     vec2 p=abs(hit.xy-vec2(seed-.5,.2));
-    room=mix(room,vec3(.046,.063,.071),1.-smoothstep(.31,.38,max(p.x*.74,p.y)));
+    float picture=1.-smoothstep(.31,.38,max(p.x*.74,p.y));
+    room=mix(room,vec3(.046,.063,.071),picture);
+    shade=.72-.36*picture;
   }
   // Curtains on a separate plane just behind the glazing; soft, stable
   // folds fade out with distance. Closed roller shutters are opaque boxes.
@@ -578,6 +620,7 @@ vec3 lookInside(vec3 panePos,vec3 sight){
   float nearWeight=1.-smoothstep(15.,52.,length(sight));
   float folds=.9+nearWeight*(.14*sin(q.x*34.+seed)+.06*cos(q.x*63.));
   room=mix(room,vec3(.37,.354,.31)*folds,.88*veil);
+  shade=mix(shade,.68*folds,.9*veil);
   vec2 rim=vec2(.5)-abs(panePos.xy);
   return room*(.57+.43*smoothstep(.0,.075,min(rim.x,rim.y)));
 }

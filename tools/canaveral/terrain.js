@@ -1,3 +1,4 @@
+import {splitGrid} from './split-grid.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {heightOf} from '../../src/land-grid.js';
@@ -25,51 +26,52 @@ export const datum=data.datum;
 
 export const grade=(x,z)=>heightOf(grid,x,z);
 
-// Split convex polygons at each X, Z and NW–SE grid line. A complete
-// triangle then lies on one plane of heightOf, even for long, thin kerbs.
-function splitGrid(position,indices,attrs){
-  const P=Array.from(position.array),I=[];
-  const extra=Object.values(attrs).map(a=>({a,values:Array.from(a.array)}));
-  const coord=[i=>P[3*i],i=>P[3*i+2],i=>P[3*i]-P[3*i+2]];
-  function interpolate(a,b,t){
-    const index=P.length/3;
-    for(let k=0;k<3;k++)P.push(T.MathUtils.lerp(P[3*a+k],P[3*b+k],t));
-    for(const {a:{itemSize:n},values} of extra)
-      for(let k=0;k<n;k++)values.push(T.MathUtils.lerp(values[n*a+k],values[n*b+k],t));
-    return index;
+// Solo para superficies viarias planas en coordenadas mundiales. Conservar
+// los originales permite seguir por drape si el navegador impide el Worker.
+export function roadQueue(createWorker){
+  const pending=new Map(),ready=new WeakSet();
+  let worker,id=0,resolve,sealed=false;
+  const done=new Promise(finish=>{resolve=finish;});
+  function close(){
+    worker?.terminate();
+    worker=null;
+    pending.clear();
+    resolve();
   }
-  function split(poly,axis){
-    if(axis===3){
-      for(let i=2;i<poly.length;i++)I.push(poly[0],poly[i-1],poly[i]);
-      return;
+  try{
+    worker=createWorker();
+    worker.onerror=event=>{event.preventDefault();close();};
+    worker.onmessageerror=close;
+    worker.onmessage=({data:{id,xyz,ix,mapped}})=>{
+      const mesh=pending.get(id);
+      if(!mesh)return;
+      const g=new T.BufferGeometry();
+      g.setAttribute('position',new T.BufferAttribute(xyz,3));
+      g.setAttribute('uv',new T.BufferAttribute(mapped,2));
+      g.setIndex(new T.BufferAttribute(ix,1));
+      g.computeVertexNormals();
+      mesh.geometry=g;
+      ready.add(mesh);
+      pending.delete(id);
+      if(!pending.size&&sealed)close();
+    };
+    worker.postMessage({grid});
+  }catch{close();}
+  return {
+    add(mesh){
+      if(!worker)return;
+      const {position,uv}=mesh.geometry.attributes;
+      pending.set(++id,mesh);
+      try{worker.postMessage({id,position:position.array,uv:uv.array});}
+      catch{close();}
+    },
+    async finish(){
+      sealed=true;
+      if(!pending.size)close();
+      await done;
+      return ready;
     }
-    const at=coord[axis];
-    let min=Infinity,max=-Infinity;
-    for(const i of poly){min=Math.min(min,at(i));max=Math.max(max,at(i));}
-    for(let line=(Math.floor((min+1e-6)/grid.step)+1)*grid.step;line<max-1e-6;line+=grid.step){
-      const lower=[],upper=[];
-      let a=poly.at(-1);
-      for(const b of poly){
-        const da=at(a)-line,db=at(b)-line;
-        if(da*db<0){
-          const j=interpolate(a,b,da/(da-db));
-          lower.push(j);upper.push(j);
-        }
-        if(db<=0)lower.push(b);
-        if(db>=0)upper.push(b);
-        a=b;
-      }
-      split(lower,axis+1);
-      poly=upper;
-    }
-    split(poly,axis+1);
-  }
-  for(let i=0;i<indices.length;i+=3)split([indices[i],indices[i+1],indices[i+2]],0);
-  for(const {a,values} of extra){
-    a.array=a.normalized?a.array.constructor.from(values,Math.round):Float32Array.from(values);
-    a.count=a.array.length/a.itemSize;
-  }
-  return {P,I};
+  };
 }
 
 // Cut in world coordinates, including the rotated passage and its kerbs.
@@ -79,8 +81,7 @@ export function drape(mesh){
   const g=mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
   g.deleteAttribute('normal');
   const {position,...attrs}=g.attributes;
-  const indices=g.index?.array ?? Uint32Array.from({length:position.count},(_,i)=>i);
-  const {P,I}=splitGrid(position,indices,attrs);
+  const {P,I}=splitGrid(grid,position,g.index?.array,attrs);
   for(let i=0;i<P.length;i+=3)P[i+1]+=grade(P[i],P[i+2]);
   g.setAttribute('position',new T.Float32BufferAttribute(P,3));
   g.setIndex(I);

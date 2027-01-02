@@ -4,14 +4,14 @@
   "collection": "delibes-001",
   "faces": {
     "delibes": {"notes":"Terraza superior cerrada. La profundidad del retranqueo y la altura del ático son estimaciones.",
-      "line":[-16,102,-32,102],"height":13.1,"photos":[5,6,3],"camera":[-42,86,-0.62,0.31],"enclosedTop":true},
-    "vial": {"notes":"Cinco filas y dos grupos centrales de tres huecos. Persianas centrales estimadas en la foto 011. Pendiente del vial aproximada con el MDT05 del IGN.",
-      "line":[-32,102,-32,147],"height":19,"photos":[11,10,13,18],"camera":[-46,124.5,-1.571,0.455],
-      "groups":[[-14.8,-12.1,-9.4],[-7.05,-4.35,-1.65],[1.65,4.35,7.05],[9.4,12.1,14.8]],
-      "shutters":[[0.7,0.94,1,0.7,0.6,1],[0,0,0,0.75,0.62,0.6],[1,1,1,1,1,1],[0.68,0,0,0.74,0,0.45],[0.81,1,1,0.5,0.86,0.64]]},
+      "line":[-16.37,102.37,-31.78,102.37],"height":13.1,"photos":[5,6,3],"camera":[-42,86,-0.62,0.31],"enclosedTop":true},
+    "vial": {"notes":"Cinco filas y dos grupos centrales de tres huecos. Ejes y persianas centrales estimados con la foto 011 y rectify11.py. La banda central se retranquea 36 cm. Pendiente del vial aproximada con el MDT05 del IGN.",
+      "line":[-31.78,102.37,-31.78,147.37],"height":19,"photos":[11,10,13,18],"camera":[-43.164,127.735,-1.536,0.338],
+      "groups":[[-15.29,-12.52,-9.8],[-6.84,-4.34,-1.59],[1.65,4.39,6.83],[9.8,12.52,15.29]],
+      "shutters":[[0.45,0.96,0.33,0.55,0.58,0.6],[0,0,0,0.75,0.51,0.65],[1,1,1,1,1,1],[0.48,0,0,0.75,1,0.85],[1,1,1,0.39,0.8,0.46]]},
     "imperio": {"notes":"Tres terrazas abiertas. El garaje se representa desde la calle, sin desnivel medido. La profundidad de las terrazas es aproximada.",
-      "line":[-32,147,-16,147],"height":13.1,"photos":[19,18],"camera":[-42,158,-2.36,0.31],"enclosedTop":false},
+      "line":[-31.78,147.37,-16.37,147.37],"height":13.1,"photos":[19,18],"camera":[-42,158,-2.36,0.31],"enclosedTop":false},
     "patio": {"notes":"Falta una vista directa. Solo se conserva el volumen provisional.",
-      "line":[-16,147,-16,102],"height":19,"photos":[]}
+      "line":[-16.37,147.37,-16.37,102.37],"height":19,"photos":[]}
   }
 }

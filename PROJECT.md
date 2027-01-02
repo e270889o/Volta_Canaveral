@@ -13,14 +13,19 @@ Proyecto de sandbox urbano original sobre la base técnica de Volta. El primer h
 | [Cartografía y fuentes](docs/project/DATA_SOURCES.md) | Preparar el recorte, documentar procedencia y corregir geometrías |
 | [Fidelidad arquitectónica](docs/project/BUILDINGS.md) | Inventariar promociones y comprobar su parecido |
 | [Rendimiento](docs/project/PERFORMANCE.md) | Separar mediciones heredadas, presupuestos y pruebas reales |
-| [Plan por fases](docs/project/ROADMAP.md) | Consultar entregables y criterios de avance |
+| [Plan general y dos líneas de trabajo](docs/project/ROADMAP.md) | Consultar prioridades de tecnología y arquitectura, entregables e hitos comunes |
 | [Decisiones](docs/project/DECISIONS.md) | Saber qué se ha acordado y qué sigue en evaluación |
 
 ## Prioridades
 
+El objetivo final es reproducir con realismo tantos edificios de El Cañaveral como sea posible a partir de fotografías de cada uno. Usar soluciones genéricas solo donde falten datos, según el [criterio de fidelidad](docs/project/BUILDINGS.md).
+
 1. Reproducir trazado, relieve, alturas, siluetas y accesos antes de añadir detalle ornamental.
 2. Mantener el barrio reconocible en el perfil móvil. Reducir primero el coste de sombras, efectos y población.
 3. Separar progresivamente la tecnología reutilizable de los datos, el arte y las mecánicas específicas de Barcelona.
-4. Ampliar por sectores después de validar la zona piloto. Interiores, economía y multijugador quedan abiertos.
+4. Dar profundidad a ventanas y escaparates desde la acera. Extender el detalle por sectores después de validar el piloto.
+5. Permitir como objetivo secundario el acceso a todos los [interiores reproducibles](docs/project/FACHADAS.md). Usar fotos y planos, con elementos provisionales solo donde falten datos. Cruzar sin cortes siempre que sea posible y reservar la transición breve para límites de rendimiento.
+
+La personalización, la economía y el multijugador quedan abiertos.
 
 El [README original](README.md), [CONTEXT.md](CONTEXT.md) y la documentación de Volta describen el juego de partida. Las propuestas de este índice indican el diseño futuro. El código de referencia conserva su [licencia MIT](LICENSE). Los datos y recursos de terceros requieren revisión individual.
